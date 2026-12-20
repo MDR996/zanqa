@@ -1,0 +1,362 @@
+@chapter web:ch03 ¦ Lecture 2- HTML basics- part 2- Tables and Forms.pdf ¦ الجداول والنماذج ¦ HTML Tables and Forms
+@ar
+# الجداول والنماذج
+
+## الجدول الأساسي (شرائح 5 إلى 8) ⭐
+| الوسم | الوظيفة |
+|---|---|
+| `<table>` | الجدول كله |
+| `<tr>` | صف |
+| `<td>` | خلية بيانات |
+| `<th>` | خلية **عنوان** (تظهر Bold وفي الوسط) |
+| `<caption>` | وصف الجدول |
+
+```
+<table border="1">
+  <caption>Bird Sightings</caption>
+  <tr> <th>Name</th> <th>Date</th> </tr>
+  <tr> <td>Bobolink</td> <td>5/25/10</td> </tr>
+</table>
+```
+نبني الجدول **صفاً صفاً**، وما فيه وسم للعمود.
+
+## دمج الخلايا (شرائح 10 و 11) ⭐
+- `colspan="2"`: الخلية تمتد على **عمودين** (أفقي).
+- `rowspan="2"`: الخلية تمتد على **صفين** (عمودي). الصف اللي بعده نكتب فيه خلية أقل.
+
+```
+<tr> <td rowspan="2">This spans two rows</td> <td>Row 1 Column 2</td> </tr>
+<tr> <td>Row 2 Column 2</td> </tr>
+```
+خصائص مثل `align` و `bgcolor` و `cellpadding` و `width` قديمة (Obsolete)، والبديل **CSS**.
+
+## Accessibility وأقسام الجدول (شرائح 12 إلى 16) ⭐
+- استخدم `<th>` و `<caption>`.
+- للجداول المعقدة: `id` في الـ `<th>` و `headers` في الـ `<td>`.
+- الأقسام: `<thead>` للرأس، `<tbody>` للبيانات، `<tfoot>` للتذييل.
+
+## النماذج (شرائح 19 إلى 25) ⭐
+النموذج له جزءان: **واجهة HTML** و **معالجة على الخادم**.
+
+| خاصية `<form>` | الوظيفة |
+|---|---|
+| `action` | **وين** تنرسل البيانات |
+| `method` | **كيف** تنرسل: `get` أو `post` |
+| `name` | اسم النموذج |
+| `id` | معرف فريد لـ CSS و JavaScript |
+
+| | GET | POST |
+|---|---|---|
+| البيانات | في **URL** | في جسم طلب HTTP |
+| الافتراضي | نعم | لا |
+| البيانات الحساسة | لا | أفضل |
+
+## أنواع `<input>` (شرائح 26 إلى 41) ⭐
+| النوع | الوظيفة |
+|---|---|
+| `text` | نص |
+| `password` | نص مخفي |
+| `checkbox` | اختيار **واحد أو أكثر** |
+| `radio` | اختيار **واحد فقط** |
+| `submit` | يرسل النموذج |
+| `reset` | يرجع الحقول لقيمها **الأولى** |
+| `image` | زر إرسال على شكل صورة (`src` و `alt`) |
+| `email` و `tel` | بريد، وهاتف |
+| `range` | شريط تمرير (Slider) |
+| `number` | رقم بأسهم (Spinner) |
+| `date` و `color` | تاريخ، ولون |
+
+**Radio ⭐:** كل أزرار المجموعة لها **نفس `name`** و **`value` مختلفة**.
+```
+<input type="radio" name="gender" value="m" checked> Male
+<input type="radio" name="gender" value="f"> Female
+```
+خصائص شائعة: `size` (العرض)، `maxlength` (أقصى عدد أحرف)، `value`، `placeholder`، `required`، `min` و `max`.
+
+النموذج يرسل البيانات على شكل **name = value**، فالحقل بدون `name` ما تنرسل قيمته.
+
+## عناصر ثانية (شرائح 42 إلى 53) ⭐
+- **Label**: ‏`for` في الـ label تطابق **`id`** في الحقل (مو الـ name).
+- **Textarea**: نص متعدد الأسطر بـ `rows` و `cols`، وله وسم إغلاق.
+- **Fieldset و Legend**: تجميع بصري للحقول مع عنوان.
+
+```
+<label for="email">Email:</label>
+<input type="text" name="CustEmail" id="email">
+```
+
+| | `<select>` | `<datalist>` |
+|---|---|---|
+| يكتب المستخدم قيمة؟ | لا | **نعم** |
+| لازم يختار من القائمة؟ | عادة نعم | لا |
+| يستخدم مع | `<option>` | `<input list="...">` و `<option>` |
+| الأنسب | خيارات ثابتة | اقتراحات وإكمال تلقائي |
+
+`multiple` تسمح باختيار أكثر من عنصر في select، و `selected` تحدد الخيار المبدئي.
+
+## المعالجة على الخادم (شرائح 54 إلى 59) ⭐
+**CGI**: بروتوكول يمرر طلب المستخدم من الخادم لبرنامج ويرجع النتيجة.
+
+امتدادات الصفحات: `.php` و `.asp` و `.jsp` و `.cfm` و `.aspx`.
+
+1. الصفحة تستدعي المعالجة بنموذج أو رابط.
+2. الخادم ينفذ السكربت.
+3. السكربت يوصل لقاعدة بيانات أو ملف.
+4. الخادم يرجع صفحة بالنتيجة.
+
+## أجوبة Checkpoints
+- سؤال فيه 10 خيارات واختيار واحد (شريحة 51): **Select list** توفر مساحة، وينفع Radio.
+- "الـ value هو اللي يجمع أزرار Radio": **خطأ**، الـ **name** هو اللي يجمعها.
+- **وش هدف الجدول؟** عرض بيانات منظمة في صفوف وأعمدة (مو لتخطيط الصفحة).
+- **كيف يظهر نص th؟** عريض وفي الوسط.
+- **تقنية تزيد Accessibility للجدول؟** استخدام `<th>`، أو `<caption>`، أو ربط `id` مع `headers`.
+- **وش المعالجة على الخادم؟** برنامج على الخادم يستقبل بيانات النموذج، يعالجها (يحفظها مثلاً)، ويرجع صفحة.
+- **ليه يحتاج مطور السكربت ومصمم الصفحة للتواصل؟** لازم يتفقون على `method` و `action` وأسماء الحقول (`name`)، وإلا السكربت ما يلقى البيانات.
+
+## نصائح للاختبار / Exam tips
+- توقع سؤال **ارسم الجدول** من كود فيه rowspan أو colspan، أو اكتب الكود من الرسم.
+- لا تخلط: `id` للربط مع label و CSS و JavaScript، و `name` للإرسال للخادم.
+@en
+# HTML Tables and Forms
+
+## The basic table (slides 5 to 8) ⭐
+| Tag | Purpose |
+|---|---|
+| `<table>` | The whole table |
+| `<tr>` | A row |
+| `<td>` | A data cell |
+| `<th>` | A **header** cell (bold and centered) |
+| `<caption>` | Describes the table |
+
+```
+<table border="1">
+  <caption>Bird Sightings</caption>
+  <tr> <th>Name</th> <th>Date</th> </tr>
+  <tr> <td>Bobolink</td> <td>5/25/10</td> </tr>
+</table>
+```
+Tables are built **row by row**.
+
+## Merging cells (slides 10 and 11) ⭐
+- `colspan="2"`: the cell spans **two columns** (horizontal).
+- `rowspan="2"`: the cell spans **two rows** (vertical). The next row then has one cell fewer.
+
+```
+<tr> <td rowspan="2">This spans two rows</td> <td>Row 1 Column 2</td> </tr>
+<tr> <td>Row 2 Column 2</td> </tr>
+```
+Attributes such as `align`, `bgcolor`, `cellpadding` and `width` are obsolete; use **CSS**.
+
+## Accessibility and row groups (slides 12 to 16) ⭐
+- Use `<th>` and `<caption>`.
+- For complex tables: `id` on `<th>` and `headers` on `<td>`.
+- Groups: `<thead>`, `<tbody>` and `<tfoot>`.
+
+## Forms (slides 19 to 25) ⭐
+A form has two components: the **HTML interface** and the **server-side processing**.
+
+| `<form>` attribute | Purpose |
+|---|---|
+| `action` | **Where** the data goes |
+| `method` | **How** it is sent: `get` or `post` |
+| `name` | The form's name |
+| `id` | Unique identifier for CSS and JavaScript |
+
+| | GET | POST |
+|---|---|---|
+| Data travels in | The **URL** | The HTTP request body |
+| Default | Yes | No |
+| Sensitive data | No | Better |
+
+## `<input>` types (slides 26 to 41) ⭐
+| Type | Purpose |
+|---|---|
+| `text` | Text |
+| `password` | Hidden text |
+| `checkbox` | Choose **one or more** |
+| `radio` | Choose **exactly one** |
+| `submit` | Sends the form |
+| `reset` | Returns fields to their **initial** values |
+| `image` | An image used as a submit button (`src`, `alt`) |
+| `email` and `tel` | E-mail and telephone |
+| `range` | Slider |
+| `number` | Spinner |
+| `date` and `color` | Date and color |
+
+**Radio ⭐:** all buttons in a group share the **same `name`** with **different `value`s**.
+```
+<input type="radio" name="gender" value="m" checked> Male
+<input type="radio" name="gender" value="f"> Female
+```
+Common attributes: `size` (width), `maxlength` (most characters), `value`, `placeholder`, `required`, `min` and `max`.
+
+Forms send **name = value** pairs, so a field without `name` is not sent.
+
+## Other elements (slides 42 to 53) ⭐
+- **Label**: its `for` matches the control's **`id`** (not its name).
+- **Textarea**: multi-line text with `rows` and `cols`; has a closing tag.
+- **Fieldset and legend**: a visual group of controls with a caption.
+
+```
+<label for="email">Email:</label>
+<input type="text" name="CustEmail" id="email">
+```
+
+| | `<select>` | `<datalist>` |
+|---|---|---|
+| Can the user type a value? | No | **Yes** |
+| Must they choose from the list? | Normally yes | No |
+| Used with | `<option>` | `<input list="...">` and `<option>` |
+| Best for | Fixed choices | Suggestions, autocomplete |
+
+`multiple` allows several choices in a select; `selected` sets the initial option.
+
+## Server-side processing (slides 54 to 59) ⭐
+**CGI**: a protocol by which a web server passes a user's request to a program and gets information back.
+
+Page extensions: `.php`, `.asp`, `.jsp`, `.cfm`, `.aspx`.
+
+1. The page invokes processing through a form or link.
+2. The server executes the script.
+3. The script accesses a database, file or process.
+4. The server returns a page with the result.
+
+## Checkpoint answers
+- Ten possible responses, only one allowed (slide 51): a **select list** saves space; radio buttons also work.
+- "The value attribute groups radio buttons": **false**; the **name** does.
+- **Purpose of a table?** Presenting data in rows and columns (not laying out the page).
+- **How is th text displayed?** Bold and centered.
+- **One technique for accessibility?** Use `<th>`, a `<caption>`, or `id` with `headers`.
+- **What is server-side processing?** A program on the server receives the form data, processes it (for example, stores it) and returns a page.
+- **Why must the script developer and page designer communicate?** They must agree on `method`, `action` and the control `name`s, or the script will not find the data.
+
+## Exam tips
+- Expect to **draw the table** from code with rowspan or colspan, or write the code from a drawing.
+- `id` links to labels, CSS and JavaScript; `name` is what is sent to the server.
+@terms
+صف الجدول ¦ Table row (tr) ¦ عنصر يحتوي خلايا صف واحد ¦ The element containing one row's cells ¦ 6
+خلية عنوان ¦ Table header (th) ¦ خلية عنوان تظهر بخط عريض وفي الوسط ¦ A heading cell shown bold and centered ¦ 8
+دمج أعمدة ¦ colspan ¦ خاصية تمد الخلية على أكثر من عمود ¦ Extends a cell across several columns ¦ 10
+دمج صفوف ¦ rowspan ¦ خاصية تمد الخلية على أكثر من صف ¦ Extends a cell across several rows ¦ 11
+نموذج ¦ Form ¦ عنصر يجمع حقولاً تستقبل معلومات من الزائر ¦ An element containing controls that accept visitor information ¦ 19
+وجهة النموذج ¦ action ¦ تحدد وين تنرسل بيانات النموذج ¦ Specifies where the form data is sent ¦ 25
+طريقة الإرسال ¦ method ¦ تحدد كيف تنرسل البيانات، get أو post ¦ Specifies how data is sent, get or post ¦ 25
+زر اختيار واحد ¦ Radio button ¦ يسمح باختيار واحد فقط من مجموعة لها نفس name ¦ Allows exactly one choice from a group sharing a name ¦ 33
+مربع اختيار ¦ Check box ¦ يسمح باختيار عنصر أو أكثر ¦ Allows one or more choices ¦ 32
+تسمية الحقل ¦ Label element ¦ يربط نصاً بحقل عبر for و id ¦ Associates text with a control through for and id ¦ 42
+منطقة نص ¦ Textarea ¦ مربع نص متعدد الأسطر قابل للتمرير ¦ A scrolling multi-line text box ¦ 43
+قائمة اقتراحات ¦ Datalist ¦ خيارات مقترحة مع إمكانية كتابة قيمة ثانية ¦ Suggested options while still allowing typed values ¦ 49,50
+تجميع الحقول ¦ Fieldset and legend ¦ مجموعة بصرية من الحقول مع عنوان لها ¦ A visual group of controls with a caption ¦ 52
+بوابة CGI ¦ Common Gateway Interface (CGI) ¦ بروتوكول يمرر الخادم به طلب المستخدم لبرنامج ¦ A protocol for passing a user's request from the web server to a program ¦ 55
+@cards
+وش الفرق بين GET و POST؟ ¦ GET versus POST? ¦ ‏GET يحط البيانات في URL وهو الافتراضي، و POST في جسم الطلب ¦ GET puts data in the URL and is the default; POST puts it in the request body ¦ 25
+وش اللي يخلي أزرار Radio مجموعة وحدة؟ ¦ What makes radio buttons one group? ¦ نفس قيمة name ¦ Sharing the same name ¦ 33
+كيف نربط label بحقل؟ ¦ How is a label tied to a control? ¦ قيمة for تساوي id الحقل ¦ The label's for equals the control's id ¦ 42
+وش الفرق بين Select و Datalist؟ ¦ Select versus datalist? ¦ ‏Datalist تسمح بكتابة قيمة غير موجودة ¦ A datalist lets the user type a value not listed ¦ 50
+وش يسوي reset؟ ¦ What does reset do? ¦ يرجع الحقول لقيمها الأولية، مو شرط فارغة ¦ Returns fields to their initial values, not necessarily empty ¦ 30
+كيف نزيد Accessibility للجدول؟ ¦ How is a table made more accessible? ¦ ‏th و caption وربط id مع headers ¦ Use th, caption, and id with headers ¦ 12
+وش جزءا استخدام النماذج؟ ¦ What are the two components of using forms? ¦ واجهة HTML والمعالجة على الخادم ¦ The HTML form and the server-side processing ¦ 21
+وش ينرسل للخادم عند الضغط على submit؟ ¦ What is sent when submit is clicked? ¦ زوج name = value لكل حقل ¦ A name = value pair for each control ¦ 28
+@questions
+mcq 1 [6]
+Q: أي وسم ينشئ صفاً في الجدول؟ ¦ Which tag creates a table row?
+- `<td>` ¦ `<td>` ¦ خلية. ¦ It is a cell.
+- `<th>` ¦ `<th>` ¦ خلية عنوان. ¦ It is a header cell.
++ `<tr>`
+- `<caption>` ¦ `<caption>` ¦ وصف الجدول. ¦ It describes the table.
+E: ‏table row. ¦ table row.
+mcq 1 [8]
+Q: كيف يظهر نص `<th>` عادة؟ ¦ How is `<th>` text normally displayed?
++ عريض وفي الوسط ¦ Bold and centered
+- مائل وعلى اليسار ¦ Italic and left-aligned ¦ ‏td هي اللي على اليسار وبدون ميلان. ¦ td is left-aligned, and neither is italic.
+- مخفي ¦ Hidden ¦ يظهر عادي. ¦ It is visible.
+- أصغر من باقي الجدول ¦ Smaller than the rest ¦ نفس الحجم. ¦ The size is the same.
+E: عنوان للعمود أو الصف. ¦ It marks a column or row heading.
+scenario 3 [10]
+Q: جدول فيه 3 أعمدة، وتبي الصف الأول خلية وحدة تغطي العرض كامل. وش تكتب؟ ¦ A table has 3 columns and the first row should be one full-width cell. What do you write?
+- `<td rowspan="3">` ¦ `<td rowspan="3">` ¦ تمتد على الصفوف. ¦ That spans rows.
+- `<tr colspan="3">` ¦ `<tr colspan="3">` ¦ الخاصية للخلية وليست للصف. ¦ The attribute belongs to a cell.
+- `<td width="3">` ¦ `<td width="3">` ¦ عرض قديم بالبكسل. ¦ That is an obsolete pixel width.
++ `<td colspan="3">`
+E: ‏colspan للامتداد الأفقي. ¦ colspan spans horizontally.
+scenario 3 [11]
+Q: كم خلية `<td>` نكتب في الصف الثاني لجدول من عمودين، إذا أول خلية في الصف الأول `rowspan="2"`؟ ¦ In a two-column table whose first cell in row 1 has `rowspan="2"`, how many `<td>` go in row 2?
+- 0 ¦ 0 ¦ العمود الثاني يحتاج خلية. ¦ The second column still needs a cell.
++ 1
+- 2 ¦ 2 ¦ بيطلع عمود ثالث. ¦ That would create a third column.
+- 3 ¦ 3 ¦ أكثر من عدد الأعمدة. ¦ That exceeds the number of columns.
+E: الخلية الممتدة شاغلة مكان العمود الأول. ¦ The spanning cell already fills the first column.
+mcq 1 [25]
+Q: أي خاصية تحدد وين تنرسل بيانات النموذج؟ ¦ Which attribute says where form data is sent?
+- method ¦ method ¦ تحدد كيف. ¦ It says how.
++ action
+- name ¦ name ¦ اسم النموذج. ¦ It names the form.
+- id ¦ id ¦ معرف فريد. ¦ It is a unique identifier.
+E: مثل `action="process.php"`. ¦ For example `action="process.php"`.
+mcq 2 [25]
+Q: نموذج تسجيل دخول فيه كلمة مرور. وش الـ method الأنسب؟ ¦ A login form has a password. Which method suits it?
+- get لأنه الافتراضي ¦ get, as the default ¦ كلمة المرور بتظهر في URL. ¦ The password would show in the URL.
++ post
+- reset ¦ reset ¦ نوع زر وليس method. ¦ It is a button type, not a method.
+- action ¦ action ¦ خاصية ثانية. ¦ It is another attribute.
+E: ‏POST يحط البيانات في جسم الطلب. التشفير نفسه يجي من HTTPS. ¦ POST puts the data in the request body; encryption itself comes from HTTPS.
+mcq 2 [33]
+Q: ثلاثة أزرار Radio، والمستخدم قدر يختارها كلها. وش السبب؟ ¦ Three radio buttons can all be selected together. Why?
+- نفس الـ value ¦ They share a value ¦ ما يمنع التجميع. ¦ That does not stop grouping.
+- ما لها id ¦ They have no id ¦ ‏id ما يتحكم بالتجميع. ¦ id does not control grouping.
++ كل واحد له name مختلف ¦ Each has a different name
+- ناقصها checked ¦ checked is missing ¦ يحدد الاختيار المبدئي فقط. ¦ It only sets the initial choice.
+E: لازم نفس name عشان يصيرون مجموعة. ¦ They must share a name to form a group.
+tf 2 [51] F
+Q: المتصفح يستخدم value لمعالجة أزرار Radio كمجموعة. ¦ The browser uses value to process radio buttons as a group.
+W: الخاصية المسؤولة هي name. ¦ The attribute responsible is name.
+E: ‏value هي القيمة المرسلة للخيار المحدد. ¦ value is what is sent for the chosen option.
+mcq 2 [42]
+Q: أي كود يربط الـ label بالحقل؟ ¦ Which code associates the label with the control?
+- `<label name="age">` مع `name="age"` ¦ `<label name="age">` with `name="age"` ¦ الربط بـ for وليس name. ¦ The link uses for, not name.
+- `<label id="age">` مع `id="age"` ¦ `<label id="age">` with `id="age"` ¦ ‏id لازم يكون فريداً. ¦ An id must be unique.
+- `<label for="age">` مع `name="age"` ¦ `<label for="age">` with `name="age"` ¦ لازم id وليس name. ¦ It needs the id, not the name.
++ `<label for="age">` مع `id="age"` ¦ `<label for="age">` with `id="age"`
+E: ‏for تطابق id. ¦ for matches id.
+mcq 2 [50]
+Q: تبي تعطي اقتراحات للمدن، لكن تسمح بكتابة مدينة غير موجودة. وش تستخدم؟ ¦ You want to suggest cities but allow others to be typed. What do you use?
+- `<select>` ¦ `<select>` ¦ ما يسمح بالكتابة. ¦ It does not allow typing.
+- Radio buttons ¦ Radio buttons ¦ خيارات ثابتة. ¦ The choices are fixed.
++ `<datalist>`
+- `<fieldset>` ¦ `<fieldset>` ¦ لتجميع الحقول. ¦ It groups controls.
+E: يُربط مع input عبر list. ¦ It is linked to an input through list.
+mcq 1 [43]
+Q: أي عنصر يناسب كتابة تعليق من عدة أسطر؟ ¦ Which element suits a multi-line comment?
+- `<input type="text">` ¦ `<input type="text">` ¦ سطر واحد. ¦ It is a single line.
++ `<textarea>`
+- `<legend>` ¦ `<legend>` ¦ عنوان لـ fieldset. ¦ It captions a fieldset.
+- `<select>` ¦ `<select>` ¦ قائمة منسدلة. ¦ It is a drop-down list.
+E: الحجم بـ rows و cols. ¦ Its size is set with rows and cols.
+mcq 1 [38,39]
+Q: أي type يعطي شريط تمرير (Slider)؟ ¦ Which type gives a slider?
+- number ¦ number ¦ رقم بأسهم. ¦ It is a spinner.
+- date ¦ date ¦ تقويم. ¦ It is a calendar.
+- tel ¦ tel ¦ رقم هاتف. ¦ It is a phone number.
++ range
+E: مع min و max. ¦ It is used with min and max.
+mcq 2 [57]
+Q: وش الترتيب الصحيح للمعالجة على الخادم؟ ¦ What is the correct order of server-side processing?
+- ينفذ السكربت ثم يطلب المستخدم ثم ترجع الصفحة ¦ Script runs, user requests, page returns ¦ الطلب أول شي. ¦ The request comes first.
++ طلب من الصفحة ثم تنفيذ السكربت ثم الوصول للبيانات ثم إرجاع صفحة ¦ Page request, script runs, data accessed, page returned
+- الوصول للبيانات ثم الطلب ثم الإرجاع ¦ Data accessed, request, return ¦ السكربت هو اللي يوصل للبيانات. ¦ The script is what accesses the data.
+- طلب ثم إرجاع ثم تنفيذ ¦ Request, return, then run ¦ الصفحة ناتج التنفيذ. ¦ The page is the result of running it.
+E: أربع خطوات في شريحة 57. ¦ These are the four steps on slide 57.
+mcq 2 [28]
+Q: حقل `<input type="text" id="city">` بدون name. وش يصير عند الإرسال؟ ¦ A field `<input type="text" id="city">` has no name. What happens on submit?
+- ينرسل باسم city ¦ It is sent as city ¦ ‏id ما يُستخدم في الإرسال. ¦ id is not used for submission.
+- يمنع إرسال النموذج ¦ The form is blocked ¦ ينرسل الباقي عادي. ¦ The rest is sent normally.
++ قيمته ما تنرسل ¦ Its value is not sent
+- ينرسل فارغاً ¦ It is sent empty ¦ ما ينرسل أصلاً. ¦ It is not sent at all.
+E: البيانات تنرسل كأزواج name = value. ¦ Data is sent as name = value pairs.
+mcq 1 [15,16]
+Q: أي قسم مناسب لصف المجموع في آخر الجدول؟ ¦ Which group suits a totals row at the end?
+- `<thead>` ¦ `<thead>` ¦ لرؤوس الأعمدة. ¦ It is for headings.
+- `<tbody>` ¦ `<tbody>` ¦ للبيانات. ¦ It is for the data.
++ `<tfoot>`
+- `<footer>` ¦ `<footer>` ¦ تذييل الصفحة وليس الجدول. ¦ That is the page's footer.
+E: مثل صف Total في مثال Time Sheet. ¦ Like the Total row in the Time Sheet example.

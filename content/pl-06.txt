@@ -1,0 +1,434 @@
+@chapter pl:ch06 ¦ Lecture06-Describing-Syntax.pdf ¦ وصف الصياغة: BNF والقواعد ¦ Describing Syntax: BNF and Grammars
+@ar
+# وصف الصياغة (Describing Syntax)
+
+## الصياغة والمعنى (شرائح 3 إلى 5)
+- **Syntax**: **شكل** أو بنية التعابير والجمل.
+- **Semantics**: **معنى** التعابير والجمل.
+- مثال `while (boolean_expr) statement`: الشكل هو الـ Syntax، وتكرار التنفيذ ما دام الشرط صحيحاً هو الـ Semantics.
+- مستخدمو تعريف اللغة: **المصممون الآخرون**، **المنفذون (Implementers)**، **المبرمجون**.
+
+## المصطلحات (شرائح 6، 7)
+| المصطلح | المعنى |
+|---|---|
+| Sentence | سلسلة حروف من أبجدية معينة |
+| Language | مجموعة من الجمل |
+| Lexeme | أصغر وحدة نحوية، مثل `sum` و `*` |
+| Token | **تصنيف** للـ lexemes، مثل identifier |
+
+**مثال:** `index = 2 * count + 17;`
+| Lexeme | Token |
+|---|---|
+| `index` | identifier |
+| `=` | equal_sign |
+| `2` | int_literal |
+| `*` | mult_op |
+| `count` | identifier |
+| `+` | plus_op |
+| `17` | int_literal |
+| `;` | semicolon |
+
+النتيجة: 8 lexemes لكن 6 tokens مختلفة فقط.
+
+## Recognizers و Generators (شريحة 8)
+- **Recognizer**: يقرأ السلسلة و**يقبلها أو يرفضها**، مثل الـ Parser في المترجم.
+- **Generator**: **يولّد** جمل اللغة، مثل القواعد (Grammars).
+
+## BNF و Context-free grammars (شرائح 9 إلى 17)
+- **Context-free grammars**: ‏Noam Chomsky، منتصف الخمسينات، لوصف **اللغات الطبيعية**.
+- **BNF**: ‏John Backus، عام **1959**، لوصف **ALGOL 58**. والاثنين **متكافئين**.
+
+```
+<assign> → <var> = <expression>
+```
+- **Nonterminal**: تجريد بين `< >`، ويحتاج تعريف.
+- **Terminal**: ‏lexeme أو token.
+- **LHS**: ‏nonterminal واحد. **RHS**: خليط من terminals و nonterminals.
+- **Rule / Production**: التعريف كامل. **Grammar**: مجموعة قواعد **منتهية وغير فارغة**.
+- **Start symbol**: ‏nonterminal خاص يبدأ منه الاشتقاق، وغالباً `<program>`.
+
+**تنبيه على الشريحة 10:** مكتوب أن اسمها الآخر "just terminals"، والصحيح **nonterminals**.
+
+**أكثر من RHS** تُفصل بالرمز `|`:
+```
+<if_stmt> → if ( <logic_expr> ) <stmt>
+          | if ( <logic_expr> ) <stmt> else <stmt>
+```
+**القوائم تُوصف بالتكرار (Recursion):** القاعدة Recursive إذا ظهر الـ LHS داخل الـ RHS.
+```
+<ident_list> → ident
+             | ident , <ident_list>
+```
+
+## الاشتقاق (Derivation) (شرائح 18 إلى 25) ⭐
+- تطبيق متكرر للقواعد، من الـ start symbol إلى **sentence كلها terminals**.
+- **Sentential form**: كل سلسلة في الاشتقاق. والـ sentence هي sentential form فيها terminals فقط.
+- **Leftmost derivation**: نستبدل دائماً **أول nonterminal من اليسار**.
+
+**القواعد G1:**
+```
+<assign> → <id> = <expr>
+<id>     → A | B | C
+<expr>   → <id> + <expr>
+         | <id> * <expr>
+         | ( <expr> )
+         | <id>
+```
+**اشتقاق** `A = B * ( A + C )`:
+```
+<assign> => <id> = <expr>
+         => A = <expr>
+         => A = <id> * <expr>
+         => A = B * <expr>
+         => A = B * ( <expr> )
+         => A = B * ( <id> + <expr> )
+         => A = B * ( A + <expr> )
+         => A = B * ( A + <id> )
+         => A = B * ( A + C )
+```
+
+## شجرة الإعراب والغموض (شرائح 26 إلى 32) ⭐
+- **Parse tree**: تمثيل هرمي للاشتقاق. العقد الداخلية nonterminals، والأوراق terminals.
+- **Ambiguous grammar**: تولّد sentential form لها **شجرتي إعراب مختلفتين أو أكثر**.
+- الخطورة: المترجم يولّد الكود من الشجرة، فما يقدر يحدد المعنى بشكل وحيد.
+
+```
+<expr> → <expr> <op> <expr> | const
+<op>   → / | -
+```
+هذي القواعد **غامضة**: الجملة `const - const / const` لها شجرتين.
+
+## أولوية المعاملات (Precedence) (شرائح 33 إلى 40) ⭐
+- المعامل **الأسفل** في الشجرة **يُنفَّذ أولاً**، يعني أولويته أعلى.
+- في G1 الأولوية تعتمد على **ترتيب الكتابة**: ‏`A * B + C` تطلع فيها `+` أسفل، وهذا **خطأ**.
+- الحل: **nonterminal منفصل لكل مستوى أولوية**.
+
+**القواعد G2، غير غامضة وبأولوية صحيحة:**
+```
+<assign> → <id> = <expr>
+<id>     → A | B | C
+<expr>   → <expr> + <term> | <term>
+<term>   → <term> * <factor> | <factor>
+<factor> → ( <expr> ) | <id>
+```
+`*` أبعد عن رمز البداية من `+`، فتكون دائماً أسفل.
+
+كل جملة في القواعد غير الغامضة لها **شجرة وحدة فقط**، حتى لو اشتقيتها Leftmost أو Rightmost.
+
+## الترابط (Associativity) (شرائح 41 إلى 45) ⭐
+يحدد الترتيب لما يكون للمعاملات **نفس الأولوية**، مثل `A / B * C`.
+
+| القاعدة | مكان الـ LHS في الـ RHS | الترابط |
+|---|---|---|
+| Left recursive | **البداية** | يساري: ‏`+` و `*` |
+| Right recursive | **النهاية** | يميني: الأس `**` |
+
+```
+<factor> → <exp> ** <factor> | <exp>
+<exp>    → ( <expr> ) | id
+```
+الجمع ترابطي رياضياً، لكن **الطرح والقسمة لا**: ‏(8 - 4) - 2 = 2، أما 8 - (4 - 2) = 6.
+
+## Extended BNF (شرائح 46 إلى 48) ⭐
+| الرمز | المعنى |
+|---|---|
+| `[ ]` | جزء **اختياري** |
+| `{ }` | تكرار **صفر أو أكثر** |
+| `( )` مع خط عمودي | **اختيار** واحد |
+
+```
+BNF:   <expr> → <expr> + <term> | <expr> - <term> | <term>
+EBNF:  <expr> → <term> { (+ | -) <term> }
+```
+EBNF تزيد **سهولة القراءة والكتابة** فقط، ما تزيد القدرة الوصفية.
+
+**صيغ أحدث:** كل RHS في سطر، و `:` بدل السهم، و `opt` للاختياري، و `oneof` للاختيارات.
+
+## نصائح للاختبار / Exam tips
+- لإثبات الغموض: ارسم **شجرتين مختلفتين لنفس الجملة**.
+- الأسفل في الشجرة = يُنفَّذ أولاً.
+- Left recursion = ترابط يساري. Right recursion = ترابط يميني.
+- في Leftmost لا تستبدل إلا أول nonterminal من اليسار في كل خطوة.
+- `{ }` تشمل **الصفر**، يعني ممكن ما يظهر الجزء أبداً.
+@en
+# Describing Syntax
+
+## Syntax and semantics (slides 3 to 5)
+- **Syntax**: the **form** or structure of expressions and statements.
+- **Semantics**: the **meaning** of expressions and statements.
+- For `while (boolean_expr) statement`, the form is syntax; repeating while the condition is true is semantics.
+- Users of a language definition: **other designers**, **implementers**, **programmers**.
+
+## Terminology (slides 6, 7)
+| Term | Meaning |
+|---|---|
+| Sentence | A string of characters over some alphabet |
+| Language | A set of sentences |
+| Lexeme | Lowest level syntactic unit, such as `sum` or `*` |
+| Token | A **category** of lexemes, such as identifier |
+
+**Example:** `index = 2 * count + 17;`
+| Lexeme | Token |
+|---|---|
+| `index` | identifier |
+| `=` | equal_sign |
+| `2` | int_literal |
+| `*` | mult_op |
+| `count` | identifier |
+| `+` | plus_op |
+| `17` | int_literal |
+| `;` | semicolon |
+
+That is 8 lexemes but only 6 different tokens.
+
+## Recognizers and generators (slide 8)
+- A **recognizer** reads a string and **accepts or rejects** it, like a compiler's parser.
+- A **generator** **generates** the sentences of a language, like a grammar.
+
+## BNF and context-free grammars (slides 9 to 17)
+- **Context-free grammars**: Noam Chomsky, mid-1950s, for **natural languages**.
+- **BNF**: John Backus, **1959**, for **ALGOL 58**. The two are **equivalent**.
+
+```
+<assign> → <var> = <expression>
+```
+- **Nonterminal**: an abstraction in `< >` that needs a definition.
+- **Terminal**: a lexeme or token.
+- **LHS**: one nonterminal. **RHS**: a mix of terminals and nonterminals.
+- **Rule / production**: the whole definition. **Grammar**: a **finite non-empty** set of rules.
+- **Start symbol**: the special nonterminal where derivations begin, often `<program>`.
+
+**Note on slide 10:** it says they are also called "just terminals"; it should say **nonterminals**.
+
+**Multiple RHSs** are separated by `|`:
+```
+<if_stmt> → if ( <logic_expr> ) <stmt>
+          | if ( <logic_expr> ) <stmt> else <stmt>
+```
+**Lists use recursion:** a rule is recursive if its LHS appears in its RHS.
+```
+<ident_list> → ident
+             | ident , <ident_list>
+```
+
+## Derivations (slides 18 to 25)
+- Repeated application of rules from the start symbol to a **sentence of terminals only**.
+- **Sentential form**: every string in a derivation. A sentence is a sentential form with only terminals.
+- **Leftmost derivation**: always expand the **leftmost nonterminal**.
+
+**Grammar G1:**
+```
+<assign> → <id> = <expr>
+<id>     → A | B | C
+<expr>   → <id> + <expr>
+         | <id> * <expr>
+         | ( <expr> )
+         | <id>
+```
+**Deriving** `A = B * ( A + C )`:
+```
+<assign> => <id> = <expr>
+         => A = <expr>
+         => A = <id> * <expr>
+         => A = B * <expr>
+         => A = B * ( <expr> )
+         => A = B * ( <id> + <expr> )
+         => A = B * ( A + <expr> )
+         => A = B * ( A + <id> )
+         => A = B * ( A + C )
+```
+
+## Parse trees and ambiguity (slides 26 to 32)
+- **Parse tree**: a hierarchical representation of a derivation. Internal nodes are nonterminals; leaves are terminals.
+- **Ambiguous grammar**: generates a sentential form with **two or more distinct parse trees**.
+- Why it matters: compilers generate code from the tree, so the meaning is not unique.
+
+```
+<expr> → <expr> <op> <expr> | const
+<op>   → / | -
+```
+This grammar is **ambiguous**: `const - const / const` has two parse trees.
+
+## Operator precedence (slides 33 to 40)
+- An operator **lower** in the tree is **evaluated first**, so it has higher precedence.
+- In G1 precedence depends on **written order**: in `A * B + C` the `+` ends up lower, which is **wrong**.
+- Fix: a **separate nonterminal for each precedence level**.
+
+**Grammar G2, unambiguous with correct precedence:**
+```
+<assign> → <id> = <expr>
+<id>     → A | B | C
+<expr>   → <expr> + <term> | <term>
+<term>   → <term> * <factor> | <factor>
+<factor> → ( <expr> ) | <id>
+```
+`*` is farther from the start symbol than `+`, so it is always lower.
+
+With an unambiguous grammar each sentence has **one parse tree**, whether derived leftmost or rightmost.
+
+## Associativity (slides 41 to 45)
+Decides the order when operators have the **same precedence**, as in `A / B * C`.
+
+| Rule | LHS position in the RHS | Associativity |
+|---|---|---|
+| Left recursive | **Beginning** | Left: `+`, `*` |
+| Right recursive | **End** | Right: exponentiation `**` |
+
+```
+<factor> → <exp> ** <factor> | <exp>
+<exp>    → ( <expr> ) | id
+```
+Addition is associative in mathematics, but **subtraction and division are not**: (8 - 4) - 2 = 2, while 8 - (4 - 2) = 6.
+
+## Extended BNF (slides 46 to 48)
+| Symbol | Meaning |
+|---|---|
+| `[ ]` | **Optional** part |
+| `{ }` | Repetition, **zero or more** |
+| `( )` with a vertical bar | **Choose** one alternative |
+
+```
+BNF:   <expr> → <expr> + <term> | <expr> - <term> | <term>
+EBNF:  <expr> → <term> { (+ | -) <term> }
+```
+EBNF improves **readability and writability** only; it adds no descriptive power.
+
+**Recent variations:** each RHS on its own line, `:` instead of the arrow, `opt` for optional parts, `oneof` for choices.
+
+## Exam tips
+- To prove ambiguity, draw **two different trees for the same sentence**.
+- Lower in the tree = evaluated first.
+- Left recursion = left associative. Right recursion = right associative.
+- In a leftmost derivation, replace only the leftmost nonterminal at each step.
+- `{ }` includes **zero** repetitions.
+@terms
+الصياغة (Syntax) ¦ Syntax ¦ شكل أو بنية التعابير والجمل ووحدات البرنامج. ¦ The form or structure of expressions, statements and program units. ¦ 3
+الدلالة (Semantics) ¦ Semantics ¦ معنى التعابير والجمل ووحدات البرنامج. ¦ The meaning of expressions, statements and program units. ¦ 3
+Lexeme ¦ Lexeme ¦ أصغر وحدة نحوية في اللغة. ¦ The lowest level syntactic unit of a language. ¦ 6
+Token ¦ Token ¦ تصنيف لمجموعة من الـ lexemes. ¦ A category of lexemes. ¦ 6
+Recognizer ¦ Recognizer ¦ جهاز يقرأ السلسلة ويقرر هل تنتمي للغة. ¦ A device that reads a string and decides whether it belongs to the language. ¦ 8
+Generator ¦ Generator ¦ جهاز يولّد جمل اللغة. ¦ A device that generates the sentences of a language. ¦ 8
+BNF ¦ Backus-Naur Form (BNF) ¦ تدوين لوصف الصياغة ابتكره John Backus عام 1959، ويكافئ Context-free grammars. ¦ A notation for syntax invented by John Backus in 1959, equivalent to context-free grammars. ¦ 9
+Nonterminal ¦ Nonterminal symbol ¦ تجريد يمثل صنفاً من البنى النحوية ويحتاج تعريفاً. ¦ An abstraction representing a class of syntactic structures. ¦ 10
+Grammar ¦ Grammar ¦ مجموعة قواعد منتهية وغير فارغة. ¦ A finite non-empty set of rules. ¦ 14
+الاشتقاق (Derivation) ¦ Derivation ¦ تطبيق متكرر للقواعد من رمز البداية إلى جملة كلها terminals. ¦ Repeated application of rules from the start symbol to a sentence of terminals. ¦ 18
+Sentential form ¦ Sentential form ¦ كل سلسلة رموز تظهر في الاشتقاق. ¦ Every string of symbols in a derivation. ¦ 23
+شجرة الإعراب (Parse tree) ¦ Parse tree ¦ تمثيل هرمي للاشتقاق. ¦ A hierarchical representation of a derivation. ¦ 26
+القواعد الغامضة ¦ Ambiguous grammar ¦ قواعد تولّد sentential form لها شجرتا إعراب مختلفتان أو أكثر. ¦ A grammar that generates a sentential form with two or more distinct parse trees. ¦ 28
+الترابط (Associativity) ¦ Associativity ¦ قاعدة تحدد ترتيب المعاملات ذات الأولوية نفسها. ¦ The rule that orders operators with the same precedence. ¦ 41
+Left recursive ¦ Left recursive rule ¦ قاعدة يظهر فيها الـ LHS في بداية الـ RHS، وتعطي ترابطاً يسارياً. ¦ A rule whose LHS appears at the beginning of its RHS; specifies left associativity. ¦ 44
+EBNF ¦ Extended BNF (EBNF) ¦ ‏BNF مع رموز للاختياري والتكرار والاختيار. ¦ BNF with notation for optional parts, repetition and alternatives. ¦ 46
+@cards
+ما الفرق بين Lexeme و Token؟ ¦ Lexeme vs. token? ¦ الـ lexeme وحدة فعلية مثل count، والـ token تصنيفها مثل identifier. ¦ A lexeme is an actual unit such as count; a token is its category, such as identifier. ¦ 6,7
+كيف تثبت أن القواعد غامضة؟ ¦ How do you show a grammar is ambiguous? ¦ ترسم شجرتي إعراب مختلفتين لنفس الجملة. ¦ Draw two distinct parse trees for the same sentence. ¦ 28
+أي معامل يُنفَّذ أولاً حسب شجرة الإعراب؟ ¦ Which operator is evaluated first according to the parse tree? ¦ الأسفل في الشجرة. ¦ The one lower in the tree. ¦ 34
+كيف نفرض أولوية المعاملات في القواعد؟ ¦ How do we enforce operator precedence in a grammar? ¦ بـ nonterminal منفصل لكل مستوى أولوية. ¦ With a separate nonterminal for each precedence level. ¦ 36
+أي تكرار يعطي ترابطاً يمينياً؟ ¦ Which recursion gives right associativity? ¦ ‏Right recursion، ومثاله الأس. ¦ Right recursion, as with exponentiation. ¦ 45
+ما معنى [ ] و { } في EBNF؟ ¦ What do [ ] and { } mean in EBNF? ¦ ‏[ ] اختياري، و { } تكرار صفر أو أكثر. ¦ [ ] is optional; { } is zero or more repetitions. ¦ 46
+من ابتكر BNF و Context-free grammars؟ ¦ Who developed BNF and context-free grammars? ¦ ‏BNF: ‏John Backus. ‏CFG: ‏Noam Chomsky. ¦ BNF: John Backus. CFG: Noam Chomsky. ¦ 9
+حوّل إلى EBNF: ‏`<expr> → <expr> + <term> | <term>` ¦ Convert to EBNF: `<expr> → <expr> + <term> | <term>` ¦ `<expr> → <term> { + <term> }` ¦ `<expr> → <term> { + <term> }` ¦ 47
+متى تكون الـ sentential form جملة (Sentence)؟ ¦ When is a sentential form a sentence? ¦ لما تكون كل رموزها terminals. ¦ When it has only terminal symbols. ¦ 23
+@questions
+mcq 1 [3]
+Q: أي عبارة تصف الـ Semantics؟ ¦ Which statement describes semantics?
+- شكل الجملة ¦ The form of a statement ¦ هذا الـ Syntax. ¦ That is syntax.
++ معنى الجملة ¦ The meaning of a statement
+- عدد الـ tokens ¦ The number of tokens ¦ لا علاقة له بالمعنى. ¦ That has nothing to do with meaning.
+- ترتيب القواعد ¦ The order of the rules ¦ القواعد تصف الصياغة. ¦ Rules describe syntax.
+E: ‏Syntax للشكل و Semantics للمعنى. ¦ Syntax is form; semantics is meaning.
+code 2 [6,7]
+Q: كم عدد الـ lexemes في الجملة: `total = total + 5;` ¦ How many lexemes are in: `total = total + 5;`
+- 4 ¦ 4 ¦ انتبه للفاصلة المنقوطة وتكرار total. ¦ Count the semicolon and the repeated total.
+- 5 ¦ 5 ¦ هذا عدد الـ tokens المختلفة. ¦ That is the number of different tokens.
++ 6
+- 7 ¦ 7 ¦ المسافات لا تُحسب. ¦ Spaces do not count.
+E: ‏total و = و total و + و 5 و ; ¦ total, =, total, +, 5 and ;
+mcq 1 [7]
+Q: ما الـ token المناسب للـ lexeme الذي قيمته 17؟ ¦ What is the token for the lexeme 17?
++ int_literal
+- identifier ¦ identifier ¦ للأسماء مثل count. ¦ That is for names such as count.
+- plus_op ¦ plus_op ¦ للرمز +. ¦ That is for +.
+- semicolon ¦ semicolon ¦ للرمز ;. ¦ That is for ;.
+E: ‏17 عدد صحيح مكتوب حرفياً. ¦ 17 is an integer literal.
+mcq 1 [9]
+Q: لأي لغة ابتكر John Backus تدوين BNF؟ ¦ Which language did John Backus invent BNF to describe?
+- Java ¦ Java ¦ جاءت بعد BNF بعقود. ¦ It came decades after BNF.
+- اللغات الطبيعية ¦ Natural languages ¦ هذا هدف Chomsky. ¦ That was Chomsky's goal.
+- C ¦ C ¦ ظهرت بعد BNF. ¦ It appeared after BNF.
++ ALGOL 58
+E: عام 1959. ¦ This was in 1959.
+mcq 2 [28]
+Q: متى تكون القواعد غامضة (Ambiguous)؟ ¦ When is a grammar ambiguous?
+- إذا كان فيها تكرار ¦ When it contains recursion ¦ التكرار طبيعي لوصف القوائم. ¦ Recursion is normal for describing lists.
+- إذا كانت لها أكثر من RHS ¦ When a rule has several RHSs ¦ هذا مسموح ومعتاد. ¦ That is allowed and common.
++ إذا ولّدت جملة لها شجرتا إعراب مختلفتان ¦ When some sentence has two distinct parse trees
+- إذا كان الاشتقاق طويلاً ¦ When derivations are long ¦ الطول لا يعني الغموض. ¦ Length does not imply ambiguity.
+E: لأن المعنى لا يتحدد بشكل وحيد. ¦ The meaning cannot then be determined uniquely.
+code 2 [23,25]
+Q: في اشتقاق Leftmost، وش الخطوة التالية بعد `A = <id> * <expr>`؟ ¦ In a leftmost derivation, what follows `A = <id> * <expr>`?
+- `A = <id> * <id>` ¦ `A = <id> * <id>` ¦ هذا استبدل الأيمن أولاً. ¦ That expands the rightmost first.
++ `A = B * <expr>`
+- `A = B * C` ¦ `A = B * C` ¦ هذا أكثر من خطوة. ¦ That takes more than one step.
+- `A = <expr>` ¦ `A = <expr>` ¦ هذي خطوة سابقة. ¦ That is an earlier step.
+E: نستبدل أول nonterminal من اليسار، وهو <id>. ¦ The leftmost nonterminal, <id>, is replaced.
+code 2 [34,38]
+Q: حسب القواعد التالية، أي معامل يُنفَّذ أولاً في A + B * C؟\n```\n<expr> → <expr> + <term> | <term>\n<term> → <term> * <factor> | <factor>\n<factor> → ( <expr> ) | <id>\n``` ¦ With this grammar, which operator is evaluated first in A + B * C?\n```\n<expr> → <expr> + <term> | <term>\n<term> → <term> * <factor> | <factor>\n<factor> → ( <expr> ) | <id>\n```
+- ‏+ لأنها تظهر أولاً ¦ +, because it appears first ¦ ترتيب الكتابة لا يحدد الأولوية هنا. ¦ Written order does not decide precedence here.
+- ‏+ لأنها أقرب للجذر ¦ +, because it is nearer the root ¦ الأقرب للجذر يُنفَّذ أخيراً. ¦ Operators nearer the root run last.
+- لا يمكن التحديد ¦ It cannot be determined ¦ القواعد غير غامضة. ¦ The grammar is unambiguous.
++ ‏* لأنها أسفل في الشجرة ¦ *, because it is lower in the tree
+E: ‏* تتولد من <term> الأبعد عن رمز البداية. ¦ * comes from <term>, which is farther from the start symbol.
+code 2 [44]
+Q: القاعدة `<expr> → <expr> - <term> | <term>` تجعل الطرح: ¦ The rule `<expr> → <expr> - <term> | <term>` makes subtraction:
++ ترابطه يساري ¦ Left associative
+- ترابطه يميني ¦ Right associative ¦ يحتاج LHS في نهاية الـ RHS. ¦ That needs the LHS at the end of the RHS.
+- غامضاً ¦ Ambiguous ¦ القاعدة غير غامضة. ¦ The rule is unambiguous.
+- أعلى أولوية من الضرب ¦ Higher precedence than multiplication ¦ القاعدة لا تذكر الضرب. ¦ The rule says nothing about multiplication.
+E: لأن <expr> تظهر في بداية الـ RHS. ¦ Because <expr> appears at the beginning of the RHS.
+mcq 2 [45]
+Q: أي معامل يكون ترابطه يمينياً في أغلب اللغات؟ ¦ Which operator is right associative in most languages?
+- الجمع ¦ Addition ¦ ترابطه يساري عادة. ¦ It is typically left associative.
+- القسمة ¦ Division ¦ ترابطها يساري. ¦ It is left associative.
++ الأس ¦ Exponentiation
+- الطرح ¦ Subtraction ¦ ترابطه يساري. ¦ It is left associative.
+E: ويوصف بـ Right recursion. ¦ It is described using right recursion.
+code 2 [46]
+Q: أي جملة لا تولّدها قاعدة EBNF التالية؟ `<ident> → letter { letter | digit }` ¦ Which string is NOT generated by this EBNF rule? `<ident> → letter { letter | digit }`
+- x ¦ x ¦ التكرار قد يكون صفراً، فتكفي letter وحدة. ¦ Zero repetitions are allowed, so one letter is enough.
++ 9ab
+- a1 ¦ a1 ¦ حرف ثم رقم، وهذا صحيح. ¦ A letter then a digit is valid.
+- count2 ¦ count2 ¦ يبدأ بحرف، ثم حروف ورقم. ¦ It starts with a letter, then letters and a digit.
+E: لازم يبدأ بحرف. ¦ It must start with a letter.
+code 3 [47]
+Q: ما المكافئ في EBNF لـ: `<term> → <term> * <factor> | <factor>` ¦ What is the EBNF equivalent of: `<term> → <term> * <factor> | <factor>`
+- `<term> → [ * <factor> ]` ¦ `<term> → [ * <factor> ]` ¦ هذا اختياري وينقصه factor الأول. ¦ This is optional and lacks the first factor.
+- `<term> → <factor> [ * <factor> ]` ¦ `<term> → <factor> [ * <factor> ]` ¦ يسمح بضرب واحد كحد أقصى. ¦ It allows at most one multiplication.
+- `<term> → { <factor> }` ¦ `<term> → { <factor> }` ¦ لا يحتوي على *. ¦ It has no * operator.
++ `<term> → <factor> { * <factor> }`
+E: ‏factor واحد يتبعه صفر أو أكثر من (* factor). ¦ One factor followed by zero or more (* factor).
+tf 2 [9] T
+Q: ‏BNF و Context-free grammars متكافئان. ¦ BNF is equivalent to context-free grammars.
+W: كلاهما يصف نفس الصنف من اللغات. ¦ Both describe the same class of languages.
+E: مع أنهما طُوّرا بشكل منفصل. ¦ They were developed separately, though.
+tf 2 [43] F
+Q: الطرح عملية ترابطية رياضياً، فلا يهم ترتيبها. ¦ Subtraction is mathematically associative, so its order does not matter.
+W: جرب 8 - 4 - 2 بترتيبين مختلفين. ¦ Try 8 - 4 - 2 in two different orders.
+E: ‏(8-4)-2 = 2 أما 8-(4-2) = 6. ¦ (8-4)-2 = 2, while 8-(4-2) = 6.
+tf 2 [23] F
+Q: كل اشتقاق لازم يكون Leftmost أو Rightmost. ¦ Every derivation must be leftmost or rightmost.
+W: ممكن تستبدل nonterminal في الوسط في أي خطوة. ¦ Any nonterminal may be expanded at any step.
+E: الاشتقاق قد لا يكون أياً منهما. ¦ A derivation may be neither.
+fill 1 [17]
+Q: القاعدة اللي يظهر فيها الـ LHS داخل الـ RHS تسمى ____. ¦ A rule whose LHS appears in its RHS is called ____.
+- غامضة ¦ ambiguous ¦ الغموض عن تعدد أشجار الإعراب. ¦ Ambiguity is about multiple parse trees.
+- نهائية ¦ terminal ¦ ‏terminal نوع من الرموز. ¦ Terminal describes symbols.
++ تكرارية (Recursive) ¦ recursive
+- اختيارية ¦ optional ¦ الاختياري يُكتب بـ [ ]. ¦ Optional parts use [ ].
+E: تُستخدم لوصف القوائم. ¦ Recursion is used to describe lists.
+scenario 3 [36,37]
+Q: صممت قواعد لغة، ولاحظت أن 2 * 3 + 4 تُحسب كـ 2 * (3 + 4). وش التعديل المناسب؟ ¦ In your grammar, 2 * 3 + 4 is evaluated as 2 * (3 + 4). What is the right fix?
+- تضيف أقواس إجبارية لكل جملة ¦ Require parentheses everywhere ¦ ينقل المشكلة للمبرمج. ¦ That pushes the problem to the programmer.
++ تفصل + و * في nonterminals بمستويات مختلفة ¦ Put + and * in separate nonterminals at different levels
+- تغير رمز البداية ¦ Change the start symbol ¦ لا يغير علاقة المعاملين. ¦ It does not change how the operators relate.
+- تحولها إلى EBNF فقط ¦ Just rewrite it in EBNF ¦ ‏EBNF تغير التدوين لا المعنى. ¦ EBNF changes notation only.
+E: مثل <expr> للجمع و <term> للضرب. ¦ For example, <expr> for + and <term> for *.

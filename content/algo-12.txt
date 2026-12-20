@@ -1,0 +1,306 @@
+@chapter algo:ch12 ¦ Lecture12-Heuristics-Algorithms.pdf ¦ الخوارزميات الاسترشادية ¦ Heuristic Algorithms
+@ar
+# الخوارزميات الاسترشادية: TSP و Graph Coloring
+
+## من A* للمسائل العامة (شرائح 4 إلى 6)
+A* خوارزمية **Exact** تستخدم Heuristic عشان تسرع. لكن مسائل كثيرة حلها الدقيق مكلف جداً، فنقبل حلاً **جيداً وسريعاً**.
+
+## وش هي الـ Heuristic؟ (شرائح 9 إلى 13) ⭐
+قاعدة عملية (Rule of thumb) مبنية على معرفة بالمسألة، توجه البحث.
+
+| | Exact | Heuristic |
+|---|---|---|
+| الجودة | مثالي دائماً | جيد غالباً، بدون ضمان |
+| الوقت | قد يكون أسياً | غالباً Polynomial |
+| تناسب | أحجام صغيرة ودقة مهمة | أحجام كبيرة ووقت محدود |
+
+### الأنواع (شريحة 12) ⭐
+| النوع | الفكرة | مثال |
+|---|---|---|
+| **Construction** | يبني الحل خطوة خطوة | TSP Nearest Neighbor |
+| **Improvement / Local search** | يبدأ بحل ويحسنه | TSP 2-opt |
+| **Ordering** | يحدد ترتيب المعالجة | Largest-degree-first |
+
+### كيف نقيّمها؟ (شريحة 13)
+Running time، و Solution quality (الفرق عن المثالي)، و Robustness، و Simplicity.
+
+## Travelling Salesman Problem (شرائح 7 و 15) ⭐
+زيارة **كل مدينة مرة واحدة** والرجوع للبداية بأقل مسافة.
+
+عدد الجولات: **(n − 1)! / 2**
+- n = 10: ‏181,440 جولة.
+- n = 20: حوالي **6 × 10¹⁶**.
+
+### Nearest Neighbor (شرائح 16 إلى 18) ⭐
+من المدينة الحالية روح لـ**أقرب مدينة ما زرتها**، وفي النهاية ارجع للبداية.
+
+| d | A | B | C | D | E |
+|---|---|---|---|---|---|
+| A | 0 | 2 | 9 | 10 | 7 |
+| B | 2 | 0 | 6 | 4 | 3 |
+| C | 9 | 6 | 0 | 8 | 5 |
+| D | 10 | 4 | 8 | 0 | 6 |
+| E | 7 | 3 | 5 | 6 | 0 |
+
+**من A:** ‏A→B (2)، B→E (3)، E→C (5)، C→D (**8**)، D→A (10). المجموع **28**.
+
+**⚠️ خطأ في شريحة 17:** كاتبة المسافة C→D = 6 والمجموع 26، لكن الجدول نفسه يقول C–D = **8**، فالصحيح **28**.
+
+**من C:** ‏C→E→B→A→D→C = 5 + 3 + 2 + 10 + 8 = **28**.
+
+**هل هو مثالي؟** لا. الجولة A–B–D–E–C–A = 2 + 4 + 6 + 5 + 9 = **26**.
+
+- الوقت **O(n²)** والمساحة الإضافية O(n).
+- لو جربنا كل مدن البداية واخترنا الأفضل: **O(n³)**.
+- تمرين شريحة 20 من A: ‏A→B→D→C→A = 60 + 201 + 113 + 217 = **591**.
+
+### 2-opt
+Improvement heuristic: نشيل **حافتين** من الجولة ونعيد الربط بالعكس إذا قصرت الجولة، ونكرر لين ما يبقى تحسين. ممكن نبدأها من ناتج Nearest Neighbor.
+
+## Graph Coloring (شرائح 8 و 21) ⭐
+نلون الرؤوس بحيث **ما يتشابه جاران**، بأقل عدد ألوان. أقل عدد يسمى **Chromatic number** (المثلث = 3).
+
+| التطبيق | Vertex | Edge | Color |
+|---|---|---|---|
+| جدولة الاختبارات | مادة | طالب مشترك | وقت الاختبار |
+| Register allocation | متغير | مستخدمان بنفس الوقت | Register |
+| توزيع الترددات | مرسل | تداخل | تردد |
+
+### Greedy Coloring (شرائح 22 و 23) ⭐
+امش على الرؤوس بترتيب معين، وأعط كل رأس **أصغر رقم لون** ما استخدمه جيرانه.
+
+الوقت: **O(V + E)** بقائمة، و **O(V²)** بمصفوفة. المساحة O(V).
+
+**مثال:** الحواف A–B، A–C، B–C، B–D، C–E، D–E، D–F، E–F
+
+| الترتيب | الألوان | العدد |
+|---|---|---|
+| A, B, C, D, E, F | 1, 2, 3, 1, 2, 3 | 3 |
+| B, C, D, E, A, F (الأعلى درجة) | 1, 2, 2, 1, 3, 3 | 3 |
+
+### الترتيب يفرق (شرائح 24 إلى 27) ⭐
+- **Largest-degree-first (Welsh–Powell)**: الأعلى درجة أولاً، لأنه الأكثر تقييداً.
+- **DSATUR**: الأولوية للرأس اللي جيرانه استخدموا أكبر عدد ألوان **مختلفة**.
+
+**تمرين شريحة 27:** الحواف A–B، A–C، B–C، B–D، C–D، D–E
+- الترتيب A, B, C, D, E يعطي 1, 2, 3, 1, 2 = **3 ألوان**.
+- الترتيب A, B, C, E, D يعطي E = 1 ثم D = 4 = **4 ألوان**. الأول أفضل.
+
+## ملاحظات على السلايدات
+- شرائح 7 و 15: عدد جولات n = 20 مكتوب 60 **تريليون**، والصحيح حوالي 60 **كوادريليون** (6 × 10¹⁶).
+- كود شريحة 23 يبدأ الألوان من 0 والمثال من 1. والمصفوفة `available` قيمتها true تعني أن اللون **مستخدم**.
+
+## نصائح للاختبار / Exam tips
+- في Nearest Neighbor **لا تنس مسافة الرجوع** للبداية.
+- Heuristic ما تعني غلط أو عشوائي: تنازل مقصود عن الضمان مقابل السرعة.
+- في Greedy Coloring افحص **الجيران الملونين فقط** حتى الآن.
+@en
+# Heuristic Algorithms: TSP and Graph Coloring
+
+## From A* to general problems (slides 4 to 6)
+A* is an **exact** algorithm that uses a heuristic to go faster. Many problems are too expensive to solve exactly, so we accept a **good, fast** solution.
+
+## What is a heuristic? (slides 9 to 13) ⭐
+A rule of thumb based on problem-specific knowledge that guides the search.
+
+| | Exact | Heuristic |
+|---|---|---|
+| Quality | Always optimal | Usually good, no guarantee |
+| Time | May be exponential | Typically polynomial |
+| Suits | Small inputs, critical accuracy | Large inputs, limited time |
+
+### Types (slide 12) ⭐
+| Type | Idea | Example |
+|---|---|---|
+| **Construction** | Builds a solution step by step | TSP nearest neighbour |
+| **Improvement / local search** | Starts from a solution and improves it | TSP 2-opt |
+| **Ordering** | Decides the processing order | Largest-degree-first |
+
+### How is one judged? (slide 13)
+Running time, solution quality (gap from optimal), robustness, and simplicity.
+
+## Travelling Salesman Problem (slides 7 and 15) ⭐
+Visit **every city once** and return to the start at minimum distance.
+
+Number of tours: **(n − 1)! / 2**
+- n = 10: 181,440 tours.
+- n = 20: about **6 × 10¹⁶**.
+
+### Nearest neighbour (slides 16 to 18) ⭐
+From the current city go to the **nearest unvisited** one, then return to the start at the end.
+
+| d | A | B | C | D | E |
+|---|---|---|---|---|---|
+| A | 0 | 2 | 9 | 10 | 7 |
+| B | 2 | 0 | 6 | 4 | 3 |
+| C | 9 | 6 | 0 | 8 | 5 |
+| D | 10 | 4 | 8 | 0 | 6 |
+| E | 7 | 3 | 5 | 6 | 0 |
+
+**From A:** A→B (2), B→E (3), E→C (5), C→D (**8**), D→A (10). Total **28**.
+
+**⚠️ Error on slide 17:** it uses C→D = 6 and a total of 26, but its own table says C–D = **8**, so the total is **28**.
+
+**From C:** C→E→B→A→D→C = 5 + 3 + 2 + 10 + 8 = **28**.
+
+**Is it optimal?** No. The tour A–B–D–E–C–A = 2 + 4 + 6 + 5 + 9 = **26**.
+
+- Time **O(n²)**, extra space O(n).
+- Trying every start city and keeping the best: **O(n³)**.
+- Slide 20 practice from A: A→B→D→C→A = 60 + 201 + 113 + 217 = **591**.
+
+### 2-opt
+An improvement heuristic: remove **two edges** and reconnect the tour the other way if that shortens it, repeating until nothing improves. It can start from a nearest-neighbour tour.
+
+## Graph coloring (slides 8 and 21) ⭐
+Color vertices so that **no two neighbours match**, using as few colors as possible. The minimum is the **chromatic number** (a triangle needs 3).
+
+| Application | Vertex | Edge | Color |
+|---|---|---|---|
+| Exam timetabling | Course | Shared student | Timeslot |
+| Register allocation | Variable | Live at the same time | Register |
+| Frequency assignment | Transmitter | Interference | Frequency |
+
+### Greedy coloring (slides 22 and 23) ⭐
+Process vertices in some order and give each the **smallest color number** not used by its neighbours.
+
+Time: **O(V + E)** with a list, **O(V²)** with a matrix. Space O(V).
+
+**Example:** edges A–B, A–C, B–C, B–D, C–E, D–E, D–F, E–F
+
+| Order | Colors | Count |
+|---|---|---|
+| A, B, C, D, E, F | 1, 2, 3, 1, 2, 3 | 3 |
+| B, C, D, E, A, F (largest degree) | 1, 2, 2, 1, 3, 3 | 3 |
+
+### Order matters (slides 24 to 27) ⭐
+- **Largest-degree-first (Welsh–Powell)**: highest degree first, since it is the most constrained.
+- **DSATUR**: prefer the vertex whose neighbours already use the most **distinct** colors.
+
+**Slide 27 practice:** edges A–B, A–C, B–C, B–D, C–D, D–E
+- Order A, B, C, D, E gives 1, 2, 3, 1, 2 = **3 colors**.
+- Order A, B, C, E, D gives E = 1, then D = 4 = **4 colors**. The first is better.
+
+## Notes on the slides
+- Slides 7 and 15 give 60 **trillion** tours for n = 20; it is about 60 **quadrillion** (6 × 10¹⁶).
+- Slide 23's code numbers colors from 0 while the example starts at 1. In its `available` array, true means the color is **taken**.
+
+## Exam tips
+- With nearest neighbour **do not forget the return distance**.
+- Heuristic does not mean wrong or random: it deliberately trades guarantees for speed.
+- In greedy coloring, look only at neighbours **already colored**.
+@terms
+خوارزمية دقيقة ¦ Exact algorithm ¦ تضمن الحل المثالي وقد تكون بطيئة جداً ¦ Guarantees the optimal solution but may be very slow ¦ 10,28
+خوارزمية استرشادية ¦ Heuristic algorithm ¦ تستخدم قواعد عملية لحل جيد وسريع بدون ضمان المثالية ¦ Uses rules of thumb for a good, fast solution with no optimality guarantee ¦ 10
+استرشاد بنائي ¦ Construction heuristic ¦ يبني الحل خطوة خطوة مثل Nearest Neighbor ¦ Builds a solution step by step, such as nearest neighbour ¦ 12
+استرشاد تحسيني ¦ Improvement heuristic ¦ يبدأ بحل ويحسنه محلياً مثل 2-opt ¦ Starts from a solution and improves it locally, such as 2-opt ¦ 12
+استرشاد ترتيبي ¦ Ordering heuristic ¦ يحدد ترتيب معالجة العناصر ¦ Decides the order in which items are processed ¦ 12
+مسألة البائع المتجول ¦ Travelling Salesman Problem (TSP) ¦ أقصر جولة تزور كل مدينة مرة وترجع للبداية ¦ The shortest tour visiting each city once and returning to the start ¦ 15
+الجار الأقرب ¦ Nearest neighbour ¦ نروح دائماً لأقرب مدينة ما زرناها ¦ Always go to the closest unvisited city ¦ 16
+تحسين 2-opt ¦ 2-opt ¦ استبدال حافتين في الجولة إذا كان هذا يقصرها ¦ Replacing two tour edges when that shortens the tour ¦ 12
+تلوين الرسم ¦ Graph coloring ¦ إعطاء كل رأس لوناً بحيث ما يتشابه جاران ¦ Assigning colors so that adjacent vertices differ ¦ 21
+العدد اللوني ¦ Chromatic number ¦ أقل عدد ألوان يكفي لتلوين الرسم ¦ The minimum number of colors needed for a graph ¦ 21
+التلوين الجشع ¦ Greedy coloring ¦ كل رأس ياخذ أصغر لون غير مستخدم عند جيرانه ¦ Each vertex takes the smallest color unused by its neighbours ¦ 22
+الأعلى درجة أولاً ¦ Largest-degree-first (Welsh–Powell) ¦ تلوين الرؤوس بترتيب تنازلي حسب الدرجة ¦ Coloring vertices in descending order of degree ¦ 24
+@cards
+وش الفرق بين Exact و Heuristic؟ ¦ Exact versus heuristic? ¦ الأول يضمن المثالي وقد يكون أسياً، والثاني سريع وجيد غالباً بدون ضمان ¦ Exact guarantees optimality but may be exponential; heuristic is fast and usually good without a guarantee ¦ 28
+كم جولة ممكنة في Undirected TSP؟ ¦ How many tours does an undirected TSP have? ¦ ‏(n − 1)! / 2 ¦ (n − 1)! / 2 ¦ 15
+وش تعقيد Nearest Neighbor، ولو جربنا كل البدايات؟ ¦ What does nearest neighbour cost, and with every start city? ¦ ‏O(n²)، ومع كل البدايات O(n³) ¦ O(n²), and O(n³) when trying every start ¦ 17,18
+وش أنواع الـ Heuristics الثلاثة؟ ¦ What are the three types of heuristics? ¦ ‏Construction و Improvement و Ordering ¦ Construction, improvement and ordering ¦ 12
+وش قاعدة Greedy Coloring؟ ¦ What is the greedy coloring rule? ¦ أعط الرأس أصغر رقم لون ما استخدمه جيرانه الملونون ¦ Give the vertex the smallest color number not used by its colored neighbours ¦ 22
+ليه نبدأ بالأعلى درجة؟ ¦ Why start with the largest degree? ¦ لأنه الأكثر تقييداً، وتأجيله قد يجبرنا على لون جديد ¦ It is the most constrained; delaying it may force a new color ¦ 24
+في جدولة الاختبارات، وش يمثل الرأس والحافة واللون؟ ¦ In exam timetabling, what are the vertex, edge and color? ¦ المادة، ووجود طالب مشترك، ووقت الاختبار ¦ A course, a shared student, and a timeslot ¦ 21
+كيف يشتغل 2-opt؟ ¦ How does 2-opt work? ¦ يشيل حافتين ويعيد الربط إذا قصرت الجولة، ويكرر ¦ It removes two edges and reconnects if the tour shortens, then repeats ¦ 12
+@questions
+mcq 1 [10]
+Q: أي عبارة صحيحة عن الـ Heuristic؟ ¦ Which statement about heuristics is correct?
+- تضمن الحل المثالي ¦ They guarantee the optimum ¦ هذا الـ Exact. ¦ That is an exact algorithm.
+- دائماً أبطأ من Exact ¦ They are always slower than exact methods ¦ الهدف منها السرعة. ¦ Speed is their purpose.
++ تعطي حلاً جيداً بسرعة بدون ضمان ¦ They give a good solution quickly, without a guarantee
+- تختار عشوائياً ¦ They choose at random ¦ تعتمد على معرفة بالمسألة. ¦ They use problem knowledge.
+E: نتنازل عن الضمان مقابل السرعة والبساطة. ¦ Guarantees are traded for speed and simplicity.
+mcq 1 [12]
+Q: ‏2-opt من أي نوع؟ ¦ What type of heuristic is 2-opt?
+- Construction ¦ Construction ¦ هذا Nearest Neighbor. ¦ That is nearest neighbour.
++ Improvement
+- Ordering ¦ Ordering ¦ هذا Largest-degree-first. ¦ That is largest-degree-first.
+- Exact ¦ Exact ¦ ما يضمن المثالي. ¦ It does not guarantee the optimum.
+E: يبدأ من جولة كاملة ويحسنها محلياً. ¦ It starts from a complete tour and improves it locally.
+mcq 2 [15]
+Q: كم جولة ممكنة لـ Undirected TSP فيه 6 مدن؟ ¦ How many distinct tours has an undirected TSP with 6 cities?
+- 720 ¦ 720 ¦ هذا 6!. ¦ That is 6!.
+- 120 ¦ 120 ¦ لازم نقسم على 2 لأن الاتجاهين متكافئان. ¦ Divide by 2, since directions are equivalent.
++ 60
+- 15 ¦ 15 ¦ هذا عدد الحواف. ¦ That is the number of edges.
+E: ‏5! / 2 = 60. ¦ 5! / 2 = 60.
+scenario 3 [16,17]
+Q: المسافات: AB 2، AC 9، AD 10، AE 7، BC 6، BD 4، BE 3، CD 8، CE 5، DE 6. كم طول جولة Nearest Neighbor من A؟ ¦ Distances: AB 2, AC 9, AD 10, AE 7, BC 6, BD 4, BE 3, CD 8, CE 5, DE 6. What is the nearest-neighbour tour length from A?
+- 18 ¦ 18 ¦ نسيت الرجوع إلى A. ¦ That omits the return to A.
+- 26 ¦ 26 ¦ هذا رقم شريحة 17، وهي استخدمت C–D = 6 بالغلط. ¦ That is slide 17's figure, which wrongly uses C–D = 6.
++ 28
+- 29 ¦ 29 ¦ راجع الترتيب A, B, E, C, D. ¦ Recheck the order A, B, E, C, D.
+E: ‏2 + 3 + 5 + 8 + 10 = 28. ¦ 2 + 3 + 5 + 8 + 10 = 28.
+scenario 2 [20]
+Q: ‏AB 60، AC 217، AD 164، BC 290، BD 201، CD 113. وش جولة Nearest Neighbor من A؟ ¦ AB 60, AC 217, AD 164, BC 290, BD 201, CD 113. What is the nearest-neighbour tour from A?
++ A→B→D→C→A (591)
+- A→B→C→D→A (627) ¦ A→B→C→D→A (627) ¦ من B أقرب مدينة D ‏(201) وليس C. ¦ From B the nearest is D (201), not C.
+- A→D→C→B→A (627) ¦ A→D→C→B→A (627) ¦ من A أقرب مدينة B. ¦ From A the nearest is B.
+- A→C→D→B→A (591) ¦ A→C→D→B→A (591) ¦ نفس الجولة بالعكس، لكن الخوارزمية تبدأ بـ B. ¦ It is the same cycle reversed, but the algorithm goes to B first.
+E: ‏60 + 201 + 113 + 217 = 591. ¦ 60 + 201 + 113 + 217 = 591.
+mcq 2 [18]
+Q: وش تكلفة تشغيل Nearest Neighbor من كل مدينة واختيار الأفضل؟ ¦ What does running nearest neighbour from every city and keeping the best cost?
+- O(n²) ¦ O(n²) ¦ هذا لبداية وحدة. ¦ That is for one start.
++ O(n³)
+- O(n!) ¦ O(n!) ¦ هذا Brute Force. ¦ That is brute force.
+- O(n log n) ¦ O(n log n) ¦ كل تشغيل لحاله O(n²). ¦ Each run alone is O(n²).
+E: ‏n × O(n²). ¦ n × O(n²).
+tf 2 [18] F
+Q: تشغيل Nearest Neighbor من كل المدن يضمن الجولة المثالية. ¦ Running nearest neighbour from every city guarantees the optimal tour.
+W: يبقى Heuristic حتى مع كل البدايات. ¦ It remains a heuristic even with all starts.
+E: يحسن النتيجة غالباً بدون ضمان. ¦ It often improves the result, without a guarantee.
+mcq 1 [21]
+Q: كم الـ Chromatic number للمثلث؟ ¦ What is the chromatic number of a triangle?
+- 1 ¦ 1 ¦ الرؤوس متجاورة. ¦ The vertices are adjacent.
+- 2 ¦ 2 ¦ الرأس الثالث جار للاثنين. ¦ The third vertex neighbours both others.
++ 3
+- 6 ¦ 6 ¦ أكثر من عدد الرؤوس. ¦ That exceeds the vertex count.
+E: كل رأس جار للآخرين، فكل واحد يحتاج لوناً. ¦ Every vertex touches the others, so each needs its own color.
+scenario 3 [27]
+Q: الحواف A–B، A–C، B–C، B–D، C–D، D–E. لوّن بالترتيب A, B, C, E, D. كم لوناً؟ ¦ Edges A–B, A–C, B–C, B–D, C–D, D–E. Color in order A, B, C, E, D. How many colors?
+- 2 ¦ 2 ¦ فيه مثلث A, B, C. ¦ There is a triangle A, B, C.
+- 3 ¦ 3 ¦ هذا بالترتيب A, B, C, D, E. ¦ That is for the order A, B, C, D, E.
++ 4
+- 5 ¦ 5 ¦ ‏E و A بنفس اللون. ¦ E and A share a color.
+E: ‏A1 B2 C3 E1، ثم D جيرانه 2 و 3 و 1 فياخذ 4. ¦ A1 B2 C3 E1, then D's neighbours use 2, 3 and 1, so it takes 4.
+scenario 2 [22,23]
+Q: ‏Greedy Coloring: جيران X الملونون ألوانهم 1 و 3 و 4. وش لون X؟ ¦ Greedy coloring: X's colored neighbours have colors 1, 3 and 4. What color does X get?
+- 1 ¦ 1 ¦ مستخدم عند جار. ¦ A neighbour uses it.
++ 2
+- 5 ¦ 5 ¦ فيه لون أصغر متاح. ¦ A smaller one is available.
+- 3 ¦ 3 ¦ مستخدم عند جار. ¦ A neighbour uses it.
+E: أصغر رقم غير مستخدم. ¦ The smallest unused number.
+mcq 2 [23]
+Q: وش تعقيد Greedy Coloring مع Adjacency List؟ ¦ What is greedy coloring's time with an adjacency list?
++ O(V + E)
+- O(V²) ¦ O(V²) ¦ هذا مع المصفوفة. ¦ That is with a matrix.
+- O(2^V) ¦ O(2^V) ¦ هذا أسلوب Exact. ¦ That is exact-style cost.
+- O(E log E) ¦ O(E log E) ¦ ما نرتب الحواف. ¦ Edges are not sorted.
+E: نمر على كل رأس وجيرانه مرة. ¦ Each vertex and its neighbours are scanned once.
+mcq 2 [14]
+Q: أي طريقة لجدولة 500 اختبار تعتبر Exact؟ ¦ Which approach to timetabling 500 exams is exact?
+- وضع كل اختبار في الوقت الأقل تعارضاً حالياً ¦ Put each exam in the slot with fewest current conflicts ¦ قاعدة محلية، فهي Heuristic. ¦ A local rule, so a heuristic.
+- البدء بالمواد الأكثر تعارضاً ¦ Start with the most conflicting courses ¦ هذا Ordering heuristic. ¦ That is an ordering heuristic.
++ توليد كل الجداول واختيار الأقل تعارضاً ¦ Generate all timetables and choose the one with fewest conflicts
+- تحسين جدول موجود بالتبديل ¦ Improve an existing timetable by swaps ¦ هذا Improvement heuristic. ¦ That is an improvement heuristic.
+E: يفحص كل الحلول، لكنه غير عملي بهذا الحجم. ¦ It examines every solution, which is impractical at this size.
+mcq 2 [21]
+Q: في Register Allocation، وش تمثل الحافة بين رأسين؟ ¦ In register allocation, what does an edge represent?
+- المتغيران بنفس القيمة ¦ Two variables have the same value ¦ القيمة ما تهم هنا. ¦ Values are irrelevant here.
++ المتغيران حيّان بنفس الوقت ¦ Two variables are live at the same time
+- المتغيران في نفس الـ Register ¦ Two variables share a register ¦ العكس، الحافة تمنع المشاركة. ¦ The opposite: an edge forbids sharing.
+- المتغيران من نفس النوع ¦ Two variables have the same type ¦ النوع ما له علاقة. ¦ Type is irrelevant.
+E: لذلك يحتاجان Registers مختلفة (ألواناً مختلفة). ¦ So they need different registers, that is, different colors.
+tf 2 [24] T
+Q: نتيجة Greedy Coloring تعتمد على ترتيب الرؤوس. ¦ The result of greedy coloring depends on the vertex order.
+W: تمرين شريحة 27 أعطى 3 ألوان بترتيب و 4 بترتيب ثانٍ. ¦ Slide 27's practice gives 3 colors in one order and 4 in another.
+E: لذلك نستخدم Ordering heuristics. ¦ That is why ordering heuristics are used.

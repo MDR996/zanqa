@@ -1,0 +1,324 @@
+@chapter web:ch05 ¦ Lecture 3- Graphics and CSS - part 2.pdf ¦ الصور والتخطيط بالـ CSS ¦ Graphics and CSS Layout
+@ar
+# الصور والتخطيط بالـ CSS
+
+## أنواع الصور (شريحة 3) ⭐
+| | GIF | JPG | PNG |
+|---|---|---|---|
+| الأنسب | شعارات ورسوم بسيطة | **صور فوتوغرافية** | يجمع مميزات الاثنين |
+| الألوان | **256** كحد أقصى | حوالي 16.7 مليون | ملايين |
+| الشفافية | لون واحد | **لا** | مستويات متعددة |
+| الحركة | **نعم** | لا | لا |
+
+## عنصر الصورة (شرائح 4 إلى 9) ⭐
+```
+<img src="logo.gif" height="200" width="500" alt="My Company Name">
+```
+- **Void element**. ‏`src` مكان الملف، و `alt` نص بديل، والطول والعرض بالبكسل.
+- **رابط بصورة**: نحط `<img>` داخل `<a>`. ولو كانت صورة صغيرة تفتح الكبيرة تسمى **Thumbnail**.
+- **Figure**: تحتوي صورة مع `<figcaption>` اختياري.
+
+**أسماء الملفات:** أحرف صغيرة، بدون مسافات ولا علامات ترقيم، قصيرة ومعبرة (`dogbday.gif`). وحط الصور في مجلد مستقل واكتب المسار في `src`.
+
+## صورة الخلفية (شرائح 12 إلى 14) ⭐
+```
+body { background-color: #99cccc; background-image: url(background.jpg); }
+h2   { background-image: url(flower.gif); background-position: right;
+       background-repeat: no-repeat; }
+```
+- افتراضياً الصورة **تتكرر (tile)**.
+- لون الخلفية يظهر أولاً، ويبقى إذا ما انحملت الصورة.
+- `background-position`: الأولى أفقية والثانية عمودية. قيمة وحدة؟ الثانية `center`.
+
+## Box Model (شرائح 16 إلى 19) ⭐
+من الداخل للخارج: **Content ثم Padding ثم Border ثم Margin**
+- **Padding**: بين المحتوى والـ Border.
+- **Margin**: بين العنصر والعناصر المجاورة.
+
+| القيم | المعنى |
+|---|---|
+| `margin: 0` | كل الجهات |
+| `margin: 20px 10px` | فوق وتحت 20، يمين ويسار 10 |
+| `margin: 10px 30px 20px` | فوق 10، الجانبين 30، تحت 20 |
+| `margin: 20px 30px 0 30px` | فوق، يمين، تحت، يسار (مع عقارب الساعة) |
+
+نفس القاعدة للـ `padding`.
+
+## Border والزوايا والظل (شرائح 20 إلى 28) ⭐
+```
+h2 { border: 2px solid #ff0000; }
+h2 { border-bottom: 2px solid #ff0000; }
+h1 { border-radius: 15px; }
+#wrapper { box-shadow: 5px 5px 5px #828282; }
+```
+- مكونات الـ border: ‏width و style و color. عرضه الافتراضي 0 فما يظهر.
+- الأشكال: solid, dashed, dotted, double, groove, ridge, inset, outset.
+- `border-radius` بأربع قيم: فوق يسار، فوق يمين، تحت يمين، تحت يسار.
+- `box-shadow`: أفقي، عمودي، Blur (اختياري)، **Spread** (اختياري)، لون.
+
+## Float و Clear و Overflow (شرائح 31 إلى 36) ⭐
+- **Normal flow**: العناصر تظهر بترتيبها في الكود.
+- **float**: ‏`right` أو `left` يدف العنصر لأقصى جهة داخل الحاوية، والباقي يلتف حوله. حدد `width` إلا إذا له عرض أصلاً مثل الصورة.
+- **clear**: ‏`left` أو `right` أو `both` ينهي تأثير الـ float.
+- **overflow**: ‏`auto` أو `hidden` أو `scroll`، ومفيد لإنهاء float قبل نهاية الحاوية.
+
+## تخطيط عمودين (شرائح 37 إلى 42) ⭐
+```
+#wrapper { width: 80%; margin-left: auto; margin-right: auto; }
+nav  { float: left; width: 90px; padding: 10px; }
+main { margin-left: 100px; padding: 10px; }
+nav ul { list-style-type: none; }
+nav a  { text-decoration: none; }
+```
+الفكرة: ‏nav عائم يسار، و main له `margin-left` يترك له مكاناً. آخر سطرين يشيلون النقاط والخط تحت الروابط.
+
+## الجداول والنماذج بالـ CSS (شرائح 43 إلى 52) ⭐
+| خاصية HTML القديمة | بديل CSS |
+|---|---|
+| align (الجدول) | `width: 75%; margin: auto;` |
+| align (داخل الخلية) | `text-align` |
+| bgcolor | `background-color` |
+| cellpadding | `padding` |
+| cellspacing | `border-spacing` أو `border-collapse` |
+| valign | `vertical-align` |
+
+- `table, th, td { border: 1px solid; }` يعطي حدوداً لكل الخلايا.
+- `tr:hover { background-color: coral; }` يلون الصف عند مرور الماوس.
+- `<hr>`: خط أفقي، Void.
+
+## حل Checkpoint 1 (شريحة 29) ⭐
+```
+h2 { background-color: #ff0000
+     border-top: thin solid #000000 }
+```
+الخطأ: **ناقصة فاصلة منقوطة** بعد `#ff0000`. السؤال الثاني: **True**.
+
+## نصائح للاختبار / Exam tips
+- احفظ ترتيب القيم الأربع: **Top, Right, Bottom, Left**.
+- سؤال محتمل: ارسم الـ Box model مع الأسماء، أو كود صفحة بعمودين.
+- الفرق: padding **داخل** الـ border وياخذ لون الخلفية، و margin **برا** وشفاف.
+@en
+# Graphics and CSS Layout
+
+## Image types (slide 3) ⭐
+| | GIF | JPG | PNG |
+|---|---|---|---|
+| Best for | Logos, simple images | **Photographs** | Combines the best of both |
+| Colors | Up to **256** | About 16.7 million | Millions |
+| Transparency | One color | **None** | Multiple levels |
+| Animation | **Yes** | No | No |
+
+## The image element (slides 4 to 9) ⭐
+```
+<img src="logo.gif" height="200" width="500" alt="My Company Name">
+```
+- A **void element**. `src` is the file, `alt` the text alternative, height and width are in pixels.
+- **Image link**: put `<img>` inside `<a>`. A small image linking to a larger version is a **thumbnail**.
+- **Figure** holds an image with an optional `<figcaption>`.
+
+**File names:** lowercase, no spaces or punctuation, short but descriptive (`dogbday.gif`). Keep images in their own folder and put the path in `src`.
+
+## Background image (slides 12 to 14) ⭐
+```
+body { background-color: #99cccc; background-image: url(background.jpg); }
+h2   { background-image: url(flower.gif); background-position: right;
+       background-repeat: no-repeat; }
+```
+- By default the image **tiles (repeats)**.
+- The background color shows first, and stays if the image fails to load.
+- `background-position`: first value horizontal, second vertical. With one value, the second is `center`.
+
+## Box model (slides 16 to 19) ⭐
+From inside out: **content, padding, border, margin**
+- **Padding**: between the content and the border.
+- **Margin**: between the element and its neighbours.
+
+| Values | Meaning |
+|---|---|
+| `margin: 0` | All sides |
+| `margin: 20px 10px` | Top and bottom 20, left and right 10 |
+| `margin: 10px 30px 20px` | Top 10, sides 30, bottom 20 |
+| `margin: 20px 30px 0 30px` | Top, right, bottom, left (clockwise) |
+
+The same applies to `padding`.
+
+## Borders, corners and shadows (slides 20 to 28) ⭐
+```
+h2 { border: 2px solid #ff0000; }
+h2 { border-bottom: 2px solid #ff0000; }
+h1 { border-radius: 15px; }
+#wrapper { box-shadow: 5px 5px 5px #828282; }
+```
+- A border has a width, style and color. Its default width is 0, so it does not show.
+- Styles: solid, dashed, dotted, double, groove, ridge, inset, outset.
+- `border-radius` with four values: top left, top right, bottom right, bottom left.
+- `box-shadow`: horizontal, vertical, blur (optional), **spread** (optional), color.
+
+## Float, clear and overflow (slides 31 to 36) ⭐
+- **Normal flow**: elements appear in source order.
+- **float**: `right` or `left` pushes an element to that side of its container while the rest flows around it. Give it a `width` unless it has one, as images do.
+- **clear**: `left`, `right` or `both` ends a float's effect.
+- **overflow**: `auto`, `hidden` or `scroll`; also useful for clearing a float before its container ends.
+
+## Two-column layout (slides 37 to 42) ⭐
+```
+#wrapper { width: 80%; margin-left: auto; margin-right: auto; }
+nav  { float: left; width: 90px; padding: 10px; }
+main { margin-left: 100px; padding: 10px; }
+nav ul { list-style-type: none; }
+nav a  { text-decoration: none; }
+```
+The nav floats left and main's `margin-left` leaves room for it. The last two lines remove bullets and underlines.
+
+## Styling tables and forms (slides 43 to 52) ⭐
+| Old HTML attribute | CSS replacement |
+|---|---|
+| align (table) | `width: 75%; margin: auto;` |
+| align (in a cell) | `text-align` |
+| bgcolor | `background-color` |
+| cellpadding | `padding` |
+| cellspacing | `border-spacing` or `border-collapse` |
+| valign | `vertical-align` |
+
+- `table, th, td { border: 1px solid; }` borders every cell.
+- `tr:hover { background-color: coral; }` colors a row under the mouse.
+- `<hr>` is a horizontal line, a void tag.
+
+## Checkpoint 1 solution (slide 29) ⭐
+```
+h2 { background-color: #ff0000
+     border-top: thin solid #000000 }
+```
+The error: a **missing semicolon** after `#ff0000`. The second question is **True**.
+
+## Exam tips
+- Memorise the four-value order: **top, right, bottom, left**.
+- Likely: draw and label the box model, or code a two-column page.
+- Padding is **inside** the border and takes the background color; margin is **outside** and transparent.
+@terms
+صيغة GIF ¦ GIF ¦ صور بسيطة بحد 256 لوناً وتدعم الحركة ¦ Simple images with up to 256 colors; supports animation ¦ 3
+صيغة JPG ¦ JPG ¦ للصور الفوتوغرافية، بدون شفافية ولا حركة ¦ For photographs; no transparency or animation ¦ 3
+صيغة PNG ¦ PNG ¦ ملايين الألوان مع مستويات شفافية ¦ Millions of colors with levels of transparency ¦ 3
+النص البديل ¦ alt attribute ¦ وصف نصي للصورة ¦ A text description of the image ¦ 5
+صورة مصغرة ¦ Thumbnail ¦ صورة صغيرة تربط بنسخة أكبر ¦ A small image linking to a larger version ¦ 8
+نموذج الصندوق ¦ Box model ¦ كل عنصر مستطيل من content و padding و border و margin ¦ Each element is a box of content, padding, border and margin ¦ 16
+الحشوة ¦ Padding ¦ المسافة بين المحتوى والـ border ¦ The space between the content and the border ¦ 16
+الهامش ¦ Margin ¦ المسافة بين العنصر وما يجاوره ¦ The space between an element and its neighbours ¦ 16
+زوايا دائرية ¦ border-radius ¦ خاصية تدوّر زوايا العنصر ¦ A property rounding an element's corners ¦ 24
+ظل الصندوق ¦ box-shadow ¦ ظل حول عنصر block بقيم أفقية وعمودية و blur و spread ولون ¦ A shadow set by horizontal, vertical, blur, spread and color values ¦ 27
+التدفق الطبيعي ¦ Normal flow ¦ عرض العناصر بترتيب كتابتها في الكود ¦ Displaying elements in source order ¦ 31
+التعويم ¦ float ¦ دفع العنصر لليمين أو اليسار والتفاف الباقي حوله ¦ Shifting an element left or right while others flow around it ¦ 32
+إنهاء التعويم ¦ clear ¦ خاصية توقف تأثير float ¦ A property that terminates a float ¦ 34
+الفائض ¦ overflow ¦ يتحكم بالمحتوى الزائد ويفيد في إنهاء float ¦ Controls overflowing content; also useful for clearing floats ¦ 36
+@cards
+متى نستخدم JPG و GIF و PNG؟ ¦ When do we use JPG, GIF and PNG? ¦ ‏JPG للصور، GIF للشعارات والحركة، PNG للألوان الكثيرة مع الشفافية ¦ JPG for photos, GIF for logos and animation, PNG for many colors with transparency ¦ 3
+وش ترتيب الـ Box Model من الداخل؟ ¦ What is the box model from the inside out? ¦ ‏Content ثم Padding ثم Border ثم Margin ¦ Content, padding, border, margin ¦ 16
+وش ترتيب القيم الأربع في margin؟ ¦ What is the order of four margin values? ¦ فوق ثم يمين ثم تحت ثم يسار ¦ Top, right, bottom, left ¦ 18
+ليه نحدد background-color مع صورة خلفية؟ ¦ Why set a background-color with a background image? ¦ يبقى التباين مع النص إذا ما انحملت الصورة ¦ It preserves contrast if the image does not load ¦ 13
+وش الفرق بين float و clear؟ ¦ float versus clear? ¦ ‏float يدف العنصر لجهة، و clear ينهي الالتفاف ¦ float shifts an element; clear ends the wrapping ¦ 32,34
+كيف نسوي عمودين؟ ¦ How is a two-column layout made? ¦ ‏nav فيها float: left وعرض، و main فيها margin-left ¦ nav gets float: left and a width; main gets margin-left ¦ 39
+كيف نخفي نقاط قائمة التنقل؟ ¦ How are navigation bullets removed? ¦ ‏list-style-type: none ¦ list-style-type: none ¦ 42
+وش بديل cellpadding في CSS؟ ¦ What replaces cellpadding in CSS? ¦ ‏padding على الخلايا ¦ padding on the cells ¦ 45
+@questions
+mcq 1 [3]
+Q: أي صيغة الأنسب لصورة فوتوغرافية ملونة؟ ¦ Which format best suits a color photograph?
+- GIF ¦ GIF ¦ ‏256 لوناً فقط. ¦ Only 256 colors.
++ JPG
+- SVG text ¦ SVG text ¦ مو من صيغ المحاضرة للصور الفوتوغرافية. ¦ It is not a photographic format.
+- CSS ¦ CSS ¦ لغة تنسيق. ¦ It is a style language.
+E: حتى 16.7 مليون لون. ¦ Up to 16.7 million colors.
+mcq 1 [3]
+Q: أي صيغة تدعم الحركة حسب المحاضرة؟ ¦ Which format supports animation, per the lecture?
+- JPG ¦ JPG ¦ ما تدعم حركة ولا شفافية. ¦ It has no animation or transparency.
+- PNG ¦ PNG ¦ شفافية بدون حركة. ¦ Transparency but no animation.
++ GIF
+- الكل ¦ All of them ¦ واحدة فقط. ¦ Only one does.
+E: ‏Animated GIF. ¦ Animated GIFs.
+mcq 1 [5]
+Q: وش فائدة `alt`؟ ¦ What is `alt` for?
+- عنوان الملف ¦ The file location ¦ هذا src. ¦ That is src.
+- حجم الصورة ¦ The image size ¦ ‏width و height. ¦ That is width and height.
+- رابط للصورة ¦ A link on the image ¦ هذا عنصر a. ¦ That is the a element.
++ وصف نصي بديل ¦ Alternate text description
+E: يفيد قارئات الشاشة وإذا ما انحملت الصورة. ¦ It helps screen readers and when the image fails to load.
+mcq 1 [16]
+Q: وش المسافة بين المحتوى والـ Border؟ ¦ What is the space between content and border?
++ Padding
+- Margin ¦ Margin ¦ برا الـ border. ¦ It is outside the border.
+- Float ¦ Float ¦ خاصية موقع. ¦ It is a positioning property.
+- Outline ¦ Outline ¦ ليس من مكونات النموذج. ¦ It is not part of the model.
+E: والـ margin برا الـ border. ¦ Margin lies outside the border.
+mcq 2 [18]
+Q: ‏`margin: 20px 10px;` كم الهامش على اليمين؟ ¦ With `margin: 20px 10px;`, what is the right margin?
+- 20px ¦ 20px ¦ هذا فوق وتحت. ¦ That is top and bottom.
++ 10px
+- 0 ¦ 0 ¦ القيمة الثانية للجانبين. ¦ The second value covers the sides.
+- 30px ¦ 30px ¦ القيم ما تنجمع. ¦ Values are not added.
+E: القيمة الأولى عمودية والثانية للجانبين. ¦ The first is vertical, the second horizontal.
+scenario 3 [18]
+Q: ‏`padding: 5px 10px 15px 20px;` كم الحشوة على اليسار؟ ¦ With `padding: 5px 10px 15px 20px;`, what is the left padding?
+- 5px ¦ 5px ¦ هذي فوق. ¦ That is top.
+- 10px ¦ 10px ¦ هذي يمين. ¦ That is right.
+- 15px ¦ 15px ¦ هذي تحت. ¦ That is bottom.
++ 20px
+E: مع عقارب الساعة: فوق، يمين، تحت، يسار. ¦ Clockwise: top, right, bottom, left.
+mcq 2 [29]
+Q: ليه ما يظهر الـ border؟\n```\nh2 { background-color: #ff0000\n     border-top: thin solid #000000 }\n``` ¦ Why does the border not display?\n```\nh2 { background-color: #ff0000\n     border-top: thin solid #000000 }\n```
+- ‏thin قيمة غلط ¦ thin is invalid ¦ قيمة صحيحة للعرض. ¦ It is a valid width.
+- لازم border وليس border-top ¦ border must be used, not border-top ¦ ‏border-top صحيحة. ¦ border-top is valid.
++ ناقصة فاصلة منقوطة بعد اللون الأول ¦ A semicolon is missing after the first color
+- اللون الأسود ما يظهر ¦ Black cannot be shown ¦ يظهر عادي. ¦ It shows normally.
+E: المتصفح يقرأ السطرين كتصريح واحد خاطئ. ¦ The browser reads both lines as one invalid declaration.
+mcq 2 [12,14]
+Q: وش يصير لصورة خلفية صغيرة بدون أي إعداد ثانٍ؟ ¦ What happens to a small background image with no other settings?
+- تظهر مرة وحدة في الوسط ¦ It shows once, centered ¦ الافتراضي فوق يسار مع تكرار. ¦ The default is top left, repeated.
+- تتمدد لتملأ الصفحة ¦ It stretches to fill the page ¦ ما تتمدد تلقائياً. ¦ It does not stretch.
++ تتكرر ¦ It tiles
+- ما تظهر ¦ It does not show ¦ تظهر مكررة. ¦ It shows, repeated.
+E: ‏no-repeat توقف التكرار. ¦ no-repeat stops it.
+mcq 1 [34]
+Q: أي خاصية تنهي تأثير float؟ ¦ Which property ends a float?
+- align ¦ align ¦ خاصية HTML قديمة. ¦ It is an old HTML attribute.
+- position ¦ position ¦ ما تنهي float. ¦ It does not clear floats.
+- margin ¦ margin ¦ مسافة فقط. ¦ It is only space.
++ clear
+E: قيمها left و right و both. ¦ Its values are left, right and both.
+mcq 2 [32]
+Q: متى ما نحتاج نحدد width لعنصر عائم؟ ¦ When does a floated element not need a width?
++ إذا له عرض أصلاً مثل img ¦ When it has an implicit width, like img
+- إذا كان div ¦ When it is a div ¦ ‏div ما له عرض محدد. ¦ A div has no implicit width.
+- إذا كان float: right ¦ When it is float: right ¦ الجهة ما تفرق. ¦ The side does not matter.
+- دائماً ما نحتاج ¦ Never needed ¦ المحاضرة توصي بتحديده. ¦ The lecture recommends setting it.
+E: الصورة عرضها معروف من الملف. ¦ An image's width comes from its file.
+scenario 2 [39]
+Q: ‏`nav { float: left; width: 90px; }`. ليه نعطي main ‏`margin-left: 100px`؟ ¦ Given `nav { float: left; width: 90px; }`, why does main get `margin-left: 100px`?
+- لتوسيط الصفحة ¦ To center the page ¦ هذا margin auto على الحاوية. ¦ That is auto margins on the wrapper.
+- لإخفاء nav ¦ To hide nav ¦ العكس. ¦ The opposite.
++ لترك مكان لعمود التنقل ¦ To leave room for the navigation column
+- لإلغاء float ¦ To clear the float ¦ هذا clear. ¦ That is clear.
+E: بدونه يلتف نص main تحت nav. ¦ Without it, main's text would wrap under nav.
+mcq 2 [45]
+Q: وش بديل `bgcolor` في CSS؟ ¦ What replaces `bgcolor` in CSS?
+- color ¦ color ¦ لون النص. ¦ It is the text color.
+- vertical-align ¦ vertical-align ¦ بديل valign. ¦ It replaces valign.
+- border-spacing ¦ border-spacing ¦ بديل cellspacing. ¦ It replaces cellspacing.
++ background-color
+E: خصائص HTML القديمة استبدلها CSS. ¦ CSS replaced the old HTML attributes.
+mcq 2 [50]
+Q: أي قاعدة تلون صف الجدول عند مرور الماوس؟ ¦ Which rule colors a table row under the mouse?
+- `tr.click { background-color: coral; }` ¦ `tr.click { background-color: coral; }` ¦ هذا class اسمه click. ¦ That is a class named click.
++ `tr:hover { background-color: coral; }`
+- `tr#hover { background-color: coral; }` ¦ `tr#hover { background-color: coral; }` ¦ هذا id. ¦ That is an id.
+- `hover tr { background-color: coral; }` ¦ `hover tr { background-color: coral; }` ¦ يبحث عن وسم hover. ¦ It looks for a hover tag.
+E: ‏:hover حالة (Pseudo-class). ¦ :hover is a pseudo-class.
+mcq 2 [24,26]
+Q: ‏`border-radius: 15px 30px 100px 5px;` أي زاوية نصف قطرها 100px؟ ¦ In `border-radius: 15px 30px 100px 5px;`, which corner is 100px?
+- فوق يسار ¦ Top left ¦ ‏15px. ¦ That is 15px.
+- فوق يمين ¦ Top right ¦ ‏30px. ¦ That is 30px.
++ تحت يمين ¦ Bottom right
+- تحت يسار ¦ Bottom left ¦ ‏5px. ¦ That is 5px.
+E: تبدأ من فوق يسار مع عقارب الساعة. ¦ It starts at the top left and goes clockwise.
+tf 1 [10] F
+Q: ‏`My Dog Photo!.JPG` اسم مناسب لملف صورة على الويب. ¦ `My Dog Photo!.JPG` is a good web image name.
+W: فيه مسافات وعلامة ترقيم وأحرف كبيرة. ¦ It has spaces, punctuation and capitals.
+E: الأفضل مثل dogphoto.jpg. ¦ Something like dogphoto.jpg is better.

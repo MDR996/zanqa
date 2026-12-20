@@ -1,0 +1,343 @@
+@chapter algo:ch11 ¦ Lecture11-Heuristics-Graph-Algorithms.pdf ¦ البحث الموجّه في الرسوم: A* ¦ Heuristic Graph Algorithms: A*
+@ar
+# البحث الموجّه في الرسوم: A*
+
+## Grid Graph (شرائح 4 و 5)
+رسم رؤوسه **خلايا شبكة** ثنائية الأبعاد، وحوافه حركات بين الخلايا المتجاورة.
+- `.` خلية مفتوحة، و `#` خلية مسدودة (ما لها رأس).
+- **4-connected**: فوق وتحت ويمين ويسار. **8-connected**: مع الأقطار.
+- يستخدم في الروبوتات والألعاب والمتاهات ومعالجة الصور.
+
+## ليه Dijkstra ما يكفي؟ (شرائح 6 و 7)
+يتوسع في **كل الاتجاهات** بشكل دائري حتى لو الهدف واضح، فيضيع وقت وذاكرة. نبي شي يوجهه للهدف.
+
+**Heuristic**: تخمين سهل الحساب يدل على الاتجاه الواعد. مو شرط يكون دقيقاً.
+
+## معادلة A* (شرائح 8 و 9) ⭐
+```
+f(n) = g(n) + h(n)
+```
+| الرمز | المعنى |
+|---|---|
+| g(n) | التكلفة **الفعلية** من البداية إلى n |
+| h(n) | **تخمين** التكلفة من n للهدف |
+| f(n) | تقدير التكلفة الكلية عبر n |
+
+A* يوسّع دائماً الخلية صاحبة **أقل f**.
+
+- **Open list**: رؤوس مكتشفة تنتظر التوسيع.
+- **Closed list**: رؤوس خلصنا توسيعها.
+
+```
+open = {start}; g[start] = 0
+while open not empty:
+  current = EXTRACT-MIN(open by f)
+  if current == goal: return path
+  add current to closed
+  for each neighbor v:
+    t = g[current] + w(current, v)
+    if t < g[v]:
+      g[v] = t; f[v] = t + h(v); parent[v] = current
+      add or update v in open
+```
+
+**ملاحظة على شريحة 10:** مكتوب `if v in open OR tentative_g < g[v]` و `parent[v] = u`. الصحيح التحديث فقط إذا `tentative_g < g[v]`، والأب هو `current`.
+
+## مثال المحاضرة (شرائح 10 إلى 15) ⭐
+4-connected، تكلفة الحركة 1، ‏S = (0,0)، ‏G = (0,3)، ‏h = Manhattan:
+```
+     0 1 2 3
+0    S . # G
+1    . # . .
+2    . . . .
+3    . . . .
+```
+| الخطوة | نوسّع | g | h | f |
+|---|---|---|---|---|
+| 1 | (0,0) | 0 | 3 | 3 |
+| 2 | (0,1) طريق مسدود | 1 | 2 | 3 |
+| 3 | (1,0) | 1 | 4 | 5 |
+| 4 | (2,0) | 2 | 5 | 7 |
+| 5 | (2,1) | 3 | 4 | 7 |
+| 6 | (2,2) | 4 | 3 | 7 |
+| 7 | (1,2) | 5 | 2 | 7 |
+| 8 | (1,3) | 6 | 1 | 7 |
+| 9 | (0,3) الهدف | 7 | 0 | 7 |
+
+المسار: (0,0) ثم (1,0) ثم (2,0) ثم (2,1) ثم (2,2) ثم (1,2) ثم (1,3) ثم (0,3). **التكلفة 7**.
+
+## الـ Heuristics المعروفة (شريحة 17) ⭐
+| الاسم | القانون | متى |
+|---|---|---|
+| Manhattan | ‏dx + dy | 4 اتجاهات |
+| Euclidean | الجذر التربيعي لـ (dx² + dy²) | حركة حرة بأي زاوية |
+| Chebyshev | ‏max(dx, dy) | 8 اتجاهات |
+| Zero | 0 | يتحول A* إلى **Dijkstra** |
+
+حيث dx و dy القيمة المطلقة للفرق. من (1,2) إلى (4,6): ‏Manhattan = 7، و Euclidean = 5، و Chebyshev = 4.
+
+## وش يخلي الـ Heuristic جيداً؟ (شريحة 16) ⭐
+- **Admissible**: ‏h(n) **ما يتجاوز** التكلفة الحقيقية أبداً. هذا يضمن حلاً مثالياً.
+- **Consistent**: لكل حافة ‏h(u) ≤ w(u,v) + h(v). هذا يخلي f ما تنقص على المسار، وما نحتاج نعيد تحديث الرؤوس المغلقة.
+- كل **Consistent هو Admissible** (مع h(goal) = 0)، والعكس مو شرط.
+
+لو التكلفة الفعلية 15: تخمين 5 مقبول، وتخمين 25 **يكسر المثالية**.
+
+Manhattan مع حركة قطرية **مو Admissible**: خلية قطرية تكلفتها 1 و Manhattan يقول 2.
+
+## متى يفشل؟ (شرائح 20 و 21)
+1. **Overestimate**: سريع لكن قد يعطي مساراً غير مثالي.
+2. **ضعيف** (قيم صغيرة ومتشابهة): يصير مثل Dijkstra ويبطّئ.
+3. **Branching factor** كبير: عدد الحالات ينفجر.
+4. **الذاكرة**: يخزن Open و Closed كاملة، وهذي أكبر مشكلة عملية.
+
+## المقارنة (شرائح 22 و 23) ⭐
+| | الأولوية | مثالي؟ | الوصف |
+|---|---|---|---|
+| Dijkstra | g | نعم | حذر لكن بدون اتجاه |
+| Greedy Best-First | h | غير مضمون | سريع ومتهور |
+| A* | g + h | نعم إذا h ‏Admissible | متوازن |
+
+**مقارنة A-star مع DP:** ‏A* يحل المسائل الفرعية **الواعدة** فقط ويعتمد على Heuristic، و DP يحل **كلها** ودقيق دائماً.
+
+## حلول تمارين (شرائح 18 و 19)
+- شريحة 18 (8-connected): ‏(0,3) ثم (1,4) ثم (2,3) ثم (3,2) ثم (4,3) = **4 حركات**، إذا كان المرور القطري بجنب الخلايا المسدودة مسموحاً.
+- شريحة 19: أقصر مسار **S–E–C–D–G** = 2 + 3 + 2 + 1 = **8**.
+
+## نصائح للاختبار / Exam tips
+- احسب g و h و f لكل جار واكتبها مرتبة، ثم اختر أقل f من **كل** الـ Open مو من الجيران فقط.
+- نوقف لما **نوسّع** الهدف (نطلعه من Open)، مو أول ما نشوفه.
+- "وش يصير إذا h = 0؟" الجواب: Dijkstra.
+@en
+# Heuristic Graph Search: A*
+
+## Grid graphs (slides 4 and 5)
+A graph whose vertices are the **cells of a 2-D grid** and whose edges are moves between adjacent cells.
+- `.` is an open cell, `#` is blocked (no vertex).
+- **4-connected**: up, down, left, right. **8-connected**: diagonals too.
+- Used in robotics, games, mazes and image processing.
+
+## Why is Dijkstra not enough? (slides 6 and 7)
+It expands in **all directions** in a circular pattern even when the goal is obvious, wasting time and memory. We want guidance toward the goal.
+
+**Heuristic**: an easily computed guess of the promising direction. It need not be exact.
+
+## The A* formula (slides 8 and 9) ⭐
+```
+f(n) = g(n) + h(n)
+```
+| Symbol | Meaning |
+|---|---|
+| g(n) | **Actual** cost from the start to n |
+| h(n) | **Estimated** cost from n to the goal |
+| f(n) | Estimated total cost through n |
+
+A* always expands the node with the **smallest f**.
+
+- **Open list**: discovered nodes waiting to be expanded.
+- **Closed list**: nodes already expanded.
+
+```
+open = {start}; g[start] = 0
+while open not empty:
+  current = EXTRACT-MIN(open by f)
+  if current == goal: return path
+  add current to closed
+  for each neighbor v:
+    t = g[current] + w(current, v)
+    if t < g[v]:
+      g[v] = t; f[v] = t + h(v); parent[v] = current
+      add or update v in open
+```
+
+**Note on slide 10:** it writes `if v in open OR tentative_g < g[v]` and `parent[v] = u`. Updates should happen only when `tentative_g < g[v]`, and the parent is `current`.
+
+## Lecture example (slides 10 to 15) ⭐
+4-connected, move cost 1, S = (0,0), G = (0,3), h = Manhattan:
+```
+     0 1 2 3
+0    S . # G
+1    . # . .
+2    . . . .
+3    . . . .
+```
+| Step | Expand | g | h | f |
+|---|---|---|---|---|
+| 1 | (0,0) | 0 | 3 | 3 |
+| 2 | (0,1), dead end | 1 | 2 | 3 |
+| 3 | (1,0) | 1 | 4 | 5 |
+| 4 | (2,0) | 2 | 5 | 7 |
+| 5 | (2,1) | 3 | 4 | 7 |
+| 6 | (2,2) | 4 | 3 | 7 |
+| 7 | (1,2) | 5 | 2 | 7 |
+| 8 | (1,3) | 6 | 1 | 7 |
+| 9 | (0,3), goal | 7 | 0 | 7 |
+
+Path: (0,0), (1,0), (2,0), (2,1), (2,2), (1,2), (1,3), (0,3). **Cost 7**.
+
+## Typical heuristics (slide 17) ⭐
+| Name | Formula | When |
+|---|---|---|
+| Manhattan | dx + dy | 4 directions |
+| Euclidean | Square root of (dx² + dy²) | Free movement at any angle |
+| Chebyshev | max(dx, dy) | 8 directions |
+| Zero | 0 | A* becomes **Dijkstra** |
+
+Here dx and dy are absolute differences. From (1,2) to (4,6): Manhattan = 7, Euclidean = 5, Chebyshev = 4.
+
+## What makes a good heuristic? (slide 16) ⭐
+- **Admissible**: h(n) **never overestimates** the true cost. This guarantees optimality.
+- **Consistent**: for every edge, h(u) ≤ w(u,v) + h(v). Then f never decreases along a path and closed nodes need no updates.
+- Every **consistent heuristic is admissible** (with h(goal) = 0); the converse need not hold.
+
+If the true cost is 15, guessing 5 is fine, but guessing 25 **breaks optimality**.
+
+Manhattan with diagonal moves is **not admissible**: a diagonal neighbour costs 1 while Manhattan says 2.
+
+## When does it fail? (slides 20 and 21)
+1. **Overestimating**: fast, but possibly a non-optimal path.
+2. **Too weak** (small, similar values): behaves like Dijkstra and slows down.
+3. **Large branching factor**: the number of states explodes.
+4. **Memory**: it stores the full open and closed lists, often the main practical problem.
+
+## Comparison (slides 22 and 23) ⭐
+| | Priority | Optimal? | Character |
+|---|---|---|---|
+| Dijkstra | g | Yes | Careful but undirected |
+| Greedy best-first | h | Not guaranteed | Fast and reckless |
+| A* | g + h | Yes, if h is admissible | Balanced |
+
+**A-star vs. DP:** A* solves only the **promising** subproblems and relies on a heuristic; DP solves **all** of them and is always exact.
+
+## Practice solutions (slides 18 and 19)
+- Slide 18 (8-connected): (0,3), (1,4), (2,3), (3,2), (4,3) = **4 moves**, if moving diagonally past blocked cells is allowed.
+- Slide 19: the shortest path is **S–E–C–D–G** = 2 + 3 + 2 + 1 = **8**.
+
+## Exam tips
+- Compute g, h and f for each neighbour, then pick the smallest f in the **whole** open list, not just among the neighbours.
+- Stop when the goal is **expanded** (removed from open), not when it is first seen.
+- "What if h = 0?" The answer is Dijkstra.
+@terms
+رسم شبكي ¦ Grid graph ¦ رسم رؤوسه خلايا شبكة وحوافه حركات بين الخلايا المتجاورة ¦ A graph whose vertices are grid cells and whose edges are moves between adjacent cells ¦ 4
+الاتصال الرباعي ¦ 4-connected ¦ الحركة فوق وتحت ويمين ويسار فقط ¦ Moves limited to up, down, left and right ¦ 4
+الاتصال الثماني ¦ 8-connected ¦ الحركة تشمل الأقطار ¦ Moves include diagonals ¦ 4
+الدالة الاسترشادية ¦ Heuristic function h(n) ¦ تخمين سهل للتكلفة الباقية للهدف ¦ An easy estimate of the remaining cost to the goal ¦ 7,8
+خوارزمية A* ¦ A* algorithm ¦ بحث يوسّع الرأس صاحب أقل f = g + h ¦ A search that expands the node with the smallest f = g + h ¦ 8
+التكلفة الفعلية ¦ g(n) ¦ التكلفة من البداية إلى n ¦ The cost from the start to n ¦ 8
+القائمة المفتوحة ¦ Open list ¦ رؤوس مكتشفة لم تُوسّع بعد ¦ Discovered nodes not yet expanded ¦ 21
+القائمة المغلقة ¦ Closed list ¦ رؤوس تم توسيعها ¦ Nodes already expanded ¦ 21
+مقبولة ¦ Admissible ¦ ‏Heuristic ما يتجاوز التكلفة الحقيقية أبداً ¦ A heuristic that never overestimates the true cost ¦ 16
+متسقة ¦ Consistent (monotonic) ¦ لكل حافة h(u) ≤ w(u,v) + h(v) ¦ For every edge, h(u) ≤ w(u,v) + h(v) ¦ 16
+مسافة مانهاتن ¦ Manhattan distance ¦ مجموع فرقي الإحداثيات، للحركة بأربع اتجاهات ¦ The sum of coordinate differences, for 4-way movement ¦ 17
+مسافة تشيبيشيف ¦ Chebyshev distance ¦ أكبر فرقي الإحداثيات، للحركة بثمان اتجاهات ¦ The larger coordinate difference, for 8-way movement ¦ 17
+عامل التفرع ¦ Branching factor ¦ عدد الحالات التالية الممكنة من كل حالة ¦ The number of possible next states from a state ¦ 21
+الأفضل أولاً الجشع ¦ Greedy best-first search ¦ بحث يعتمد على h فقط وما يضمن المثالية ¦ A search using h only, with no optimality guarantee ¦ 22
+@cards
+وش معنى g و h و f في A*؟ ¦ What do g, h and f mean in A*? ¦ ‏g التكلفة الفعلية حتى الآن، h تخمين الباقي، f مجموعهم ¦ g is the actual cost so far, h the estimated remainder, f their sum ¦ 8
+وش يصير إذا h(n) = 0 لكل الرؤوس؟ ¦ What happens if h(n) = 0 everywhere? ¦ يتحول A* إلى Dijkstra ¦ A* becomes Dijkstra ¦ 17
+وش معنى Admissible وليه مهم؟ ¦ What does admissible mean and why does it matter? ¦ ما يبالغ في التقدير أبداً، وهذا يضمن أن A* يرجع مساراً مثالياً ¦ It never overestimates, which guarantees A* returns an optimal path ¦ 16
+أي Heuristic يناسب كل حركة؟ ¦ Which heuristic suits which movement? ¦ ‏Manhattan لأربع اتجاهات، Chebyshev لثمان، Euclidean للحركة الحرة ¦ Manhattan for 4-way, Chebyshev for 8-way, Euclidean for free movement ¦ 17
+وش أكبر عيب عملي في A*؟ ¦ What is A*'s main practical drawback? ¦ الذاكرة، لأنه يخزن Open و Closed كاملة ¦ Memory: it stores the full open and closed lists ¦ 21
+قارن Dijkstra و Greedy Best-First و A* ¦ Compare Dijkstra, greedy best-first and A* ¦ الأول يستخدم g، والثاني h، والثالث g + h ¦ They prioritise by g, by h, and by g + h respectively ¦ 22
+وش خطورة Heuristic ضعيف جداً؟ ¦ What is wrong with a very weak heuristic? ¦ يبقى مثالياً لكن يستكشف كثير مثل Dijkstra ¦ It stays optimal but explores widely, like Dijkstra ¦ 20
+متى يتوقف A*؟ ¦ When does A* stop? ¦ لما يطلع الهدف من Open بأقل f ¦ When the goal is extracted from the open list with the smallest f ¦ 10,15
+@questions
+mcq 1 [8]
+Q: على أي أساس يختار A* الرأس التالي؟ ¦ How does A* choose the next node?
+- أقل g ¦ Smallest g ¦ هذا Dijkstra. ¦ That is Dijkstra.
+- أقل h ¦ Smallest h ¦ هذا Greedy Best-First. ¦ That is greedy best-first.
++ أقل g + h ¦ Smallest g + h
+- أقل عدد جيران ¦ Fewest neighbours ¦ ما له علاقة. ¦ That plays no role.
+E: ‏f(n) = g(n) + h(n). ¦ f(n) = g(n) + h(n).
+mcq 2 [17]
+Q: من (2,3) إلى (6,1)، كم مسافة Manhattan؟ ¦ From (2,3) to (6,1), what is the Manhattan distance?
+- 4 ¦ 4 ¦ هذي Chebyshev. ¦ That is Chebyshev.
++ 6
+- 2 ¦ 2 ¦ هذا أحد الفرقين فقط. ¦ That is only one difference.
+- 8 ¦ 8 ¦ الفروق 4 و 2 ونجمعها. ¦ The differences are 4 and 2; add them.
+E: ‏4 + 2 = 6. ¦ 4 + 2 = 6.
+mcq 2 [17]
+Q: من (2,3) إلى (6,1)، كم مسافة Chebyshev؟ ¦ From (2,3) to (6,1), what is the Chebyshev distance?
+- 6 ¦ 6 ¦ هذي Manhattan. ¦ That is Manhattan.
+- 2 ¦ 2 ¦ هذا الفرق الأصغر. ¦ That is the smaller difference.
++ 4
+- 20 ¦ 20 ¦ هذا مجموع المربعات. ¦ That is the sum of squares.
+E: ‏max(4, 2) = 4. ¦ max(4, 2) = 4.
+scenario 3 [12]
+Q: ‏4-connected، الهدف (0,3)، h = Manhattan. وصلنا للخلية (2,1) بـ g = 3. كم f؟ ¦ 4-connected, goal (0,3), h = Manhattan. Cell (2,1) is reached with g = 3. What is f?
+- 4 ¦ 4 ¦ هذي h فقط. ¦ That is h alone.
+- 5 ¦ 5 ¦ ‏h = 2 + 2 = 4. ¦ h = 2 + 2 = 4.
++ 7
+- 3 ¦ 3 ¦ هذي g فقط. ¦ That is g alone.
+E: ‏3 + (2 + 2) = 7. ¦ 3 + (2 + 2) = 7.
+scenario 3 [9]
+Q: ‏Open فيها: P ‏(g=2, h=6)، Q ‏(g=5, h=2)، R ‏(g=4, h=5)، T ‏(g=1, h=8). مين يوسّعه A*؟ ¦ Open contains P (g=2, h=6), Q (g=5, h=2), R (g=4, h=5), T (g=1, h=8). Which does A* expand?
+- P ¦ P ¦ ‏f = 8. ¦ f = 8.
++ Q
+- R ¦ R ¦ ‏f = 9. ¦ f = 9.
+- T ¦ T ¦ ‏f = 9، وأقل g يختاره Dijkstra. ¦ f = 9; Dijkstra would choose the smallest g.
+E: ‏f(Q) = 7 وهي الأقل. ¦ f(Q) = 7 is the smallest.
+mcq 2 [16]
+Q: التكلفة الحقيقية من n للهدف 10. أي قيمة h(n) تخالف شرط Admissible؟ ¦ The true cost from n to the goal is 10. Which h(n) violates admissibility?
+- 0 ¦ 0 ¦ أقل من الحقيقية. ¦ It underestimates.
+- 7 ¦ 7 ¦ أقل من الحقيقية. ¦ It underestimates.
+- 10 ¦ 10 ¦ المساواة مقبولة، وهي أفضل تخمين. ¦ Equality is allowed and is the ideal guess.
++ 13
+E: أي قيمة أكبر من الحقيقية تخالف الشرط. ¦ Any value above the true cost violates it.
+mcq 2 [16,17]
+Q: ليه Manhattan ما تصلح لشبكة 8-connected تكلفة حركتها 1؟ ¦ Why is Manhattan unsuitable for an 8-connected grid with unit move cost?
+- حسابها بطيء ¦ It is slow to compute ¦ جمع وطرح فقط. ¦ It is only addition and subtraction.
++ قد تتجاوز التكلفة الحقيقية ¦ It can overestimate the true cost
+- تعطي صفراً دائماً ¦ It is always zero ¦ هذي Zero heuristic. ¦ That is the zero heuristic.
+- تحتاج أوزاناً سالبة ¦ It needs negative weights ¦ ما لها علاقة. ¦ That is irrelevant.
+E: الجار القطري تكلفته 1 وهي تقول 2. ¦ A diagonal neighbour costs 1 but Manhattan gives 2.
+mcq 1 [17]
+Q: وش يصير لـ A* إذا كانت h = 0 دائماً؟ ¦ What does A* become when h is always 0?
+- BFS دائماً ¦ Always BFS ¦ فقط إذا تساوت الأوزان. ¦ Only if all weights are equal.
+- Greedy Best-First ¦ Greedy best-first ¦ هذا يعتمد على h وحدها. ¦ That relies on h alone.
++ Dijkstra
+- يتوقف فوراً ¦ It stops immediately ¦ يكمل بترتيب g. ¦ It continues, ordered by g.
+E: ‏f = g. ¦ f = g.
+tf 2 [20] F
+Q: ‏Heuristic ضعيف لكنه Admissible يخلي A* يعطي مساراً غير مثالي. ¦ A weak but admissible heuristic makes A* return a non-optimal path.
+W: الـ Admissible يضمن المثالية مهما كان ضعيفاً. ¦ Admissibility guarantees optimality however weak it is.
+E: الضعف يبطّئ البحث فقط. ¦ Weakness only slows the search.
+mcq 2 [21]
+Q: وش أكبر مشكلة عملية في A*؟ ¦ What is A*'s biggest practical problem?
+- ما يلقى الهدف ¦ It cannot find the goal ¦ يلقاه إذا كان فيه طريق. ¦ It finds it if a path exists.
+- ما يشتغل على Weighted graphs ¦ It does not work on weighted graphs ¦ يشتغل عليها. ¦ It does.
+- يحتاج ترتيب الحواف ¦ It must sort the edges ¦ هذا Kruskal. ¦ That is Kruskal.
++ استهلاك الذاكرة ¦ Memory use
+E: يخزن كل الرؤوس في Open و Closed. ¦ It keeps every node in the open and closed lists.
+mcq 2 [22]
+Q: أي خوارزمية سريعة جداً لكن قد تعطي مساراً سيئاً؟ ¦ Which is very fast but may return a poor path?
+- Dijkstra ¦ Dijkstra ¦ مثالي وأبطأ. ¦ Optimal but slower.
++ Greedy Best-First ¦ Greedy best-first
+- ‏A* بـ h ‏Admissible ¦ A* with an admissible h ¦ مثالي. ¦ Optimal.
+- Bellman–Ford ¦ Bellman–Ford ¦ دقيق وبطيء. ¦ Exact and slow.
+E: يتجاهل التكلفة المدفوعة g. ¦ It ignores the cost already paid, g.
+scenario 3 [19]
+Q: الحواف: S–B 5، S–E 2، E–C 3، E–F 3، B–C 2، C–F 4، C–D 2، B–D 4، D–G 1، F–G 7. كم أقصر مسار من S إلى G؟ ¦ Edges: S–B 5, S–E 2, E–C 3, E–F 3, B–C 2, C–F 4, C–D 2, B–D 4, D–G 1, F–G 7. What is the shortest S to G cost?
+- 10 ¦ 10 ¦ هذا S–B–D–G. ¦ That is S–B–D–G.
+- 12 ¦ 12 ¦ هذا S–E–F–G. ¦ That is S–E–F–G.
++ 8
+- 7 ¦ 7 ¦ هذي مسافة D. ¦ That is D's distance.
+E: ‏S–E–C–D–G = 2 + 3 + 2 + 1. ¦ S–E–C–D–G = 2 + 3 + 2 + 1.
+mcq 3 [16]
+Q: ‏w(u,v) = 3 و h(u) = 9 و h(v) = 4. هل الـ Heuristic ‏Consistent على هذي الحافة؟ ¦ w(u,v) = 3, h(u) = 9, h(v) = 4. Is the heuristic consistent on this edge?
+- نعم لأن h(u) أكبر من h(v) ¦ Yes, because h(u) exceeds h(v) ¦ هذا مو الشرط. ¦ That is not the condition.
++ لا لأن 9 أكبر من 3 + 4 ¦ No, because 9 is greater than 3 + 4
+- نعم لأن الوزن موجب ¦ Yes, because the weight is positive ¦ لازم نفحص المتباينة. ¦ The inequality must be checked.
+- ما نقدر نعرف ¦ It cannot be determined ¦ القيم كافية. ¦ The values suffice.
+E: الشرط h(u) ≤ w(u,v) + h(v)، و 9 > 7. ¦ It requires h(u) ≤ w(u,v) + h(v), but 9 > 7.
+mcq 2 [23]
+Q: وش الفرق بين A* و DP؟ ¦ How does A* differ from DP?
+- ‏DP يستخدم Heuristic ¦ DP uses a heuristic ¦ ‏A* هو اللي يستخدمها. ¦ A* is the one that does.
++ ‏A* يستكشف الواعد فقط و DP يحل كل المسائل الفرعية ¦ A* explores only promising nodes; DP solves every subproblem
+- ‏A* ما يعطي حلاً مثالياً أبداً ¦ A* is never optimal ¦ يعطي إذا h ‏Admissible. ¦ It is when h is admissible.
+- ‏DP ما يحتاج ذاكرة ¦ DP needs no memory ¦ يحتاج جدولاً. ¦ It needs a table.
+E: ‏A* يعتمد على جودة التخمين. ¦ A* depends on the quality of the estimate.
+tf 1 [4] T
+Q: في Grid Graph، الخلية المسدودة # ما تمثل رأساً يمكن المرور منه. ¦ In a grid graph, a blocked cell # is not a traversable vertex.
+W: الحواف بين الخلايا المفتوحة فقط. ¦ Edges exist only between open cells.
+E: ‏V فيها الخلايا القابلة للمرور فقط. ¦ V contains only traversable cells.

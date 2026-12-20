@@ -1,0 +1,329 @@
+@chapter algo:ch13 ¦ Lecture13-String-Matching-Algorithms.pdf ¦ خوارزميات مطابقة النصوص ¦ String Matching Algorithms
+@ar
+# خوارزميات مطابقة النصوص (String Matching)
+
+## المسألة (شرائح 3 إلى 5)
+عندنا نص **T** طوله n ونمط **P** طوله m (عادة n أكبر بكثير)، ونبي **كل المواقع** اللي يظهر فيها P بالضبط داخل T.
+
+**تستخدم في:** محركات البحث، كشف النسخ، DNA، تحليل السجلات، الإكمال التلقائي، وضغط البيانات.
+
+## Naïve (شرائح 6 إلى 8) ⭐
+نجرب كل إزاحة s من 0 إلى n − m ونقارن من اليسار.
+```
+for s = 0 to n - m:
+  i = 0
+  while i < m and T[s+i] == P[i]: i++
+  if i == m: report match at s
+```
+- عدد الإزاحات: **n − m + 1** (نص 100 ونمط 10 = 91).
+- عند الاختلاف نزيح **1 فقط** ونرمي كل المعلومات السابقة. هذا أصل المشكلة.
+- مثال: T = `ABABAAB` و P = `ABA`، المطابقة عند **0 و 2**.
+
+| الحالة | الوقت | مثال |
+|---|---|---|
+| Worst | **O(nm)** | ‏T = `aaaa…a` و P = `aaaaab` |
+| Best | O(n) | أول حرف يختلف دائماً |
+
+الذاكرة الإضافية O(1).
+
+## Pattern Preprocessing (شرائح 9 إلى 13) ⭐
+نحلل **P قبل البحث** (تكلفة مرة وحدة) عشان نعرف كم نقدر نزيح بأمان.
+
+| | KMP | Boyer–Moore |
+|---|---|---|
+| السؤال | وش الجزء المطابق اللي لسا يفيد؟ | وش نعرف عن الحرف المختلف؟ |
+| الجدول | **LPS** | **Bad-character + Good-suffix** |
+
+## KMP ⭐
+### جدول LPS (شرائح 14 و 15)
+‏`LPS[i]` = طول أطول **Proper prefix** من P[0..i] يكون **أيضاً Suffix** لها. (Proper يعني مو النص كامل.)
+
+```
+lps[0] = 0; len = 0; i = 1
+while i < m:
+  if P[i] == P[len]: len++; lps[i] = len; i++
+  else if len != 0:  len = lps[len-1]
+  else:              lps[i] = 0; i++
+```
+**مثال:** ABABACA
+
+| i | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| P | A | B | A | B | A | C | A |
+| LPS | 0 | 0 | 1 | 2 | 3 | 0 | 1 |
+
+### البحث (شرائح 16 إلى 25)
+```
+if T[i] == P[j]: i++; j++
+  if j == m: report (i - m); j = lps[j-1]
+else if j != 0: j = lps[j-1]      # i stays
+else:           i++
+```
+**‏i ما يرجع للخلف أبداً.**
+
+مثال: T = `ABABABACABABACA` و P = `ABABACA`. عند i = 5 و j = 5 يختلف الحرف، فيصير j = lps[4] = 3. المطابقات عند **2** (9−7) و **8** (15−7).
+
+الوقت **O(n + m)** مضمون، والمساحة **O(m)**.
+
+## Boyer–Moore (شرائح 28 إلى 33) ⭐
+يقارن من **اليمين لليسار**، ويزيح بـ**أكبر** قيمة من قاعدتين:
+
+**1. Bad-Character:** للحرف المختلف c في النص عند الموقع j من P:
+- shift = **j − آخر موقع لـ c في P**.
+- إذا c مو موجود في P: نتجاوزه بالكامل (آخر موقع = −1).
+
+مثال: P = `EXAM` والنص `TRY AN EXAMPLE`: أول مقارنة M مع **مسافة**، وهي غير موجودة، فنزيح **4**. ثم M مع E (موقعه 0) فنزيح 3 − 0 = **3**. وبعدها نلقى المطابقة عند 7.
+
+**2. Good-Suffix:** إذا طابق جزء من نهاية P ثم اختلف حرف، نزيح P لين يتطابق هذا الجزء مع ظهور ثانٍ له داخل P. إذا ما فيه ظهور ثانٍ ولا prefix مناسب نزيح بطول P كامل.
+
+| | الوقت |
+|---|---|
+| Worst | O(nm) |
+| Average | **Sublinear**، قريب من O(n/m) |
+
+المساحة O(σ + m)، حيث σ حجم الأبجدية.
+
+## المقارنة (شرائح 33 إلى 35) ⭐
+| | Naïve | KMP | Boyer–Moore |
+|---|---|---|---|
+| الاتجاه | يسار لليمين | يسار لليمين | **يمين لليسار** |
+| Worst | O(nm) | **O(n + m)** | O(nm) |
+| عملياً | بسيط | مضمون | **الأسرع** |
+| متى | مدخلات صغيرة | ضمان أسوأ حالة ونمط متكرر | نص كبير وأبجدية كبيرة (مثل grep) |
+
+## أخطاء في أجوبة التمارين ⚠️
+- **شريحة 27**: ‏T = `abcabcabca` و P = `abca`. مكتوب 7 مقارنات قبل **أول** مطابقة. الصحيح **4**، لأن P موجود من الموقع 0. أما 7 فهو العدد حتى المطابقة **الثانية**.
+- **شريحة 32**: ‏T = `CABABACA` و P = `BACA` بقاعدة Bad-character. مكتوب 9، والتتبع يعطي 2 + 2 + 4 = **8**.
+
+اسألوا الدكتورة عن الاثنين قبل الاختبار.
+
+## نصائح للاختبار / Exam tips
+- الأهم: **بناء LPS باليد**. اكتب كل prefix وشوف أطول بداية تساوي النهاية.
+- LPS[0] دائماً 0.
+- الفرق المهم: KMP يضمن O(n + m)، و Boyer–Moore أسرع عملياً لكن أسوأ حالته O(nm).
+@en
+# String Matching Algorithms
+
+## The problem (slides 3 to 5)
+Given a text **T** of length n and a pattern **P** of length m (usually n is much larger), find **all positions** where P occurs exactly in T.
+
+**Used in:** search engines, plagiarism detection, DNA, log analysis, autocomplete and compression.
+
+## Naïve (slides 6 to 8) ⭐
+Try every shift s from 0 to n − m, comparing left to right.
+```
+for s = 0 to n - m:
+  i = 0
+  while i < m and T[s+i] == P[i]: i++
+  if i == m: report match at s
+```
+- Number of alignments: **n − m + 1** (text 100, pattern 10 = 91).
+- A mismatch shifts by **1 only** and discards everything learned. That is the root problem.
+- Example: T = `ABABAAB`, P = `ABA`, matches at **0 and 2**.
+
+| Case | Time | Example |
+|---|---|---|
+| Worst | **O(nm)** | T = `aaaa…a`, P = `aaaaab` |
+| Best | O(n) | The first character always differs |
+
+Extra memory is O(1).
+
+## Pattern preprocessing (slides 9 to 13) ⭐
+Analyse **P before searching** (a one-time cost) to learn how far it is safe to shift.
+
+| | KMP | Boyer–Moore |
+|---|---|---|
+| Question | Which matched part is still useful? | What do we know about the mismatched character? |
+| Table | **LPS** | **Bad-character + good-suffix** |
+
+## KMP ⭐
+### The LPS table (slides 14 and 15)
+`LPS[i]` is the length of the longest **proper prefix** of P[0..i] that is **also a suffix** of it. (Proper means not the whole string.)
+
+```
+lps[0] = 0; len = 0; i = 1
+while i < m:
+  if P[i] == P[len]: len++; lps[i] = len; i++
+  else if len != 0:  len = lps[len-1]
+  else:              lps[i] = 0; i++
+```
+**Example:** ABABACA
+
+| i | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| P | A | B | A | B | A | C | A |
+| LPS | 0 | 0 | 1 | 2 | 3 | 0 | 1 |
+
+### Searching (slides 16 to 25)
+```
+if T[i] == P[j]: i++; j++
+  if j == m: report (i - m); j = lps[j-1]
+else if j != 0: j = lps[j-1]      # i stays
+else:           i++
+```
+**i never moves backwards.**
+
+Example: T = `ABABABACABABACA`, P = `ABABACA`. At i = 5, j = 5 the characters differ, so j = lps[4] = 3. Matches are at **2** (9−7) and **8** (15−7).
+
+Time is a guaranteed **O(n + m)**, space **O(m)**.
+
+## Boyer–Moore (slides 28 to 33) ⭐
+Compares from **right to left** and shifts by the **larger** of two rules:
+
+**1. Bad character:** for a mismatched text character c at pattern index j:
+- shift = **j − last index of c in P**.
+- If c is not in P, jump past it entirely (last index = −1).
+
+Example: P = `EXAM`, text `TRY AN EXAMPLE`: M first meets a **space**, which is not in P, so shift **4**. Then M meets E (index 0), so shift 3 − 0 = **3**. The match is then found at 7.
+
+**2. Good suffix:** if part of P's end matched before the mismatch, shift P until that part lines up with another occurrence of it in P. If there is none, and no suitable prefix, shift by the whole length of P.
+
+| | Time |
+|---|---|
+| Worst | O(nm) |
+| Average | **Sublinear**, close to O(n/m) |
+
+Space is O(σ + m), where σ is the alphabet size.
+
+## Comparison (slides 33 to 35) ⭐
+| | Naïve | KMP | Boyer–Moore |
+|---|---|---|---|
+| Direction | Left to right | Left to right | **Right to left** |
+| Worst | O(nm) | **O(n + m)** | O(nm) |
+| In practice | Simple | Guaranteed | **Fastest** |
+| Use when | Inputs are small | Worst-case guarantee, repetitive pattern | Large text and alphabet (as in grep) |
+
+## Errors in the practice answers ⚠️
+- **Slide 27**: T = `abcabcabca`, P = `abca`. It says 7 comparisons before the **first** match. It is **4**, since P occurs at position 0; 7 is the count up to the **second** match.
+- **Slide 32**: T = `CABABACA`, P = `BACA`, bad-character only. It says 9, but tracing gives 2 + 2 + 4 = **8**.
+
+Ask the instructor about both before the exam.
+
+## Exam tips
+- Most important: **build LPS by hand**. For each prefix, find the longest start that equals its end.
+- LPS[0] is always 0.
+- KMP guarantees O(n + m); Boyer–Moore is faster in practice but its worst case is O(nm).
+@terms
+النص والنمط ¦ Text and pattern ¦ ‏T النص طوله n، و P النمط المطلوب وطوله m ¦ T is the text of length n; P is the sought pattern of length m ¦ 5
+المطابقة البسيطة ¦ Naïve matching ¦ تجربة كل الإزاحات وإزاحة 1 عند الاختلاف ¦ Trying every alignment, shifting by 1 on a mismatch ¦ 6
+الإزاحة ¦ Shift ¦ عدد المواقع اللي نحرك بها النمط على النص ¦ How many positions the pattern moves along the text ¦ 6
+المعالجة المسبقة ¦ Pattern preprocessing ¦ تحليل النمط قبل البحث لتجنب المقارنات المكررة ¦ Analysing the pattern before searching to avoid repeated comparisons ¦ 10
+خوارزمية KMP ¦ Knuth–Morris–Pratt (KMP) ¦ تستخدم LPS وما ترجع في النص، بـ O(n + m) ¦ Uses LPS and never moves back in the text; O(n + m) ¦ 14
+جدول LPS ¦ LPS table ¦ لكل موقع طول أطول Proper prefix يكون Suffix أيضاً ¦ For each index, the longest proper prefix that is also a suffix ¦ 14
+البادئة الفعلية ¦ Proper prefix ¦ بداية النص بشرط ألا تكون النص كاملاً ¦ A prefix that is not the entire string ¦ 14
+خوارزمية Boyer–Moore ¦ Boyer–Moore algorithm ¦ تقارن من اليمين لليسار وتقفز بقاعدتين ¦ Compares right to left and jumps using two rules ¦ 28
+قاعدة الحرف السيئ ¦ Bad-character rule ¦ نزيح لمحاذاة الحرف المختلف مع آخر ظهور له في النمط ¦ Shift to align the mismatched character with its last occurrence in the pattern ¦ 29
+قاعدة اللاحقة الجيدة ¦ Good-suffix rule ¦ نزيح لمحاذاة الجزء المطابق مع ظهور ثانٍ له في النمط ¦ Shift to align the matched suffix with another occurrence of it ¦ 29
+دون الخطي ¦ Sublinear ¦ ما يفحص كل أحرف النص ¦ Not inspecting every character of the text ¦ 31
+@cards
+وش أسوأ حالة لـ Naïve ومتى تصير؟ ¦ What is naïve matching's worst case, and when? ¦ ‏O(nm)، لما يتطابق أغلب النمط ويختلف آخره كل مرة مثل aaaa و aab ¦ O(nm), when most of the pattern matches and only the end fails, such as aaaa with aab ¦ 7
+وش معنى LPS[i]؟ ¦ What does LPS[i] mean? ¦ طول أطول Proper prefix من P[0..i] يكون Suffix لها ¦ The longest proper prefix of P[0..i] that is also its suffix ¦ 14
+وش يسوي KMP عند الاختلاف و j > 0؟ ¦ What does KMP do on a mismatch with j > 0? ¦ ‏j = lps[j−1] و i ما يتغير ¦ j = lps[j−1], and i does not move ¦ 16
+وش LPS لـ ABABACA؟ ¦ What is the LPS of ABABACA? ¦ 0 0 1 2 3 0 1 ¦ 0 0 1 2 3 0 1 ¦ 15
+ليه Boyer–Moore يبدأ من اليمين؟ ¦ Why does Boyer–Moore start from the right? ¦ الاختلاف عند الطرف الأيمن يسمح بقفزات أكبر ¦ A mismatch at the right end permits larger jumps ¦ 28
+كيف نحسب إزاحة Bad-character؟ ¦ How is the bad-character shift computed? ¦ ‏j ناقص آخر موقع للحرف في P، وإذا غير موجود نعتبره −1 ¦ j minus the character's last index in P, using −1 if absent ¦ 29,30
+متى نختار KMP ومتى Boyer–Moore؟ ¦ When would you choose KMP, and when Boyer–Moore? ¦ ‏KMP لضمان أسوأ حالة، و Boyer–Moore لأسرع أداء على نص وأبجدية كبيرة ¦ KMP for a worst-case guarantee; Boyer–Moore for speed on large texts and alphabets ¦ 35
+كم إزاحة يفحصها Naïve؟ ¦ How many alignments does naïve matching check? ¦ ‏n − m + 1 ¦ n − m + 1 ¦ 8
+@questions
+mcq 1 [8]
+Q: نص طوله 50 ونمط طوله 8. كم إزاحة يفحص Naïve؟ ¦ Text length 50, pattern length 8. How many alignments does naïve matching check?
+- 42 ¦ 42 ¦ نسيت + 1. ¦ The + 1 is missing.
++ 43
+- 50 ¦ 50 ¦ النمط ما يكفي في آخر النص. ¦ The pattern does not fit at the very end.
+- 400 ¦ 400 ¦ هذا n × m. ¦ That is n × m.
+E: ‏50 − 8 + 1. ¦ 50 − 8 + 1.
+mcq 2 [6]
+Q: ‏T = "ABABAAB" و P = "ABA". وين المطابقات؟ ¦ T = "ABABAAB", P = "ABA". Where are the matches?
+- 0 فقط ¦ 0 only ¦ فيه مطابقة متداخلة ثانية. ¦ There is a second, overlapping match.
++ 0 و 2 ¦ 0 and 2
+- 0 و 3 ¦ 0 and 3 ¦ عند 3 النص BAA. ¦ At 3 the text is BAA.
+- 2 و 4 ¦ 2 and 4 ¦ عند 4 النص AAB. ¦ At 4 the text is AAB.
+E: التداخل مسموح. ¦ Overlapping matches count.
+scenario 3 [6,7]
+Q: ‏T = "AAAAB" و P = "AAB". كم مقارنة حرف يسوي Naïve إجمالاً؟ ¦ T = "AAAAB", P = "AAB". How many character comparisons does naïve matching make in total?
+- 5 ¦ 5 ¦ هذا طول النص. ¦ That is the text length.
+- 7 ¦ 7 ¦ كل إزاحة تحتاج 3 مقارنات. ¦ Every alignment needs 3.
++ 9
+- 15 ¦ 15 ¦ الإزاحات 3 وليست 5. ¦ There are 3 alignments, not 5.
+E: ‏3 إزاحات × 3 مقارنات. ¦ 3 alignments × 3 comparisons.
+scenario 3 [15]
+Q: وش جدول LPS للنمط AABAAB؟ ¦ What is the LPS table of AABAAB?
+- 0 0 0 1 2 3 ¦ 0 0 0 1 2 3 ¦ ‏LPS[1] = 1 لأن A = A. ¦ LPS[1] = 1 because A = A.
+- 0 1 2 3 4 5 ¦ 0 1 2 3 4 5 ¦ ‏B عند 2 ما يطابق A. ¦ B at index 2 does not match A.
++ 0 1 0 1 2 3
+- 1 1 0 1 2 3 ¦ 1 1 0 1 2 3 ¦ ‏LPS[0] دائماً 0. ¦ LPS[0] is always 0.
+E: آخر قيمة 3 لأن AAB بداية ونهاية. ¦ The last value is 3 because AAB is both prefix and suffix.
+mcq 2 [15]
+Q: كم LPS لآخر حرف في النمط ABCAB؟ ¦ What is the LPS value at the last character of ABCAB?
+- 0 ¦ 0 ¦ ‏AB مشتركة بين البداية والنهاية. ¦ AB is both prefix and suffix.
+- 1 ¦ 1 ¦ هذي قيمة الحرف الرابع. ¦ That is the fourth character's value.
++ 2
+- 5 ¦ 5 ¦ لازم تكون Proper prefix. ¦ It must be a proper prefix.
+E: ‏AB طولها 2. ¦ AB has length 2.
+mcq 2 [16,17]
+Q: في KMP صار اختلاف عند j = 5 و lps = 0 0 1 2 3 0 1. وش يصير؟ ¦ KMP mismatches at j = 5 with lps = 0 0 1 2 3 0 1. What happens?
+- j = 0 و i يزيد ¦ j = 0 and i advances ¦ هذا فقط لما تكون j = 0. ¦ Only when j is already 0.
+- j = 0 و i يرجع ¦ j = 0 and i moves back ¦ ‏i ما يرجع أبداً. ¦ i never moves back.
++ j = 3 و i ثابت ¦ j = 3 and i stays
+- j = 4 و i ثابت ¦ j = 4 and i stays ¦ ناخذ القيمة lps[4] وليس الموقع 4. ¦ Use the value lps[4], not the index.
+E: ‏j = lps[j − 1] = lps[4] = 3. ¦ j = lps[j − 1] = lps[4] = 3.
+scenario 3 [21,25]
+Q: ‏T = "ABABABACABABACA" و P = "ABABACA". وين المطابقات؟ ¦ T = "ABABABACABABACA", P = "ABABACA". Where are the matches?
+- 0 و 8 ¦ 0 and 8 ¦ عند 0 الحرف السادس B وليس C. ¦ At 0 the sixth character is B, not C.
++ 2 و 8 ¦ 2 and 8
+- 2 فقط ¦ 2 only ¦ نكمل بعد أول مطابقة. ¦ The search continues after the first match.
+- 9 و 15 ¦ 9 and 15 ¦ هذي قيم i، ونطرح منها m. ¦ Those are values of i; subtract m.
+E: ‏9 − 7 = 2 و 15 − 7 = 8. ¦ 9 − 7 = 2 and 15 − 7 = 8.
+mcq 1 [26]
+Q: وش تعقيد KMP في أسوأ حالة؟ ¦ What is KMP's worst-case time?
+- O(nm) ¦ O(nm) ¦ هذا Naïve و Boyer–Moore. ¦ That is naïve and Boyer–Moore.
++ O(n + m)
+- O(n/m) ¦ O(n/m) ¦ هذا متوسط Boyer–Moore. ¦ That is Boyer–Moore's average.
+- O(m²) ¦ O(m²) ¦ بناء LPS يكلف O(m). ¦ Building LPS costs O(m).
+E: ‏O(m) للجدول و O(n) للبحث. ¦ O(m) for the table and O(n) for the search.
+mcq 1 [28]
+Q: من أي اتجاه يقارن Boyer–Moore أحرف النمط؟ ¦ In which direction does Boyer–Moore compare the pattern?
+- يسار لليمين ¦ Left to right ¦ هذا Naïve و KMP. ¦ That is naïve and KMP.
++ يمين لليسار ¦ Right to left
+- من الوسط ¦ From the middle ¦ يبدأ من آخر حرف. ¦ It begins at the last character.
+- عشوائي ¦ Randomly ¦ الترتيب ثابت. ¦ The order is fixed.
+E: النمط نفسه يتحرك لليمين، والمقارنة تبدأ من آخره. ¦ The pattern still moves right, but comparison starts at its end.
+scenario 3 [29]
+Q: ‏P = "EXAM" والاختلاف عند j = 3 والحرف في النص Z. كم إزاحة Bad-character؟ ¦ P = "EXAM", mismatch at j = 3 with text character Z. What is the bad-character shift?
+- 1 ¦ 1 ¦ هذا Naïve. ¦ That is naïve matching.
+- 3 ¦ 3 ¦ هذا لو كان الحرف E. ¦ That is for the character E.
++ 4
+- 0 ¦ 0 ¦ لازم نزيح. ¦ The pattern must move.
+E: ‏Z غير موجود: 3 − (−1) = 4. ¦ Z is absent: 3 − (−1) = 4.
+scenario 3 [29,30]
+Q: ‏P = "EXAM" والاختلاف عند j = 3 والحرف في النص X. كم الإزاحة؟ ¦ P = "EXAM", mismatch at j = 3 with text character X. What is the shift?
+- 1 ¦ 1 ¦ هذا لو كان A. ¦ That is for A.
++ 2
+- 3 ¦ 3 ¦ هذا لو كان E. ¦ That is for E.
+- 4 ¦ 4 ¦ هذا لو ما كان الحرف في P. ¦ That is for a character absent from P.
+E: ‏X عند الموقع 1: ‏3 − 1 = 2. ¦ X is at index 1: 3 − 1 = 2.
+mcq 2 [30]
+Q: إذا أعطت Bad-character إزاحة 1 و Good-suffix إزاحة 3، كم يزيح Boyer–Moore؟ ¦ If bad-character gives 1 and good-suffix gives 3, how far does Boyer–Moore shift?
+- 1 ¦ 1 ¦ ناخذ الأكبر. ¦ The larger is used.
+- 2 ¦ 2 ¦ ما ناخذ المتوسط. ¦ No averaging is done.
++ 3
+- 4 ¦ 4 ¦ ما نجمعهم. ¦ They are not added.
+E: ‏max(1, 3)، وكلاهما آمن. ¦ max(1, 3); both shifts are safe.
+tf 2 [31] F
+Q: ‏Boyer–Moore يضمن وقتاً خطياً في أسوأ حالة حسب المحاضرة. ¦ According to the lecture, Boyer–Moore guarantees linear worst-case time.
+W: أسوأ حالة O(nm) مع نص متكرر الأحرف. ¦ Its worst case is O(nm) on repetitive text.
+E: ‏KMP هو صاحب الضمان الخطي. ¦ KMP is the one with the linear guarantee.
+scenario 2 [33,35]
+Q: نبي نبحث عن كلمة طولها 10 أحرف في سجلات إنجليزية حجمها عدة جيجابايت، والأهم السرعة العملية. أي خوارزمية؟ ¦ We search for a 10-character word in gigabytes of English logs and care most about practical speed. Which algorithm?
+- Naïve ¦ Naïve ¦ مناسب للمدخلات الصغيرة. ¦ It suits small inputs.
+- KMP ¦ KMP ¦ ضمانه أفضل لكن يفحص كل حرف. ¦ Better guarantee, but it inspects every character.
++ Boyer–Moore
+- LCS ¦ LCS ¦ يحل مسألة ثانية وبـ O(mn). ¦ It solves a different problem in O(mn).
+E: أبجدية كبيرة ونمط متوسط يعطي قفزات كبيرة. ¦ A large alphabet and medium pattern give large jumps.
+scenario 3 [27]
+Q: ‏T = "abcabcabca" و P = "abca" بـ KMP. كم مقارنة حتى اكتمال أول مطابقة؟ ¦ T = "abcabcabca", P = "abca" with KMP. How many comparisons until the first match is complete?
++ 4
+- 7 ¦ 7 ¦ هذا حتى المطابقة الثانية، وهو الرقم المكتوب في الشريحة. ¦ That is up to the second match, the figure printed on the slide.
+- 3 ¦ 3 ¦ النمط طوله 4. ¦ The pattern has 4 characters.
+- 10 ¦ 10 ¦ هذا كل النص. ¦ That is the whole text.
+E: ‏P يطابق من الموقع 0، فتكفي 4 مقارنات. ¦ P matches at position 0, so 4 comparisons are enough.

@@ -1,0 +1,361 @@
+@chapter pl:ch05 ¦ Lecture-05-Exception-Handling.pdf ¦ معالجة الاستثناءات ¦ Exception Handling
+@ar
+# معالجة الاستثناءات (Exception Handling)
+
+## المفاهيم الأساسية (شرائح 3 إلى 6)
+- **الاستثناء (Exception)**: أي حدث **غير معتاد**، سواء كان **خطأ أو لا**، يكتشفه العتاد أو البرنامج، وقد يحتاج معالجة خاصة.
+- **معالجة الاستثناء**: المعالجة الخاصة بعد اكتشافه. **المعالج (Handler)**: الكود اللي يعالجه.
+- **يُرفع (Raised)** الاستثناء لما يقع الحدث المرتبط به.
+
+| لغة بدون معالجة | لغة مع معالجة |
+|---|---|
+| التحكم يروح لنظام التشغيل، تظهر رسالة ويتوقف البرنامج | البرنامج يلتقط الاستثناء وقد يصلحه ويكمل |
+
+### البدائل في لغة ما تدعم الاستثناءات
+1. معامل إضافي أو **قيمة إرجاع** تبين الحالة.
+2. تمرير **Label** لكل البرامج الفرعية.
+3. تمرير **برنامج فرعي للمعالجة**.
+
+### مزايا الدعم المدمج
+- كود اكتشاف الأخطاء ممل ويزحم البرنامج.
+- يشجع المبرمج على التفكير في أخطاء كثيرة.
+- **الانتشار (Propagation)** يسمح بإعادة استخدام كود المعالجة.
+
+## أسئلة التصميم (شرائح 7 إلى 9)
+- كيف وأين تُحدَّد المعالجات، ووش نطاقها؟
+- كيف يُربط الاستثناء بمعالجه (Binding)؟ وهل تُمرَّر معلومات؟
+- وين يكمل التنفيذ بعد المعالج: **Continuation أو Resumption**؟
+- هل فيه Finalization؟ وكيف تُعرَّف استثناءات المستخدم؟
+- هل فيه معالجات افتراضية واستثناءات معرّفة مسبقاً؟ وهل يمكن تعطيلها؟
+
+## C++ (شرائح 10 إلى 18)
+أُضيفت عام **1990**، والتصميم مبني على **CLU و Ada و ML**.
+```
+try {
+  if (age < 0) throw age;
+}
+catch (int errorValue) {
+  // handler code
+}
+```
+- `catch` اسم كل المعالجات، فلازم يكون **معامل كل واحد مختلف**. المعامل قد يكون **نوعاً فقط** بدون اسم.
+- `catch (...)` يلتقط كل ما لم يُعالج.
+- `throw` **بدون قيمة** تجي داخل معالج فقط، وتعيد رفع نفس الاستثناء.
+- **نوع التعبير** في throw يحدد المعالج.
+- إذا ما وُجد معالج: **ينتشر للدالة المستدعية** حتى `main`، ثم المعالج الافتراضي.
+- **بعد المعالج**: التنفيذ يكمل من أول جملة **بعد آخر معالج** في السلسلة.
+
+**تقييم المحاضرة لـ C++:** لا توجد استثناءات معرّفة مسبقاً، وأخطاء العتاد ما تُعالج، والربط عن طريق نوع المعامل **يضعف القراءة**.
+
+**تنبيه:** هذا وصف لغة C++ نفسها في الكتاب. المكتبة القياسية الحديثة فيها تسلسل `std::exception` (شريحة 18)، ومنه `logic_error` و `runtime_error`.
+
+## Java (شرائح 19 إلى 32)
+مبنية على C++ لكن أقرب لفلسفة OOP. كل الاستثناءات كائنات من أصناف ترث **Throwable**.
+
+| الصنف | الوصف |
+|---|---|
+| Error | يرفعه مفسّر Java مثل Heap overflow، و**ما يعالجه المستخدم** |
+| Exception | استثناءات المستخدم ترث منه غالباً |
+| IOException | Checked |
+| RuntimeException | Unchecked، مثل NullPointerException و ArrayIndexOutOfBoundsException |
+
+### Checked مقابل Unchecked ⭐
+- **Unchecked**: ‏Error و RuntimeException **وكل ما يرث منهما**.
+- **Checked**: كل الباقي. لازم الدالة إما **تعالجه** أو **تذكره في throws**.
+
+### الربط والانتشار
+- يُربط بـ**أول معالج** معامله من نفس الصنف أو **صنف أعلى (Ancestor)**.
+- إذا ما وُجد: ينتقل إلى try المحيطة، ثم الدالة المستدعية، ثم يتوقف البرنامج.
+- معالج `Exception` العام لازم يكون **الأخير**.
+
+### الفرق بين throw و throws
+- `throw`: ترفع الاستثناء فعلياً، مثل `throw new MyException();`
+- `throws`: تعلن أن الدالة قد ترفعه.
+
+### قاعدة throws
+- الدالة ما تقدر تعلن استثناءات **أكثر من الدالة اللي تعمل لها Override**.
+- إذا استدعيت دالة تعلن Checked exception عندك 3 خيارات: **تعالجه**، أو **تلتقطه وترفع واحداً من قائمتك**، أو **تعلنه في throws**.
+
+### finally و assert
+- `finally`: ينفذ **مهما صار** في try.
+- `assert condition;` أو `assert condition : expression;` ترفع **AssertionError** إذا كان الشرط خطأ. ممكن **تعطيلها وقت التشغيل** بدون إعادة ترجمة.
+
+## Python (شرائح 33 إلى 40)
+- الصنف الأساسي **BaseException**، والمعتاد أن ترث الاستثناءات من **Exception**.
+- `ArithmeticError`: ‏OverflowError و ZeroDivisionError و FloatingPointError.
+- `LookupError`: ‏IndexError و KeyError.
+
+```
+try:
+    result = 10 / x
+except ZeroDivisionError as e:
+    print(e)
+else:
+    print("no exception")
+finally:
+    print("always")
+```
+| الجزء | متى ينفذ |
+|---|---|
+| except | إذا رُفع الاستثناء المذكور **أو صنف يرث منه** |
+| else | إذا **ما رُفع** أي استثناء |
+| finally | دائماً |
+
+- الرفع بكلمة `raise`، مثل `raise IndexError`.
+- `assert test, data`: الجزء الثاني يُرسل لـ constructor الاستثناء.
+
+## مقارنة سريعة ⭐
+| | C++ | Java | Python |
+|---|---|---|---|
+| الرفع | throw | throw | raise |
+| الالتقاط | catch | catch | except |
+| الجذر | أي نوع | Throwable | BaseException |
+| finally | لا | نعم | نعم |
+| else | لا | لا | نعم |
+
+## نصائح للاختبار / Exam tips
+- الاستثناء **مو شرط يكون خطأ** (مثل نهاية الملف EOF).
+- في أسئلة التتبع: أول ما يُرفع الاستثناء تتوقف باقي جمل try.
+- `else` و `except` ما ينفذون مع بعض في Python.
+- RuntimeException وأبناؤه Unchecked، مع أنه يرث من Exception.
+@en
+# Exception Handling
+
+## Basic concepts (slides 3 to 6)
+- An **exception** is any **unusual event**, **erroneous or not**, detectable by hardware or software, that may require special processing.
+- **Exception handling** is that processing; the code unit is the **exception handler**. An exception is **raised** when its event occurs.
+- Without handling, control goes to the operating system and the program terminates. With it, the program may fix the problem and continue.
+
+### Alternatives without built-in support
+1. An auxiliary parameter or **return value** for status.
+2. Passing a **label** to all subprograms.
+3. Passing an **exception handling subprogram**.
+
+### Advantages of built-in support
+- Error detection code is tedious and clutters the program.
+- It encourages considering many possible errors.
+- **Propagation** allows reuse of handling code.
+
+## Design issues (slides 7 to 9)
+- How and where are handlers specified, and what is their scope?
+- How is an exception bound to a handler, and can information be passed?
+- Where does execution continue: **continuation or resumption**?
+- Is there finalization? How are user-defined exceptions specified?
+- Are there default handlers and predefined exceptions? Can exceptions be disabled?
+
+## C++ (slides 10 to 18)
+Added in **1990**, based on **CLU, Ada and ML**.
+```
+try {
+  if (age < 0) throw age;
+}
+catch (int errorValue) {
+  // handler code
+}
+```
+- `catch` names every handler, so **each parameter must be unique**. The parameter may be a **type name only**.
+- `catch (...)` handles everything not yet handled.
+- `throw` **without an operand** appears only in a handler and re-raises the exception.
+- The **type of the expression** selects the handler.
+- Unhandled exceptions **propagate to the caller**, up to `main`, then the default handler runs.
+- **Continuation**: the first statement **after the last handler** in the sequence.
+
+**The lecture's evaluation:** no predefined exceptions, hardware errors cannot be handled, and binding by parameter type **hurts readability**.
+
+**Note:** that describes the language itself in the textbook. The modern standard library has the `std::exception` hierarchy (slide 18), including `logic_error` and `runtime_error`.
+
+## Java (slides 19 to 32)
+Based on C++ but closer to OOP. All exceptions are objects of classes descending from **Throwable**.
+
+| Class | Description |
+|---|---|
+| Error | Thrown by the Java interpreter, e.g. heap overflow; **never handled by user programs** |
+| Exception | Usual parent of user-defined exceptions |
+| IOException | Checked |
+| RuntimeException | Unchecked, e.g. NullPointerException, ArrayIndexOutOfBoundsException |
+
+### Checked vs. unchecked
+- **Unchecked**: Error, RuntimeException **and all their descendants**.
+- **Checked**: everything else. A method must **handle it** or **list it in throws**.
+
+### Binding and propagation
+- Bound to the **first handler** whose parameter is the same class or an **ancestor**.
+- Otherwise: the enclosing try, then the caller, then the program terminates.
+- A catch-all `Exception` handler must be **last**.
+
+### throw vs. throws
+- `throw` actually raises an exception: `throw new MyException();`
+- `throws` declares that a method may raise it.
+
+### The throws rules
+- A method cannot declare **more exceptions than the method it overrides**.
+- Calling a method that lists a checked exception gives three choices: **handle it**, **catch it and throw one you list**, or **declare it**.
+
+### finally and assert
+- `finally` runs **regardless of what happens** in the try.
+- `assert condition;` or `assert condition : expression;` throws **AssertionError** when false. Assertions can be **disabled at run time** without recompiling.
+
+## Python (slides 33 to 40)
+- The base class is **BaseException**; exceptions normally derive from **Exception**.
+- `ArithmeticError`: OverflowError, ZeroDivisionError, FloatingPointError.
+- `LookupError`: IndexError, KeyError.
+
+```
+try:
+    result = 10 / x
+except ZeroDivisionError as e:
+    print(e)
+else:
+    print("no exception")
+finally:
+    print("always")
+```
+| Clause | Runs when |
+|---|---|
+| except | The named exception **or a subclass** is raised |
+| else | **No** exception is raised |
+| finally | Always |
+
+- Raise with `raise`, e.g. `raise IndexError`.
+- `assert test, data`: the second part goes to the exception's constructor.
+
+## Quick comparison
+| | C++ | Java | Python |
+|---|---|---|---|
+| Raise | throw | throw | raise |
+| Handle | catch | catch | except |
+| Root | Any type | Throwable | BaseException |
+| finally | No | Yes | Yes |
+| else | No | No | Yes |
+
+## Exam tips
+- An exception **need not be an error** (EOF, for example).
+- When tracing, the rest of the try block is skipped once an exception is raised.
+- In Python `else` and `except` never both run.
+- RuntimeException and its children are unchecked even though it extends Exception.
+@terms
+الاستثناء (Exception) ¦ Exception ¦ حدث غير معتاد، خطأ أو لا، يكتشفه العتاد أو البرنامج وقد يحتاج معالجة خاصة. ¦ An unusual event, erroneous or not, detectable by hardware or software, that may require special processing. ¦ 4
+معالج الاستثناء (Handler) ¦ Exception handler ¦ وحدة الكود اللي تعالج الاستثناء. ¦ The code unit that handles an exception. ¦ 4
+رفع الاستثناء (Raise) ¦ Raising an exception ¦ إطلاق الاستثناء عند وقوع الحدث المرتبط به. ¦ Signalling an exception when its associated event occurs. ¦ 5
+انتشار الاستثناء ¦ Exception propagation ¦ انتقال الاستثناء غير المعالج إلى الدالة المستدعية. ¦ Passing an unhandled exception to the caller. ¦ 6,15
+Continuation ¦ Continuation ¦ المكان اللي يكمل منه التنفيذ بعد انتهاء المعالج. ¦ Where execution continues after a handler completes. ¦ 7,16
+Throwable ¦ Throwable ¦ الصنف الأعلى لكل الاستثناءات والأخطاء في Java. ¦ The root class of all errors and exceptions in Java. ¦ 19
+Checked exception ¦ Checked exception ¦ استثناء يجب معالجته أو ذكره في throws. ¦ An exception that must be handled or listed in the throws clause. ¦ 26
+Unchecked exception ¦ Unchecked exception ¦ ‏Error و RuntimeException وكل ما يرث منهما. ¦ Error, RuntimeException and all their descendants. ¦ 26
+throws clause ¦ throws clause ¦ إعلان بالاستثناءات اللي قد ترفعها الدالة في Java. ¦ A declaration of the exceptions a Java method may throw. ¦ 26
+finally ¦ finally clause ¦ كود ينفذ مهما حدث داخل try. ¦ Code executed regardless of what happens in the try construct. ¦ 28
+Assertion ¦ Assertion ¦ تعبير منطقي عن حالة البرنامج يرفع AssertionError إذا كان خطأ. ¦ A boolean expression about program state that raises AssertionError when false. ¦ 30
+BaseException ¦ BaseException ¦ الصنف الأساسي لكل الاستثناءات في Python. ¦ The base class of all exceptions in Python. ¦ 33
+@cards
+هل الاستثناء دائماً خطأ؟ ¦ Is an exception always an error? ¦ لا، أي حدث غير معتاد، مثل نهاية الملف. ¦ No, it is any unusual event, such as end of file. ¦ 4
+وش تعمل throw بدون قيمة في C++؟ ¦ What does throw without an operand do in C++? ¦ تعيد رفع نفس الاستثناء، وتجي داخل معالج فقط. ¦ It re-raises the exception and can appear only in a handler. ¦ 13
+ما الاستثناءات Unchecked في Java؟ ¦ Which Java exceptions are unchecked? ¦ ‏Error و RuntimeException وكل ما يرث منهما. ¦ Error, RuntimeException and all their descendants. ¦ 26
+ما الخيارات الثلاثة مع Checked exception من دالة تستدعيها؟ ¦ What are the three options for a checked exception from a called method? ¦ تعالجه، أو تلتقطه وترفع استثناء من قائمتك، أو تعلنه في throws. ¦ Handle it, catch it and throw one you list, or declare it in throws. ¦ 27
+متى ينفذ else في try في Python؟ ¦ When does else run in a Python try? ¦ إذا ما رُفع أي استثناء. ¦ When no exception is raised. ¦ 35
+من أي لغات استُوحي تصميم استثناءات C++؟ ¦ Which languages influenced C++ exception handling? ¦ ‏CLU و Ada و ML. ¦ CLU, Ada and ML. ¦ 10
+ما أبناء LookupError في Python؟ ¦ What are the subclasses of LookupError in Python? ¦ ‏IndexError و KeyError. ¦ IndexError and KeyError. ¦ 33
+ليش يكون معالج Exception العام آخر واحد؟ ¦ Why must a general Exception handler come last? ¦ لأنه يطابق كل الاستثناءات، فما يوصل الدور لغيره. ¦ It matches every exception, so later handlers would never be reached. ¦ 24
+@questions
+mcq 1 [4]
+Q: ما أدق تعريف للاستثناء؟ ¦ What is the most accurate definition of an exception?
+- خطأ في كتابة الكود ¦ A syntax error in the code ¦ هذا يكتشفه المترجم. ¦ The compiler detects that.
+- خطأ عتاد فقط ¦ A hardware error only ¦ قد يكتشفه البرنامج أيضاً. ¦ Software can detect exceptions too.
++ حدث غير معتاد قد يكون خطأ أو لا ¦ An unusual event that may or may not be an error
+- توقف البرنامج ¦ Program termination ¦ هذي نتيجة محتملة وليست التعريف. ¦ That is a possible result, not the definition.
+E: مثل نهاية الملف، فهي حدث وليست خطأ. ¦ End of file, for example, is an event and not an error.
+mcq 2 [26]
+Q: أي استثناء في Java يعتبر Checked؟ ¦ Which Java exception is checked?
+- NullPointerException ¦ NullPointerException ¦ يرث من RuntimeException. ¦ It extends RuntimeException.
++ IOException
+- ArrayIndexOutOfBoundsException ¦ ArrayIndexOutOfBoundsException ¦ يرث من RuntimeException. ¦ It extends RuntimeException.
+- OutOfMemoryError ¦ OutOfMemoryError ¦ يرث من Error. ¦ It descends from Error.
+E: لا يرث من RuntimeException ولا Error. ¦ It descends from neither RuntimeException nor Error.
+code 2 [14]
+Q: إذا أدخل المستخدم -5، وش يُطبع بعد الإدخال؟\n```\ntry {\n  int age;  std::cin >> age;\n  if (age < 0) throw age;\n  std::cout << "A";\n}\ncatch (int e) { std::cout << "B"; }\nstd::cout << "C";\n``` ¦ If the user enters -5, what is printed after the input?\n```\ntry {\n  int age;  std::cin >> age;\n  if (age < 0) throw age;\n  std::cout << "A";\n}\ncatch (int e) { std::cout << "B"; }\nstd::cout << "C";\n```
+- ABC ¦ ABC ¦ باقي try لا ينفذ بعد throw. ¦ The rest of the try is skipped after throw.
+- B ¦ B ¦ التنفيذ يكمل بعد المعالج. ¦ Execution continues after the handler.
+- AC ¦ AC ¦ هذا الناتج لو كان العمر غير سالب. ¦ That would be printed for a non-negative age.
++ BC
+E: يُرفع الاستثناء قبل A، ثم ينفذ المعالج، ثم الجملة بعده. ¦ The throw skips A, the handler prints B, then execution continues with C.
+code 2 [29]
+Q: وش يطبع هذا الكود؟\n```\ntry {\n  int r = 10 / 0;\n  System.out.print("1 ");\n} catch (ArithmeticException e) {\n  System.out.print("2 ");\n} finally {\n  System.out.print("3 ");\n}\nSystem.out.print("4");\n``` ¦ What does this code print?\n```\ntry {\n  int r = 10 / 0;\n  System.out.print("1 ");\n} catch (ArithmeticException e) {\n  System.out.print("2 ");\n} finally {\n  System.out.print("3 ");\n}\nSystem.out.print("4");\n```
++ 2 3 4
+- 1 2 3 4 ¦ 1 2 3 4 ¦ القسمة على صفر توقف try قبل طباعة 1. ¦ The division by zero skips printing 1.
+- 2 3 ¦ 2 3 ¦ البرنامج يكمل بعد finally. ¦ The program continues after finally.
+- 2 4 ¦ 2 4 ¦ ‏finally ينفذ دائماً. ¦ finally always runs.
+E: ‏catch ثم finally ثم باقي البرنامج. ¦ catch, then finally, then the rest of the program.
+code 2 [35,38]
+Q: وش يطبع هذا الكود؟\n```\ntry:\n    x = 10 / 2\nexcept ZeroDivisionError:\n    print("A")\nelse:\n    print("B")\nfinally:\n    print("C")\n``` ¦ What does this code print?\n```\ntry:\n    x = 10 / 2\nexcept ZeroDivisionError:\n    print("A")\nelse:\n    print("B")\nfinally:\n    print("C")\n```
+- A C ¦ A C ¦ لا توجد قسمة على صفر. ¦ There is no division by zero.
+- C ¦ C ¦ ‏else ينفذ لأن ما فيه استثناء. ¦ else runs because no exception occurred.
++ B C
+- B ¦ B ¦ ‏finally ينفذ دائماً. ¦ finally always runs.
+E: بدون استثناء ينفذ else ثم finally. ¦ With no exception, else runs and then finally.
+mcq 2 [12]
+Q: في C++، أي معالج يلتقط كل الاستثناءات اللي ما عولجت؟ ¦ In C++, which handler catches all exceptions not yet handled?
+- catch (int) ¦ catch (int) ¦ يلتقط النوع int فقط. ¦ It catches only int.
++ catch (...)
+- finally ¦ finally ¦ غير موجود في C++. ¦ C++ has no finally.
+- catch (void) ¦ catch (void) ¦ ليس معالجاً صالحاً. ¦ It is not a valid handler.
+E: النقاط الثلاث (Ellipsis) تعني أي نوع. ¦ The ellipsis matches any type.
+mcq 2 [23]
+Q: بأي معالج يُربط الاستثناء في Java؟ ¦ To which handler is a Java exception bound?
+- آخر معالج في القائمة ¦ The last handler in the list ¦ البحث يتوقف عند أول تطابق. ¦ The search stops at the first match.
+- المعالج بنفس اسم المتغير ¦ The one with the same variable name ¦ الاسم لا يؤثر على الربط. ¦ The name does not affect binding.
+- كل المعالجات المطابقة ¦ Every matching handler ¦ ينفذ معالج واحد فقط. ¦ Only one handler executes.
++ أول معالج معامله من نفس الصنف أو صنف أعلى ¦ The first whose parameter is the same class or an ancestor
+E: لذلك نضع المعالجات المحددة قبل العامة. ¦ That is why specific handlers come before general ones.
+mcq 2 [26]
+Q: ما الفرق بين throw و throws في Java؟ ¦ What is the difference between throw and throws in Java?
++ throw ترفع الاستثناء، و throws تعلن عنه ¦ throw raises an exception; throws declares it
+- لا فرق بينهما ¦ They are the same ¦ لكل واحدة وظيفة مختلفة. ¦ They have different roles.
+- throws ترفع عدة استثناءات معاً ¦ throws raises several at once ¦ هي إعلان فقط ولا ترفع شيئاً. ¦ It only declares and raises nothing.
+- throw للـ Errors فقط ¦ throw is for Errors only ¦ تستخدم لأي Throwable. ¦ It works with any Throwable.
+E: ‏throws تُكتب في رأس الدالة. ¦ throws appears in the method header.
+mcq 2 [16]
+Q: في C++، وين يكمل التنفيذ بعد انتهاء المعالج؟ ¦ In C++, where does execution continue after a handler completes?
+- عند الجملة اللي رفعت الاستثناء ¦ At the statement that raised the exception ¦ هذا هو Resumption، وليس ما تفعله C++. ¦ That is resumption, which C++ does not use.
+- بداية try ¦ At the start of the try ¦ لا تُعاد try تلقائياً. ¦ The try is not retried automatically.
++ أول جملة بعد آخر معالج في السلسلة ¦ The first statement after the last handler
+- يتوقف البرنامج دائماً ¦ The program always terminates ¦ يتوقف فقط إذا ما وُجد معالج. ¦ It terminates only if no handler is found.
+E: يتخطى باقي المعالجات ويكمل. ¦ Control skips the remaining handlers.
+mcq 1 [33]
+Q: ما الصنف الأساسي للاستثناءات في Python؟ ¦ What is the base class of exceptions in Python?
+- Throwable ¦ Throwable ¦ هذا في Java. ¦ That is Java's root class.
++ BaseException
+- std::exception ¦ std::exception ¦ هذا في C++. ¦ That is C++.
+- LookupError ¦ LookupError ¦ صنف فرعي من Exception. ¦ It is a subclass of Exception.
+E: ويرث منه Exception. ¦ Exception derives from it.
+tf 1 [28] T
+Q: كتلة finally تنفذ سواء رُفع استثناء أو لا. ¦ A finally block runs whether or not an exception is raised.
+W: هذا هو الغرض منها. ¦ That is exactly its purpose.
+E: مفيدة لإغلاق الملفات وتحرير الموارد. ¦ It is useful for closing files and releasing resources.
+tf 2 [27] F
+Q: الدالة في Java تقدر تعلن Checked exceptions أكثر من الدالة اللي تعمل لها Override. ¦ A Java method may declare more checked exceptions than the method it overrides.
+W: لو سُمح بذلك لفوجئ الكود اللي يتعامل مع النوع الأب. ¦ That would surprise code written against the parent type.
+E: لا يمكنها إعلان استثناءات أكثر. ¦ It cannot declare more exceptions.
+tf 2 [30] T
+Q: يمكن تعطيل assertions في Java وقت التشغيل بدون إعادة ترجمة. ¦ Java assertions can be disabled at run time without recompiling.
+W: هذي من خصائصها المذكورة. ¦ This is one of their stated features.
+E: بدون تعديل البرنامج ولا إعادة ترجمته. ¦ No program modification or recompilation is needed.
+fill 1 [37]
+Q: في Python يُرفع الاستثناء بكلمة ____. ¦ In Python an exception is raised with ____.
+- throw ¦ throw ¦ هذي في C++ و Java. ¦ That is C++ and Java.
+- throws ¦ throws ¦ إعلان في Java. ¦ That is a Java declaration.
+- except ¦ except ¦ تلتقط الاستثناء ولا ترفعه. ¦ It handles exceptions.
++ raise
+E: مثل raise IndexError. ¦ For example, raise IndexError.
+scenario 2 [26,27]
+Q: دالة Java عندك تستدعي دالة مكتوب فيها throws IOException، والمترجم يرفض الكود. وش تسوي؟ ¦ Your Java method calls one declared with throws IOException, and the compiler rejects it. What do you do?
+- تحط finally بس ¦ Add only a finally block ¦ ‏finally لا تعالج الاستثناء. ¦ finally does not handle the exception.
++ تعالجه بـ try/catch أو تضيف throws ¦ Handle it with try/catch or add a throws clause
+- تحوله إلى assert ¦ Turn it into an assert ¦ ‏assert للتحقق من الحالة. ¦ assert checks program state.
+- تتجاهله لأنه Unchecked ¦ Ignore it because it is unchecked ¦ ‏IOException من نوع Checked. ¦ IOException is checked.
+E: ‏Checked exceptions لازم تُعالج أو تُعلن. ¦ Checked exceptions must be handled or declared.
+scenario 3 [24,37]
+Q: كتبت except Exception أول، وبعدها except KeyError، وما يشتغل المعالج الثاني أبداً. وش السبب؟ ¦ You wrote except Exception first and except KeyError second, and the second never runs. Why?
+- ‏KeyError ليس استثناءً ¦ KeyError is not an exception ¦ هو صنف فرعي من LookupError. ¦ It is a subclass of LookupError.
+- لازم تستخدم else ¦ You must use else ¦ ‏else لحالة عدم وجود استثناء. ¦ else is for the no-exception case.
++ المعالج الأول يلتقط Exception وكل أبنائه ¦ The first handler catches Exception and all its subclasses
+- ‏Python تختار آخر معالج ¦ Python picks the last handler ¦ تختار أول معالج مطابق. ¦ It picks the first match.
+E: رتب من الأكثر تحديداً إلى الأعم. ¦ Order handlers from most specific to most general.

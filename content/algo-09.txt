@@ -1,0 +1,352 @@
+@chapter algo:ch09 ¦ Lecture09-Graph-Algorithms-Using-Dynamic-Programming.pdf ¦ خوارزميات الرسوم بالبرمجة الديناميكية ¦ Graph Algorithms Using Dynamic Programming
+@ar
+# الرسوم البيانية و DP: ‏Bellman–Ford و Floyd–Warshall
+
+## مراجعة Graphs (شرائح 4 إلى 12)
+**G = (V, E)**: مجموعة رؤوس (Vertices) غير فارغة، ومجموعة حواف (Edges).
+
+| المصطلح | المعنى |
+|---|---|
+| Directed edge (u, v) | زوج **مرتب**، من u إلى v |
+| Undirected edge | زوج غير مرتب |
+| Degree | عدد الحواف المتصلة بالرأس |
+| In-degree و Out-degree | الداخلة والخارجة في Directed |
+| Parallel edges | حواف تربط نفس الرأسين |
+| Self-loop | حافة من الرأس لنفسه |
+| Simple path | مسار بدون تكرار رؤوس |
+| Cycle | مسار يبدأ وينتهي بنفس الرأس |
+| Connected | كل رأس يوصل لكل رأس (Undirected) |
+| Strongly connected | نفس الشي مع مراعاة الاتجاه (Directed) |
+
+### قوانين العد ⭐ (شرائح 9 و 14)
+- Complete directed: **n(n−1)** حافة.
+- Complete undirected: **n(n−1)/2** حافة.
+- Undirected: مجموع الدرجات = **2m**.
+
+## التمثيل (شرائح 15 إلى 18) ⭐
+| | Adjacency Matrix | Adjacency List |
+|---|---|---|
+| المساحة | **O(V²)** | **O(V + E)** |
+| فحص حافة | مباشر O(1) | نمر على القائمة |
+| الأنسب لـ | Dense | Sparse |
+
+مصفوفة Undirected دائماً **متماثلة (Symmetric)**، وقطر Simple Graph كله أصفار.
+
+## BFS و DFS (شريحة 19)
+| | BFS | DFS |
+|---|---|---|
+| الاستراتيجية | مستوى مستوى | يتعمق ثم يرجع |
+| البنية | Queue | Stack أو Recursion |
+| يستخدم في | أقصر مسار **بدون أوزان** | كشف الدورات |
+
+مثال الشريحة: BFS = A, B, D, C, E و DFS = A, B, C, E, D.
+
+جرب محاكي BFS/DFS في صفحة المحاكيات.
+
+## مسائل أقصر مسار (شرائح 20 إلى 22)
+- **SSSP**: من مصدر واحد لكل الرؤوس.
+- **Single-Destination**: من الكل لهدف واحد.
+- **APSP**: بين كل زوج.
+
+BFS يفشل إذا اختلفت الأوزان، لأنه يعد **عدد الحواف** وليس التكلفة.
+
+## Bellman–Ford (شرائح 22 إلى 25) ⭐
+**الفكرة:** أقصر مسافة باستخدام **k حافة على الأكثر**، ونزيد k كل مرة.
+```
+dist[s] = 0, others = ∞
+for i = 1 to |V|-1:
+  for each edge (u, v):
+    if dist[u] + w(u,v) < dist[v]:      # relaxation
+      dist[v] = dist[u] + w(u,v); parent[v] = u
+for each edge (u, v):                   # negative cycle check
+  if dist[u] + w(u,v) < dist[v]: report negative cycle
+```
+**ليه V−1؟** أطول مسار بسيط فيه V−1 حافة.
+
+**مثال المحاضرة** (من A): ‏A→B 4، A→D 2، D→C −4، B→C 3، C→B 1
+
+| | A | B | C | D |
+|---|---|---|---|---|
+| البداية | 0 | ∞ | ∞ | ∞ |
+| بعد الدورة 1 | 0 | **−1** | **−2** | **2** |
+| الدورة 2 | ما تغير شي، نوقف | | | |
+
+أقصر مسار لـ B هو A→D→C→B بتكلفة −1، مع أن الحافة المباشرة 4.
+
+الوقت **O(VE)** والمساحة **O(V)**.
+
+## Floyd–Warshall (شرائح 27 إلى 32) ⭐
+تشغيل Bellman–Ford من كل رأس يكلف O(V²E). بدلها نستخدم:
+```
+D[i][j] = min(D[i][j], D[i][k] + D[k][j])
+```
+**D بعد المرحلة k** = أقصر مسار يستخدم أول k رؤوس فقط كنقاط وسطية. **حلقة k لازم تكون الخارجية.**
+
+نفس المثال، الترتيب A, B, C, D:
+
+| k | التحديثات |
+|---|---|
+| A | لا شي |
+| B | D[A][C] = 4 + 3 = **7** |
+| C | D[D][B] = −4 + 1 = **−3** |
+| D | D[A][B] = 2 − 3 = **−1**، و D[A][C] = 2 − 4 = **−2** |
+
+الوقت **O(V³)** والمساحة **O(V²)**. استرجاع المسار من مصفوفة parent: نبدأ من الهدف ونرجع في **نفس صف المصدر**.
+
+## الدورات السالبة ⭐
+دورة مجموع أوزانها **أقل من صفر**. كل لفة تنقص التكلفة، فما يوجد أقصر مسار.
+
+| الخوارزمية | كيف تكتشفها |
+|---|---|
+| Bellman–Ford | لسا فيه تحسن في الدورة رقم V |
+| Floyd–Warshall | D[i][i] < 0 لأي رأس |
+
+تمرين شريحة 26: ‏A→B 2، B→C −5، C→A 1. المجموع **−2**، فالمسافات تستمر تنقص.
+
+## أيهم أختار؟ (شرائح 34 و 35)
+- من مصدر واحد أو الرسم Sparse: **Bellman–Ford**.
+- كل الأزواج أو الرسم Dense أو على شكل مصفوفة: **Floyd–Warshall**.
+
+**ملاحظة:** شريحة 9 فيها "m = 12/6 = 6"، والصحيح 12/2 = 6.
+
+## نصائح للاختبار / Exam tips
+- الحواف السالبة مسموحة في الاثنين. المشكلة في **الدورة** السالبة فقط.
+- عدد الدورات اللي يحتاجها Bellman–Ford فعلياً يعتمد على ترتيب الحواف، لكن الحد الأعلى V−1.
+- اكتب جدول dist و parent مع بعض في الحل، لأن السؤال غالباً يطلب المسار أيضاً.
+@en
+# Graphs and DP: Bellman–Ford and Floyd–Warshall
+
+## Graph refresher (slides 4 to 12)
+**G = (V, E)**: a non-empty set of vertices and a set of edges.
+
+| Term | Meaning |
+|---|---|
+| Directed edge (u, v) | An **ordered** pair, from u to v |
+| Undirected edge | An unordered pair |
+| Degree | Number of edges at a vertex |
+| In-degree, out-degree | Incoming and outgoing edges in a directed graph |
+| Parallel edges | Edges joining the same pair of vertices |
+| Self-loop | An edge from a vertex to itself |
+| Simple path | A path with no repeated vertex |
+| Cycle | A path that starts and ends at the same vertex |
+| Connected | Every vertex reaches every other (undirected) |
+| Strongly connected | The same, respecting direction (directed) |
+
+### Counting rules ⭐ (slides 9 and 14)
+- Complete directed: **n(n−1)** edges.
+- Complete undirected: **n(n−1)/2** edges.
+- Undirected: the degrees sum to **2m**.
+
+## Representation (slides 15 to 18) ⭐
+| | Adjacency matrix | Adjacency list |
+|---|---|---|
+| Space | **O(V²)** | **O(V + E)** |
+| Edge lookup | Direct, O(1) | Scan the list |
+| Suits | Dense graphs | Sparse graphs |
+
+An undirected graph's matrix is always **symmetric**, and a simple graph has an all-zero diagonal.
+
+## BFS and DFS (slide 19)
+| | BFS | DFS |
+|---|---|---|
+| Strategy | Level by level | Go deep, then backtrack |
+| Structure | Queue | Stack or recursion |
+| Used for | Shortest paths in **unweighted** graphs | Cycle detection |
+
+Slide example: BFS = A, B, D, C, E and DFS = A, B, C, E, D.
+
+Try the BFS/DFS simulator on the simulators page.
+
+## Shortest-path problems (slides 20 to 22)
+- **SSSP**: one source to all vertices.
+- **Single-destination**: all vertices to one target.
+- **APSP**: between every pair.
+
+BFS fails when weights differ because it counts **edges**, not cost.
+
+## Bellman–Ford (slides 22 to 25) ⭐
+**Idea:** the shortest distance using **at most k edges**, with k growing each pass.
+```
+dist[s] = 0, others = ∞
+for i = 1 to |V|-1:
+  for each edge (u, v):
+    if dist[u] + w(u,v) < dist[v]:      # relaxation
+      dist[v] = dist[u] + w(u,v); parent[v] = u
+for each edge (u, v):                   # negative cycle check
+  if dist[u] + w(u,v) < dist[v]: report negative cycle
+```
+**Why V−1?** The longest simple path has V−1 edges.
+
+**Lecture example** (from A): A→B 4, A→D 2, D→C −4, B→C 3, C→B 1
+
+| | A | B | C | D |
+|---|---|---|---|---|
+| Start | 0 | ∞ | ∞ | ∞ |
+| After pass 1 | 0 | **−1** | **−2** | **2** |
+| Pass 2 | No change, stop | | | |
+
+The shortest path to B is A→D→C→B with cost −1, although the direct edge costs 4.
+
+Time **O(VE)**, space **O(V)**.
+
+## Floyd–Warshall (slides 27 to 32) ⭐
+Running Bellman–Ford from every vertex costs O(V²E). Instead use:
+```
+D[i][j] = min(D[i][j], D[i][k] + D[k][j])
+```
+**D after phase k** = the shortest path using only the first k vertices as intermediates. **The k loop must be outermost.**
+
+Same example, order A, B, C, D:
+
+| k | Updates |
+|---|---|
+| A | None |
+| B | D[A][C] = 4 + 3 = **7** |
+| C | D[D][B] = −4 + 1 = **−3** |
+| D | D[A][B] = 2 − 3 = **−1**, and D[A][C] = 2 − 4 = **−2** |
+
+Time **O(V³)**, space **O(V²)**. To rebuild a path, start at the target and follow parent backwards along **the source's row**.
+
+## Negative cycles ⭐
+A cycle whose weights total **less than zero**. Every loop lowers the cost, so no shortest path exists.
+
+| Algorithm | Detection |
+|---|---|
+| Bellman–Ford | An improvement is still possible on pass V |
+| Floyd–Warshall | D[i][i] < 0 for some vertex |
+
+Slide 26 practice: A→B 2, B→C −5, C→A 1 totals **−2**, so distances keep decreasing.
+
+## Which one? (slides 34 and 35)
+- One source, or a sparse graph: **Bellman–Ford**.
+- All pairs, a dense graph or matrix data: **Floyd–Warshall**.
+
+**Note:** slide 9 shows "m = 12/6 = 6"; it should be 12/2 = 6.
+
+## Exam tips
+- Both accept negative edges. Only a negative **cycle** is a problem.
+- The passes Bellman–Ford really needs depend on edge order, but never exceed V−1.
+- Write dist and parent together, since the path may be asked for as well.
+@terms
+رسم بياني ¦ Graph ¦ مجموعة رؤوس غير فارغة ومجموعة حواف تربطها، G = (V, E) ¦ A non-empty set of vertices with edges relating them, G = (V, E) ¦ 4
+الدرجة ¦ Degree ¦ عدد الحواف المتصلة بالرأس ¦ The number of edges connected to a vertex ¦ 6
+المسار البسيط ¦ Simple path ¦ مسار ما يتكرر فيه أي رأس ¦ A path in which no vertex repeats ¦ 7
+الرسم الكامل ¦ Complete graph ¦ رسم فيه حافة بين كل رأسين ¦ A graph with an edge between every two vertices ¦ 9
+مترابط بقوة ¦ Strongly connected ¦ ‏Directed graph فيه مسار بين كل زوج بالاتجاهين ¦ A directed graph with a path between every ordered pair of vertices ¦ 11
+مصفوفة التجاور ¦ Adjacency matrix ¦ مصفوفة V × V تبين وجود الحافة أو وزنها، ومساحتها O(V²) ¦ A V × V matrix holding edge presence or weight; O(V²) space ¦ 16,17
+قائمة التجاور ¦ Adjacency list ¦ قائمة جيران لكل رأس، ومساحتها O(V + E) ¦ A neighbour list per vertex; O(V + E) space ¦ 18
+أقصر مسار من مصدر واحد ¦ Single-Source Shortest Path (SSSP) ¦ أقصر المسارات من رأس واحد لكل الرؤوس ¦ Shortest paths from one vertex to all others ¦ 21
+أقصر مسار بين كل الأزواج ¦ All-Pairs Shortest Path (APSP) ¦ أقصر المسارات بين كل رأسين ¦ Shortest paths between every pair of vertices ¦ 21
+الإرخاء ¦ Relaxation ¦ تحديث dist[v] إذا لقينا طريقاً أقصر عبر u ¦ Updating dist[v] when a shorter route through u is found ¦ 23
+خوارزمية Bellman–Ford ¦ Bellman–Ford algorithm ¦ تعمل Relaxation لكل الحواف V−1 مرة، وتقبل أوزاناً سالبة ¦ Relaxes all edges V−1 times and accepts negative weights ¦ 24
+خوارزمية Floyd–Warshall ¦ Floyd–Warshall algorithm ¦ تحسب APSP بتجربة كل رأس كنقطة وسطية ¦ Computes APSP by allowing each vertex in turn as an intermediate ¦ 28
+الدورة السالبة ¦ Negative-weight cycle ¦ دورة مجموع أوزانها أقل من صفر ¦ A cycle whose weights sum to less than zero ¦ 23
+@cards
+وش شرط الـ Relaxation؟ ¦ What is the relaxation condition? ¦ إذا dist[u] + w(u,v) < dist[v] نحدث dist[v] و parent[v] ¦ If dist[u] + w(u,v) < dist[v], update dist[v] and parent[v] ¦ 23
+ليه Bellman–Ford يكرر V−1 مرة؟ ¦ Why does Bellman–Ford run V−1 passes? ¦ لأن أي أقصر مسار بدون دورات فيه V−1 حافة على الأكثر ¦ Any shortest path without cycles has at most V−1 edges ¦ 23
+كيف يكتشف Bellman–Ford دورة سالبة؟ ¦ How does Bellman–Ford detect a negative cycle? ¦ إذا قدرنا نحسّن أي مسافة بعد V−1 دورة ¦ A distance can still improve after V−1 passes ¦ 24
+كيف يكتشف Floyd–Warshall دورة سالبة؟ ¦ How does Floyd–Warshall detect a negative cycle? ¦ إذا صار D[i][i] أقل من صفر ¦ Some D[i][i] becomes negative ¦ 31
+وش علاقة Floyd–Warshall التكرارية؟ ¦ What is the Floyd–Warshall recurrence? ¦ ‏D[i][j] = min(D[i][j], D[i][k] + D[k][j]) ¦ D[i][j] = min(D[i][j], D[i][k] + D[k][j]) ¦ 28
+قارن التعقيد: Bellman–Ford و Floyd–Warshall ¦ Compare the complexity of Bellman–Ford and Floyd–Warshall ¦ ‏O(VE) وقت و O(V) مساحة، مقابل O(V³) وقت و O(V²) مساحة ¦ O(VE) time and O(V) space versus O(V³) time and O(V²) space ¦ 34
+متى نفضل Adjacency List؟ ¦ When is an adjacency list preferable? ¦ لما يكون الرسم Sparse، لأن المصفوفة تضيع أغلب المساحة ¦ For sparse graphs, where a matrix wastes most of its space ¦ 17,18
+متى BFS يعطي أقصر مسار صحيح؟ ¦ When does BFS give correct shortest paths? ¦ لما تكون كل الحواف بنفس التكلفة ¦ When all edges have the same cost ¦ 22
+@questions
+mcq 1 [9]
+Q: كم حافة في Complete undirected graph فيه 6 رؤوس؟ ¦ How many edges has a complete undirected graph with 6 vertices?
+- 30 ¦ 30 ¦ هذا عدد Directed. ¦ That is the directed count.
+- 12 ¦ 12 ¦ القانون n(n−1)/2. ¦ The rule is n(n−1)/2.
++ 15
+- 36 ¦ 36 ¦ هذا n² ويعد الرأس مع نفسه. ¦ That is n², which counts self pairs.
+E: ‏6 × 5 / 2 = 15. ¦ 6 × 5 / 2 = 15.
+mcq 1 [14]
+Q: درجات رؤوس Undirected graph: ‏3, 2, 3, 2, 2. كم عدد الحواف؟ ¦ The degrees of an undirected graph are 3, 2, 3, 2, 2. How many edges are there?
+- 12 ¦ 12 ¦ هذا مجموع الدرجات = 2m. ¦ That is the degree sum, 2m.
++ 6
+- 5 ¦ 5 ¦ هذا عدد الرؤوس. ¦ That is the number of vertices.
+- 24 ¦ 24 ¦ نقسم على 2 وما نضرب. ¦ Divide by 2, do not multiply.
+E: كل حافة تنحسب مرتين: 12 / 2 = 6. ¦ Each edge is counted twice: 12 / 2 = 6.
+mcq 2 [17,18]
+Q: رسم فيه 10000 رأس و 20000 حافة. أي تمثيل يوفر الذاكرة؟ ¦ A graph has 10,000 vertices and 20,000 edges. Which representation saves memory?
+- Adjacency Matrix ¦ Adjacency matrix ¦ تحتاج 100 مليون خلية. ¦ It needs 100 million cells.
++ Adjacency List ¦ Adjacency list
+- متساويان ¦ They are equal ¦ ‏O(V²) أكبر بكثير من O(V+E) هنا. ¦ O(V²) is far larger than O(V+E) here.
+- مصفوفة متماثلة ¦ A symmetric matrix ¦ النصف لا يزال 50 مليون خلية تقريباً. ¦ Half of it is still about 50 million cells.
+E: الرسم Sparse، والقائمة تحتاج O(V + E) فقط. ¦ The graph is sparse, and a list needs only O(V + E).
+tf 1 [17] T
+Q: ‏Adjacency matrix لـ Undirected graph دائماً متماثلة. ¦ The adjacency matrix of an undirected graph is always symmetric.
+W: الحافة بين i و j تظهر في الخليتين. ¦ An edge between i and j appears in both cells.
+E: ‏A(i,j) = A(j,i). ¦ A(i,j) = A(j,i).
+mcq 1 [19]
+Q: أي بنية بيانات يستخدمها BFS؟ ¦ Which data structure does BFS use?
+- Stack ¦ Stack ¦ هذي لـ DFS. ¦ That is for DFS.
++ Queue
+- Min-heap ¦ Min-heap ¦ هذي لـ Dijkstra و Prim. ¦ That is for Dijkstra and Prim.
+- Union-Find ¦ Union-Find ¦ هذي لـ Kruskal. ¦ That is for Kruskal.
+E: تخليه يزور مستوى مستوى. ¦ It makes the search go level by level.
+mcq 1 [22]
+Q: ليه BFS ما ينفع لأقصر مسار مع أوزان مختلفة؟ ¦ Why does BFS fail for shortest paths with different weights?
+- يزور بعض الرؤوس فقط ¦ It visits only some vertices ¦ يزور كل ما يمكن الوصول له. ¦ It visits everything reachable.
+- ما يدعم Directed graphs ¦ It does not support directed graphs ¦ يدعمها. ¦ It does.
++ يقلل عدد الحواف وليس التكلفة ¦ It minimises the number of edges, not the cost
+- يدخل في حلقة لا نهائية ¦ It loops forever ¦ ‏Visited تمنع هذا. ¦ The visited set prevents that.
+E: مسار بحواف أكثر قد يكون أرخص. ¦ A path with more edges may be cheaper.
+scenario 2 [24]
+Q: طبق Bellman–Ford من A على: ‏A→B 4، A→C 2، C→B 1، B→D 5. كم المسافة النهائية لـ D؟ ¦ Run Bellman–Ford from A on A→B 4, A→C 2, C→B 1, B→D 5. What is the final distance to D?
+- 9 ¦ 9 ¦ هذا عبر الحافة المباشرة A→B. ¦ That uses the direct edge A→B.
++ 8
+- 7 ¦ 7 ¦ ‏2 + 1 + 5 = 8. ¦ 2 + 1 + 5 = 8.
+- 5 ¦ 5 ¦ هذا وزن B→D فقط. ¦ That is only the weight of B→D.
+E: ‏A→C→B→D = 2 + 1 + 5. ¦ A→C→B→D = 2 + 1 + 5.
+mcq 2 [23]
+Q: كم مرة على الأكثر يعمل Bellman–Ford دورة Relaxation كاملة لرسم فيه 8 رؤوس (بدون دورة الفحص)؟ ¦ At most how many full relaxation passes does Bellman–Ford need for 8 vertices (excluding the check)?
+- 8 ¦ 8 ¦ الثامنة لفحص الدورة السالبة. ¦ The eighth is the negative-cycle check.
++ 7
+- 64 ¦ 64 ¦ هذا V². ¦ That is V².
+- عدد الحواف ¦ The number of edges ¦ كل دورة تمر على كل الحواف. ¦ Each pass scans all the edges.
+E: ‏V − 1 = 7. ¦ V − 1 = 7.
+mcq 2 [26]
+Q: ‏A→B 2، B→C −5، C→A 1. وش يصير مع Bellman–Ford؟ ¦ With A→B 2, B→C −5, C→A 1, what happens in Bellman–Ford?
+- تستقر المسافات بعد دورتين ¦ Distances settle after two passes ¦ تستمر تنقص. ¦ They keep decreasing.
+- يعطي أقصر مسار −2 ¦ It returns a shortest path of −2 ¦ ما يوجد أقصر مسار أصلاً. ¦ No shortest path exists.
++ يكتشف دورة سالبة ¦ It detects a negative cycle
+- يفشل لأن فيه حافة سالبة ¦ It fails because one edge is negative ¦ الحافة السالبة وحدها مقبولة. ¦ A negative edge alone is fine.
+E: ‏2 − 5 + 1 = −2 < 0. ¦ 2 − 5 + 1 = −2 < 0.
+scenario 3 [30]
+Q: في Floyd–Warshall عند k = B: ‏D[A][B] = 4 و D[B][C] = 3 و D[A][C] = ∞. كم يصير D[A][C]؟ ¦ In Floyd–Warshall with k = B: D[A][B] = 4, D[B][C] = 3, D[A][C] = ∞. What does D[A][C] become?
+- ∞ ¦ ∞ ¦ فيه طريق عبر B الآن. ¦ A route through B now exists.
+- 1 ¦ 1 ¦ نجمع وما نطرح. ¦ Add, do not subtract.
+- 4 ¦ 4 ¦ نسيت B→C. ¦ That omits B→C.
++ 7
+E: ‏min(∞, 4 + 3) = 7. ¦ min(∞, 4 + 3) = 7.
+mcq 3 [28]
+Q: وش معنى D[i][j] بعد انتهاء المرحلة k في Floyd–Warshall؟ ¦ What does D[i][j] mean after phase k of Floyd–Warshall?
+- أقصر مسار بـ k حافة ¦ The shortest path with k edges ¦ هذا تعريف Bellman–Ford. ¦ That is the Bellman–Ford state.
++ أقصر مسار نقاطه الوسطية من أول k رؤوس ¦ The shortest path whose intermediates are among the first k vertices
+- أقصر مسار يمر بالرأس k إجبارياً ¦ The shortest path forced through vertex k ¦ قد ما يمر به. ¦ It may avoid k.
+- عدد المسارات بين i و j ¦ The number of paths from i to j ¦ نحسب التكلفة وليس العدد. ¦ It is a cost, not a count.
+E: ناخذ الأقل بين المرور بـ k وعدم المرور به. ¦ We take the minimum of using k and not using it.
+mcq 2 [32,34]
+Q: وش تعقيد وقت ومساحة Floyd–Warshall؟ ¦ What are Floyd–Warshall's time and space complexity?
+- O(VE) و O(V) ¦ O(VE) and O(V) ¦ هذا Bellman–Ford. ¦ That is Bellman–Ford.
+- O(V²) و O(V) ¦ O(V²) and O(V) ¦ فيه ثلاث حلقات متداخلة. ¦ There are three nested loops.
++ O(V³) و O(V²) ¦ O(V³) and O(V²)
+- O(V³) و O(V³) ¦ O(V³) and O(V³) ¦ نحتفظ بمصفوفة ثنائية فقط. ¦ Only 2-D matrices are kept.
+E: ثلاث حلقات، ومصفوفتان D و parent. ¦ Three loops, and two matrices, D and parent.
+tf 2 [31,35] F
+Q: أي رسم فيه حافة سالبة ما له أقصر مسارات. ¦ A graph with a negative edge has no shortest paths.
+W: مثال المحاضرة فيه −4 وانحل عادي. ¦ The lecture example has a −4 edge and is solved normally.
+E: المشكلة في الدورة السالبة اللي يمكن الوصول لها من المصدر. ¦ The problem is a negative cycle reachable from the source.
+scenario 2 [35]
+Q: نبي جدول أقصر زمن بين كل مدينتين، والبيانات على شكل مصفوفة. أي خوارزمية أنسب؟ ¦ We need shortest times between every pair of cities, with matrix data. Which algorithm fits?
+- BFS ¦ BFS ¦ الأوزان مختلفة. ¦ The weights differ.
+- Bellman–Ford مرة واحدة ¦ Bellman–Ford once ¦ يعطي من مصدر واحد فقط. ¦ It gives one source only.
++ Floyd–Warshall
+- DFS ¦ DFS ¦ ما يحسب أقصر مسار موزون. ¦ It does not compute weighted shortest paths.
+E: مصممة لـ All-Pairs وتشتغل على المصفوفة مباشرة. ¦ It solves all pairs directly on the matrix.
+mcq 2 [24]
+Q: في مثال المحاضرة وبعد الدورة الأولى: parent(B)=C، parent(C)=D، parent(D)=A. وش المسار لـ B؟ ¦ In the lecture example parent(B)=C, parent(C)=D, parent(D)=A. What is the path to B?
+- A→B ¦ A→B ¦ هذي الحافة المباشرة بتكلفة 4. ¦ That is the direct edge, cost 4.
+- B→C→D→A ¦ B→C→D→A ¦ هذا ترتيب التتبع، ولازم نعكسه. ¦ That is the trace order; reverse it.
++ A→D→C→B
+- A→C→D→B ¦ A→C→D→B ¦ ‏parent(C) هو D وليس A. ¦ parent(C) is D, not A.
+E: نتتبع الآباء من B ثم نعكس الترتيب. ¦ Follow parents from B, then reverse.

@@ -1,0 +1,309 @@
+@chapter web:ch06 ¦ Lecture 4- web media.pdf ¦ الوسائط والتفاعل ¦ Web Media and Interactivity
+@ar
+# الوسائط والتفاعل
+
+## Helper application و Plug-in (شرائح 4 إلى 7) ⭐
+| | Helper application | Plug-in |
+|---|---|---|
+| وين يشتغل الملف | في **نافذة منفصلة** | **داخل** نافذة المتصفح |
+| العلاقة بالمتصفح | برنامج مستقل | جزء مدمج معه |
+
+المتصفح يستعين بواحد منهم لما يواجه نوع ملف ما يعرف يعرضه. من أمثلة الـ Plug-ins: ‏Flash Player ‏(`.swf`) و Adobe Reader و Java Runtime.
+
+## Container و Codec (شرائح 8 و 9) ⭐
+| | Container | Codec |
+|---|---|---|
+| وش هو | الملف اللي **يجمع** الصوت والصورة والبيانات | خوارزمية **ضغط وفك ضغط** |
+| أمثلة | MP4 و WebM | H.264 و H.265 و VP9 و AV1، وللصوت AAC |
+
+عشان كذا ممكن ملفان `.mp4` واحد يشتغل والثاني لا: نفس الحاوية و Codec مختلف.
+
+## الامتدادات (شرائح 10 و 11)
+| النوع | الامتدادات |
+|---|---|
+| صوت | `.wav` و `.aiff` و `.mid` و `.au` و `.mp3` و `.ogg` و `.m4a` |
+| فيديو | `.mov` و `.avi` و `.wmv` و `.flv` و `.mpg` و `.mp4` و `.m4v` و `.ogv` و `.webm` |
+
+## حقوق النشر (شريحة 12) ⭐
+- انشر فقط ما تملكه أو عندك إذن أو رخصة به.
+- **Fair use**: استخدام محدود مثل التعليم والنقد.
+- **Creative Commons**: رخص يحدد فيها صاحب العمل وش المسموح.
+
+## إضافة الوسائط (شرائح 13 إلى 23) ⭐
+**1. رابط عادي (الأبسط):**
+```
+<a href="podcast.mp3" title="Web Design Podcast">Podcast</a>
+```
+**2. embed** (Void): ‏`src` و `type` و `width` و `height`.
+```
+<embed type="application/x-shockwave-flash" src="fall5.swf" width="640" height="100">
+```
+**3. audio:**
+```
+<audio controls="controls">
+  <source src="soundloop.mp3" type="audio/mpeg">
+  <source src="soundloop.ogg" type="audio/ogg">
+  <a href="soundloop.mp3">Download</a>
+</audio>
+```
+**4. video:**
+```
+<video controls="controls" poster="sparky.jpg" width="160" height="150">
+  <source src="sparky.m4v" type="video/mp4">
+  <source src="sparky.ogv" type="video/ogg">
+  <a href="sparky.mov">Sparky</a>
+</video>
+```
+- **أكثر من `<source>`**: المتصفح ياخذ أول صيغة يدعمها.
+- الرابط في الآخر **Fallback** للمتصفح اللي ما يدعم العنصر.
+- `controls` أزرار التحكم، `autoplay` تشغيل تلقائي، `loop` تكرار، `muted` كتم.
+- `poster` صورة تظهر قبل التشغيل (للفيديو فقط).
+- `type` يحدد MIME للحاوية، وممكن نضيف `codecs`.
+
+## CSS Transform و Transition (شرائح 24 و 25) ⭐
+| | Transform | Transition |
+|---|---|---|
+| الوظيفة | تدوير، تكبير، إمالة، تحريك | تغيير قيمة خاصية **تدريجياً** خلال وقت |
+| مثال | `transform: rotate(3deg);` | `transition: background-color 2s linear;` |
+
+## Details و Summary (شرائح 26 و 27)
+`<details>` يخفي المحتوى ويظهره عند الضغط، و `<summary>` هو العنوان الظاهر دائماً.
+
+## Java Applet (شرائح 28 إلى 33) ⭐
+- **Java ليست JavaScript**. طورتها Sun Microsystems، وهي لغة كائنية.
+- الـ Applet برنامج Java مترجم (`.class`) يشغله المتصفح عبر **JVM**.
+```
+<object type="application/x-java-applet" width="610" height="30">
+  <param name="code" value="MyApplet.class">
+  <param name="message" value="Hello">
+</object>
+```
+`<param>` يمرر قيمة (`name` و `value`). وعنصر `<applet>` قديم (Obsolete).
+
+## Accessibility للوسائط (شريحة 34) ⭐
+- **صوت**: ‏Transcript (نص مكتوب). **فيديو**: ‏Captions.
+- وفر روابط نصية عادية كبديل.
+
+## ملاحظات على السلايدات
+- شريحة 10 فيها `.a1u`، والصحيح `.au`.
+- ‏Flash و Applets ما عادت المتصفحات تدعمها (Flash توقف نهاية 2020)، لكنها داخلة في المحاضرة.
+
+## أجوبة Checkpoint 1 ⭐
+1. **ثلاثة Plug-ins واستخدامها؟** ‏Adobe Reader لعرض PDF، ‏Flash Player لملفات `.swf`، و Java Runtime لتشغيل Applets.
+2. **مشاكل إضافة الوسائط؟** حجم الملف وسرعة التحميل، دعم المتصفحات للصيغة والـ codec، حقوق النشر، و Accessibility.
+
+## نصائح للاختبار / Exam tips
+- توقع **اكتب كود** فيديو بصيغتين مع رابط بديل.
+- مقارنات متوقعة: Helper و Plug-in، و Container و Codec، و Java و JavaScript.
+@en
+# Web Media and Interactivity
+
+## Helper applications and plug-ins (slides 4 to 7) ⭐
+| | Helper application | Plug-in |
+|---|---|---|
+| Where the file runs | In a **separate window** | **Inside** the browser window |
+| Relation to the browser | A separate program | Integrated with it |
+
+A browser uses one of these for a file type it cannot display itself. Plug-in examples: Flash Player (`.swf`), Adobe Reader and the Java Runtime.
+
+## Containers and codecs (slides 8 and 9) ⭐
+| | Container | Codec |
+|---|---|---|
+| What it is | The file **holding** audio, video and metadata | A **compression/decompression** algorithm |
+| Examples | MP4 and WebM | H.264, H.265, VP9, AV1; AAC for audio |
+
+So one `.mp4` may play and another may not: same container, different codec.
+
+## File extensions (slides 10 and 11)
+| Kind | Extensions |
+|---|---|
+| Audio | `.wav`, `.aiff`, `.mid`, `.au`, `.mp3`, `.ogg`, `.m4a` |
+| Video | `.mov`, `.avi`, `.wmv`, `.flv`, `.mpg`, `.mp4`, `.m4v`, `.ogv`, `.webm` |
+
+## Copyright (slide 12) ⭐
+- Publish only what you own or have permission or a license to use.
+- **Fair use**: limited uses such as teaching and criticism.
+- **Creative Commons**: licenses in which the author states what is allowed.
+
+## Adding media (slides 13 to 23) ⭐
+**1. A plain hyperlink (simplest):**
+```
+<a href="podcast.mp3" title="Web Design Podcast">Podcast</a>
+```
+**2. embed** (void): `src`, `type`, `width`, `height`.
+```
+<embed type="application/x-shockwave-flash" src="fall5.swf" width="640" height="100">
+```
+**3. audio:**
+```
+<audio controls="controls">
+  <source src="soundloop.mp3" type="audio/mpeg">
+  <source src="soundloop.ogg" type="audio/ogg">
+  <a href="soundloop.mp3">Download</a>
+</audio>
+```
+**4. video:**
+```
+<video controls="controls" poster="sparky.jpg" width="160" height="150">
+  <source src="sparky.m4v" type="video/mp4">
+  <source src="sparky.ogv" type="video/ogg">
+  <a href="sparky.mov">Sparky</a>
+</video>
+```
+- **Several `<source>` elements**: the browser uses the first format it supports.
+- The final link is a **fallback** for browsers without support.
+- `controls` shows buttons, `autoplay` starts playback, `loop` repeats, `muted` silences.
+- `poster` is an image shown before playback (video only).
+- `type` gives the container's MIME type and may add `codecs`.
+
+## CSS transform and transition (slides 24 and 25) ⭐
+| | Transform | Transition |
+|---|---|---|
+| Purpose | Rotate, scale, skew, move | Change a property value **gradually** over time |
+| Example | `transform: rotate(3deg);` | `transition: background-color 2s linear;` |
+
+## Details and summary (slides 26 and 27)
+`<details>` hides content and shows it on click; `<summary>` is the heading that stays visible.
+
+## Java applets (slides 28 to 33) ⭐
+- **Java is not JavaScript.** It is an object-oriented language developed by Sun Microsystems.
+- An applet is a compiled Java program (`.class`) run by the browser through the **JVM**.
+```
+<object type="application/x-java-applet" width="610" height="30">
+  <param name="code" value="MyApplet.class">
+  <param name="message" value="Hello">
+</object>
+```
+`<param>` passes a value (`name` and `value`). The `<applet>` element is obsolete.
+
+## Media accessibility (slide 34) ⭐
+- **Audio**: a transcript. **Video**: captions.
+- Provide plain text links as an alternative.
+
+## Notes on the slides
+- Slide 10 shows `.a1u`; it should be `.au`.
+- Browsers no longer support Flash or applets (Flash ended in late 2020), but both are in the lecture.
+
+## Checkpoint 1 answers ⭐
+1. **Three plug-ins and their use?** Adobe Reader shows PDFs, Flash Player plays `.swf` files, and the Java Runtime runs applets.
+2. **Issues when adding media?** File size and download time, browser support for the format and codec, copyright, and accessibility.
+
+## Exam tips
+- Expect to **write code** for a video with two formats and a fallback link.
+- Likely comparisons: helper vs. plug-in, container vs. codec, Java vs. JavaScript.
+@terms
+تطبيق مساعد ¦ Helper application ¦ برنامج مستقل يفتح الملف في نافذة منفصلة ¦ A separate program that opens the file in its own window ¦ 4
+إضافة المتصفح ¦ Plug-in ¦ برنامج مدمج يعرض الملف داخل نافذة المتصفح ¦ Integrated software that displays the file inside the browser window ¦ 4
+حاوية الوسائط ¦ Container ¦ ملف يجمع الصوت والصورة والبيانات مثل MP4 ¦ A file holding audio, video and metadata, such as MP4 ¦ 8
+برنامج الترميز ¦ Codec ¦ خوارزمية ضغط وفك ضغط الوسائط مثل H.264 ¦ An algorithm that compresses and decompresses media, such as H.264 ¦ 8
+الاستخدام العادل ¦ Fair use ¦ استخدام محدود لعمل محمي لأغراض مثل التعليم ¦ Limited use of protected work for purposes such as teaching ¦ 12
+المشاع الإبداعي ¦ Creative Commons ¦ رخص يحدد فيها المؤلف شروط استخدام عمله ¦ Licenses by which authors state how their work may be used ¦ 12
+عنصر التضمين ¦ embed element ¦ عنصر فارغ يعرض محتوى يحتاج plug-in ¦ A void element displaying content that needs a plug-in ¦ 16
+عنصر المصدر ¦ source element ¦ عنصر فارغ يحدد ملف وسائط ونوعه ¦ A void element giving a media file and its type ¦ 20
+صورة الغلاف ¦ poster ¦ صورة تظهر قبل تشغيل الفيديو ¦ An image shown before a video plays ¦ 22
+التحويل ¦ transform ¦ خاصية CSS للتدوير والتكبير والإمالة والتحريك ¦ A CSS property to rotate, scale, skew or move ¦ 24
+الانتقال ¦ transition ¦ تغيير قيمة خاصية تدريجياً خلال وقت ¦ Changing a property's value gradually over time ¦ 25
+عنصرا details و summary ¦ details and summary ¦ محتوى يظهر ويختفي مع عنوان ظاهر ¦ Content that shows and hides under a visible heading ¦ 26
+بريمج جافا ¦ Java applet ¦ برنامج Java مترجم يشغله المتصفح عبر JVM ¦ A compiled Java program run in a browser by the JVM ¦ 28,29
+@cards
+وش الفرق بين Helper application و Plug-in؟ ¦ Helper application versus plug-in? ¦ الأول نافذة منفصلة، والثاني داخل المتصفح ¦ The first uses a separate window; the second works inside the browser ¦ 4
+وش الفرق بين Container و Codec؟ ¦ Container versus codec? ¦ الحاوية تجمع المسارات، والـ codec يضغطها ويفكها ¦ The container holds the tracks; the codec compresses and decompresses them ¦ 8
+ليه نكتب أكثر من source؟ ¦ Why write several source elements? ¦ عشان المتصفح يختار أول صيغة يدعمها ¦ So the browser can use the first format it supports ¦ 20
+وش أبسط طريقة لإتاحة ملف صوت؟ ¦ What is the simplest way to offer an audio file? ¦ رابط عادي بعنصر a ¦ A plain hyperlink with an a element ¦ 15
+وش فائدة poster؟ ¦ What is poster for? ¦ صورة تظهر قبل تشغيل الفيديو ¦ An image shown before the video plays ¦ 22
+وش الفرق بين transform و transition؟ ¦ transform versus transition? ¦ الأول يغير الشكل أو الموضع، والثاني يجعل التغير تدريجياً ¦ The first changes shape or position; the second makes a change gradual ¦ 24,25
+هل Java هي JavaScript؟ ¦ Is Java the same as JavaScript? ¦ لا، لغتان مختلفتان ¦ No, they are different languages ¦ 28
+كيف نخلي الوسائط سهلة الوصول؟ ¦ How is media made accessible? ¦ ‏Transcript للصوت و Captions للفيديو ¦ A transcript for audio and captions for video ¦ 34
+@questions
+mcq 1 [4]
+Q: برنامج يشتغل داخل نافذة المتصفح لعرض نوع ملف خاص: ¦ Software that displays a special file type inside the browser window is a:
+- Helper application ¦ Helper application ¦ يفتح نافذة منفصلة. ¦ It opens a separate window.
++ Plug-in
+- Codec ¦ Codec ¦ خوارزمية ضغط. ¦ It is a compression algorithm.
+- Web server ¦ Web server ¦ يرسل الملفات ولا يعرضها. ¦ It sends files rather than displaying them.
+E: مدمج مع المتصفح. ¦ It is integrated with the browser.
+mcq 1 [8,9]
+Q: أي واحد Container؟ ¦ Which one is a container?
+- H.264 ¦ H.264 ¦ ‏Codec فيديو. ¦ It is a video codec.
+- VP9 ¦ VP9 ¦ ‏Codec فيديو. ¦ It is a video codec.
+- AAC ¦ AAC ¦ ‏Codec صوت. ¦ It is an audio codec.
++ MP4
+E: ‏MP4 و WebM حاويات. ¦ MP4 and WebM are containers.
+scenario 2 [8]
+Q: ملفان `.mp4`، واحد يشتغل في المتصفح والثاني لا. وش السبب الأرجح؟ ¦ Two `.mp4` files: one plays in the browser, the other does not. What is the likely cause?
+- المتصفح ما يدعم MP4 ¦ The browser does not support MP4 ¦ واحد منهم اشتغل. ¦ One of them played.
+- اسم الملف طويل ¦ The file name is long ¦ ما يؤثر على فك الضغط. ¦ It does not affect decoding.
++ الـ Codec مختلف وغير مدعوم ¦ They use different codecs, one unsupported
+- ناقصه poster ¦ The poster is missing ¦ اختياري وللعرض فقط. ¦ It is optional and only visual.
+E: الحاوية نفسها لا تضمن نفس الترميز. ¦ The same container does not guarantee the same codec.
+mcq 1 [22]
+Q: أي خاصية تعرض صورة قبل تشغيل الفيديو؟ ¦ Which attribute shows an image before the video plays?
++ poster
+- src ¦ src ¦ مكان ملف الفيديو. ¦ It is the video's location.
+- controls ¦ controls ¦ أزرار التحكم. ¦ It shows the buttons.
+- loop ¦ loop ¦ تكرار التشغيل. ¦ It repeats playback.
+E: خاصة بعنصر video. ¦ It belongs to the video element.
+mcq 2 [20]
+Q: وش يسوي المتصفح إذا لقى عنصرين `<source>` داخل audio؟ ¦ What does the browser do with two `<source>` elements in audio?
+- يشغلهم مع بعض ¦ Plays both together ¦ يختار واحداً فقط. ¦ It picks only one.
+- يشغلهم بالتتابع ¦ Plays one after the other ¦ ليست قائمة تشغيل. ¦ It is not a playlist.
+- يختار الأكبر حجماً ¦ Picks the larger file ¦ الحجم ما يفرق. ¦ Size does not matter.
++ يستخدم أول صيغة يدعمها ¦ Uses the first format it supports
+E: عشان كذا نوفر mp3 و ogg. ¦ That is why both mp3 and ogg are offered.
+mcq 2 [21,23]
+Q: ليه نحط رابط `<a>` داخل عنصر `<video>`؟ ¦ Why put an `<a>` link inside `<video>`?
+- لتشغيل الفيديو تلقائياً ¦ To autoplay the video ¦ هذا autoplay. ¦ That is autoplay.
++ بديل للمتصفح اللي ما يدعم video ¦ As a fallback where video is unsupported
+- لإضافة ترجمة ¦ To add captions ¦ الترجمة لها طرق ثانية. ¦ Captions are added in other ways.
+- لتحديد العرض ¦ To set the width ¦ هذا width. ¦ That is width.
+E: المتصفحات الداعمة تتجاهله. ¦ Supporting browsers ignore it.
+mcq 1 [24]
+Q: أي تصريح يدوّر العنصر 3 درجات؟ ¦ Which declaration rotates an element by 3 degrees?
+- `transition: rotate 3s;` ¦ `transition: rotate 3s;` ¦ تحدد مدة الانتقال فقط. ¦ It only sets a transition's duration.
+- `float: rotate(3deg);` ¦ `float: rotate(3deg);` ¦ ‏float قيمها left و right. ¦ float takes left or right.
++ `transform: rotate(3deg);`
+- `text-align: 3deg;` ¦ `text-align: 3deg;` ¦ للمحاذاة. ¦ It is for alignment.
+E: ‏deg وحدة الدرجات. ¦ deg is the unit for degrees.
+mcq 2 [25]
+Q: ‏`transition: background-color 2s linear;` وش تسوي؟ ¦ What does `transition: background-color 2s linear;` do?
+- تنتظر ثانيتين ثم تغير اللون فجأة ¦ Waits 2 s then changes at once ¦ هذا تأخير (delay). ¦ That would be a delay.
+- تدور العنصر ¦ Rotates the element ¦ هذا transform. ¦ That is transform.
+- تغير اللون كل ثانيتين ¦ Changes the color every 2 s ¦ ما فيه تكرار. ¦ It does not repeat.
++ تغير لون الخلفية تدريجياً خلال ثانيتين ¦ Changes the background color gradually over 2 s
+E: ‏linear تعني سرعة ثابتة. ¦ linear means constant speed.
+tf 1 [28] F
+Q: ‏JavaScript نسخة مبسطة من Java. ¦ JavaScript is a simplified version of Java.
+W: لغتان مختلفتان رغم تشابه الاسم. ¦ They are different languages despite the names.
+E: ‏Java من Sun Microsystems. ¦ Java came from Sun Microsystems.
+mcq 2 [31,32]
+Q: أي عنصر يمرر قيماً للـ Applet؟ ¦ Which element passes values to an applet?
+- `<source>` ¦ `<source>` ¦ لملفات الصوت والفيديو. ¦ It is for audio and video files.
++ `<param>`
+- `<summary>` ¦ `<summary>` ¦ عنوان details. ¦ It is the heading of details.
+- `<embed>` ¦ `<embed>` ¦ يعرض محتوى. ¦ It displays content.
+E: عبر name و value. ¦ It uses name and value.
+mcq 1 [34]
+Q: وش المناسب لجعل ملف صوتي متاحاً للصم؟ ¦ What makes an audio file accessible to deaf users?
+- خاصية loop ¦ The loop attribute ¦ تكرر الصوت. ¦ It repeats the audio.
+- صورة poster ¦ A poster image ¦ للفيديو. ¦ It is for video.
++ ‏Transcript مكتوب ¦ A written transcript
+- خاصية autoplay ¦ The autoplay attribute ¦ تشغيل تلقائي فقط. ¦ It only starts playback.
+E: وللفيديو Captions. ¦ Video needs captions.
+mcq 1 [26,27]
+Q: أي جزء يبقى ظاهراً لما يكون `<details>` مغلقاً؟ ¦ What stays visible when `<details>` is closed?
++ `<summary>`
+- كل المحتوى ¦ All the content ¦ المحتوى مخفي. ¦ The content is hidden.
+- ولا شي ¦ Nothing ¦ العنوان يظهر. ¦ The heading shows.
+- أول صورة ¦ The first image ¦ ما فيه استثناء للصور. ¦ Images are not an exception.
+E: الضغط عليه يظهر الباقي. ¦ Clicking it reveals the rest.
+code 3 [23]
+Q: وش الناقص عشان تظهر أزرار التشغيل؟\n```\n<video width="160" height="150">\n  <source src="a.mp4" type="video/mp4">\n</video>\n``` ¦ What is missing for playback buttons to appear?\n```\n<video width="160" height="150">\n  <source src="a.mp4" type="video/mp4">\n</video>\n```
+- إغلاق source ¦ A closing source tag ¦ ‏source عنصر Void. ¦ source is a void element.
+- خاصية alt ¦ The alt attribute ¦ للصور. ¦ It is for images.
+- خاصية loop ¦ The loop attribute ¦ للتكرار. ¦ It is for repeating.
++ خاصية controls ¦ The controls attribute
+E: بدونها يظهر الفيديو بلا أزرار. ¦ Without it the video shows no buttons.
+tf 2 [12] F
+Q: أي صورة موجودة على الإنترنت بدون علامة © نقدر ننشرها في موقعنا. ¦ Any online image without a © mark may be used on our site.
+W: الحماية تلقائية ولا تحتاج علامة. ¦ Protection is automatic and needs no mark.
+E: لازم إذن أو رخصة أو تكون من عملك. ¦ You need permission, a license, or your own work.

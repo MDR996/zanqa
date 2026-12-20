@@ -1,0 +1,362 @@
+@chapter web:ch09 ¦ Lecture 6-PHP.pdf ¦ البرمجة على الخادم بـ PHP ¦ Server-Side Development with PHP
+@ar
+# البرمجة على الخادم بـ PHP
+
+## Client-side و Server-side (شرائح 4 إلى 9) ⭐
+| | Client-side | Server-side |
+|---|---|---|
+| وين يتنفذ | المتصفح | خادم الويب |
+| المستخدم يشوف الكود؟ | **نعم** | **لا**، يوصله الناتج فقط (HTML) |
+| مثال | JavaScript | PHP |
+| الوصول لقاعدة البيانات | لا، مو مباشرة | نعم |
+
+**موارد السكربت على الخادم:** قواعد البيانات، خدمات الويب، الملفات، البريد، وبرامج ثانية.
+
+## كيف يشتغل PHP؟ (شرائح 10 و 11) ⭐
+1. المتصفح يطلب `GET /vacation.php`.
+2. الخادم **ينفذ** الملف.
+3. الناتج **HTML**.
+4. المتصفح يستقبل HTML ويعرضه، وما يشوف كود PHP أبداً.
+
+**تقنيات مشابهة (شرائح 12 و 13):** ‏ASP، ‏ASP.NET ‏(C#)، ‏JSP ‏(Java)، ‏Node.js ‏(JavaScript)، ‏Perl، ‏Python، ‏Ruby on Rails.
+
+## بيئة العمل (شرائح 15 إلى 26) ⭐
+- **LAMP**: ‏**L**inux و **A**pache و **M**ySQL و **P**HP.
+- **Apache**: وسيط بين المتصفح و PHP، يستقبل الطلب ويمرره.
+- **XAMPP** و **MAMP**: حزم جاهزة تثبت البيئة على جهازك.
+- مجلد الملفات: `C:\xampp\htdocs`. العنوان: `http://localhost/` أو `127.0.0.1`.
+
+## الصيغة (شرائح 25 إلى 31) ⭐
+```
+<h1>Welcome</h1>
+<?php
+  $user = "Randy";
+  echo "<strong>" . $user . "</strong>";
+?>
+```
+- الكود بين `<?php` و `?>`، وأي شي برا ينرسل للمتصفح كما هو.
+- **أسلوبان**: خلط PHP مع HTML، أو الفصل بينهم (`include` و classes).
+- التعليقات: `#` و `//` لسطر، و `/* */` لعدة أسطر.
+
+## المتغيرات والأنواع (شرائح 32 إلى 35) ⭐
+- كل متغير يبدأ بـ `$`، وما نحدد نوعه (Loosely typed).
+- الأنواع: Boolean, Integer, Float, String, Array, Object.
+- **الثابت**: ‏`define("DATABASE_NAME", "bookdb");` ونستخدمه **بدون `$`**.
+
+## echo والنصوص (شرائح 36 إلى 41) ⭐
+النقطة `.` هي عامل **الدمج** (مو `+`).
+```
+$name = "Sara";
+echo "Hello " . $name;     // Hello Sara
+echo "Hello $name";        // Hello Sara
+echo 'Hello $name';        // Hello $name
+```
+العلامات **المزدوجة** تستبدل المتغير بقيمته، و**المفردة** تطبعه كما هو.
+
+Escape: ‏`\n` سطر جديد، `\t` مسافة Tab، ‏`\\` و `\$` و `\"`.
+
+## الشروط والحلقات (شرائح 43 إلى 47) ⭐
+```
+if ($hour < 12) { $greeting = "Good Morning"; }
+else if ($hour < 18) { $greeting = "Good Afternoon"; }
+else { $greeting = "Good Evening"; }
+
+for ($count = 0; $count < 10; $count++) { echo $count; }   // 0 to 9
+```
+وتدعم `switch` و `while` و `do...while` مثل JavaScript.
+
+## الدوال (شرائح 49 إلى 55) ⭐
+```
+function getNiceTime($showSeconds = 1) {
+  if ($showSeconds) return date("H:i:s");
+  else return date("H:i");
+}
+echo getNiceTime();     // with seconds
+echo getNiceTime(0);    // without seconds
+```
+القيمة في التعريف **Default value**، تستخدم إذا ما مررت شي.
+
+## By value و By reference (شرائح 56 إلى 58) ⭐
+```
+function changeParameter($arg)  { $arg += 300; }   // by value
+function changeParameter(&$arg) { $arg += 300; }   // by reference
+$initial = 15;
+changeParameter($initial);
+```
+| | قيمة `$initial` بعد الاستدعاء |
+|---|---|
+| By value (الافتراضي) | **15** |
+| By reference مع `&` | **315** |
+
+## Scope (شرائح 59 و 60) ⭐
+المتغير المعرف برا الدالة **ما ينشاف داخلها**، إلا إذا كتبنا `global`:
+```
+$count = 56;
+function testScope() { global $count; echo $count; }   // 56
+```
+
+## النماذج (شرائح 61 إلى 63) ⭐
+```
+<form action="process6.php" method="get">
+  <input type="text" name="name">
+</form>
+
+echo $_GET['name'];
+```
+- المفتاح يطابق خاصية **`name`** في الحقل.
+- ‏`method="post"` نقرأها بـ `$_POST`.
+
+## ملاحظات على السلايدات
+- شريحة 10 تقول Hypertext Processor، والاسم الرسمي PHP: Hypertext **Preprocessor**.
+- شريحة 35: ترتيب `new mysqli` في المثال غلط، والصحيح: الخادم، المستخدم، **كلمة المرور**، اسم القاعدة.
+- شريحة 7 تحط AJAX مع لغات الخادم، وهي تقنية تبدأ من المتصفح.
+- شريحة 26: اسم الملف والعنوان لازم يتطابقون (`lesson1.php`).
+
+## نصائح للاختبار / Exam tips
+- **وش الناتج** متوقع جداً: مفردة ومزدوجة، value و reference، و global.
+- متوقع: اكتب نموذج HTML مع صفحة PHP تقرأ القيمة.
+- انتبه: `.` للدمج في PHP، و `+` في JavaScript.
+@en
+# Server-Side Development with PHP
+
+## Client-side and server-side (slides 4 to 9) ⭐
+| | Client-side | Server-side |
+|---|---|---|
+| Runs on | The browser | The web server |
+| Can the user see the code? | **Yes** | **No**, only its output (HTML) |
+| Example | JavaScript | PHP |
+| Database access | Not directly | Yes |
+
+**Resources of a server script:** databases, web services, files, e-mail and other software.
+
+## How does PHP work? (slides 10 and 11) ⭐
+1. The browser requests `GET /vacation.php`.
+2. The server **executes** the file.
+3. The output is **HTML**.
+4. The browser receives and shows HTML; it never sees the PHP code.
+
+**Similar technologies (slides 12 and 13):** ASP, ASP.NET (C#), JSP (Java), Node.js (JavaScript), Perl, Python, Ruby on Rails.
+
+## Environment (slides 15 to 26) ⭐
+- **LAMP**: **L**inux, **A**pache, **M**ySQL, **P**HP.
+- **Apache** is an intermediary between browser and PHP, passing requests along.
+- **XAMPP** and **MAMP** are ready-made packages for your own machine.
+- Files go in `C:\xampp\htdocs`. The address is `http://localhost/` or `127.0.0.1`.
+
+## Syntax (slides 25 to 31) ⭐
+```
+<h1>Welcome</h1>
+<?php
+  $user = "Randy";
+  echo "<strong>" . $user . "</strong>";
+?>
+```
+- Code goes between `<?php` and `?>`; anything outside is sent as is.
+- **Two approaches**: mix PHP with HTML, or separate them (`include` and classes).
+- Comments: `#` and `//` for one line, `/* */` for several.
+
+## Variables and types (slides 32 to 35) ⭐
+- Every variable starts with `$` and no type is declared (loosely typed).
+- Types: Boolean, Integer, Float, String, Array, Object.
+- A **constant**: `define("DATABASE_NAME", "bookdb");`, then used **without `$`**.
+
+## echo and strings (slides 36 to 41) ⭐
+The dot `.` is the **concatenation** operator (not `+`).
+```
+$name = "Sara";
+echo "Hello " . $name;     // Hello Sara
+echo "Hello $name";        // Hello Sara
+echo 'Hello $name';        // Hello $name
+```
+**Double** quotes replace a variable with its value; **single** quotes print it literally.
+
+Escapes: `\n` new line, `\t` tab, `\\`, `\$` and `\"`.
+
+## Conditions and loops (slides 43 to 47) ⭐
+```
+if ($hour < 12) { $greeting = "Good Morning"; }
+else if ($hour < 18) { $greeting = "Good Afternoon"; }
+else { $greeting = "Good Evening"; }
+
+for ($count = 0; $count < 10; $count++) { echo $count; }   // 0 to 9
+```
+`switch`, `while` and `do...while` work as in JavaScript.
+
+## Functions (slides 49 to 55) ⭐
+```
+function getNiceTime($showSeconds = 1) {
+  if ($showSeconds) return date("H:i:s");
+  else return date("H:i");
+}
+echo getNiceTime();     // with seconds
+echo getNiceTime(0);    // without seconds
+```
+The value in the definition is a **default value**, used when none is passed.
+
+## By value and by reference (slides 56 to 58) ⭐
+```
+function changeParameter($arg)  { $arg += 300; }   // by value
+function changeParameter(&$arg) { $arg += 300; }   // by reference
+$initial = 15;
+changeParameter($initial);
+```
+| | `$initial` after the call |
+|---|---|
+| By value (default) | **15** |
+| By reference with `&` | **315** |
+
+## Scope (slides 59 and 60) ⭐
+A variable defined outside a function is **not visible inside it** unless declared `global`:
+```
+$count = 56;
+function testScope() { global $count; echo $count; }   // 56
+```
+
+## Forms (slides 61 to 63) ⭐
+```
+<form action="process6.php" method="get">
+  <input type="text" name="name">
+</form>
+
+echo $_GET['name'];
+```
+- The key matches the control's **`name`** attribute.
+- With `method="post"`, read it through `$_POST`.
+
+## Notes on the slides
+- Slide 10 says Hypertext Processor; the official name is PHP: Hypertext **Preprocessor**.
+- Slide 35: the `new mysqli` order is wrong in the example; it should be host, user, **password**, database name.
+- Slide 7 lists AJAX with server languages; it is a technique that starts in the browser.
+- Slide 26: the file name and URL must match (`lesson1.php`).
+
+## Exam tips
+- **Predict the output** is very likely: single vs. double quotes, value vs. reference, and global.
+- Also likely: an HTML form with a PHP page that reads its value.
+- `.` joins strings in PHP; `+` does in JavaScript.
+@terms
+برمجة جهة الخادم ¦ Server-side development ¦ برامج تتنفذ على الخادم وتولد محتوى ديناميكياً ¦ Programs run on the server to generate dynamic content ¦ 4
+لغة PHP ¦ PHP ¦ لغة سكربت تتنفذ على الخادم وناتجها HTML ¦ A server-side scripting language whose output is HTML ¦ 10
+حزمة LAMP ¦ LAMP ¦ ‏Linux و Apache و MySQL و PHP ¦ Linux, Apache, MySQL and PHP ¦ 16
+خادم أباتشي ¦ Apache ¦ خادم ويب وسيط بين الطلبات و PHP ¦ A web server acting as intermediary between requests and PHP ¦ 17
+المضيف المحلي ¦ localhost ¦ جهازك نفسه بعنوان 127.0.0.1 ¦ Your own machine, at 127.0.0.1 ¦ 22
+ثابت ¦ Constant ¦ قيمة تعرف بـ define ولا تتغير وتستخدم بدون $ ¦ A value set with define that cannot change and is used without $ ¦ 34
+دمج النصوص ¦ Concatenation ¦ وصل النصوص بعامل النقطة ¦ Joining strings with the dot operator ¦ 37
+رمز الهروب ¦ Escape sequence ¦ رمز يبدأ بـ \ لتمثيل حرف خاص ¦ A code starting with \ that represents a special character ¦ 41
+قيمة افتراضية ¦ Default parameter value ¦ قيمة تستخدم إذا ما مررنا وسيطاً ¦ The value used when no argument is passed ¦ 55
+تمرير بالقيمة ¦ Pass by value ¦ الدالة تاخذ نسخة والأصل ما يتغير ¦ The function gets a copy; the original is unchanged ¦ 56,57
+تمرير بالمرجع ¦ Pass by reference ¦ باستخدام & تتغير القيمة الأصلية ¦ With &, the original value changes ¦ 58
+النطاق العام ¦ global keyword ¦ يسمح للدالة باستخدام متغير معرف خارجها ¦ Lets a function use a variable defined outside it ¦ 60
+مصفوفة GET ¦ $_GET ¦ مصفوفة فيها بيانات نموذج أُرسل بـ get ¦ An array holding data from a form sent with get ¦ 62
+مصفوفة POST ¦ $_POST ¦ مصفوفة فيها بيانات نموذج أُرسل بـ post ¦ An array holding data from a form sent with post ¦ 63
+@cards
+وش اللي يوصل للمتصفح من ملف PHP؟ ¦ What reaches the browser from a PHP file? ¦ الناتج (HTML) فقط وليس الكود ¦ Only the output (HTML), never the code ¦ 11
+وش الفرق بين العلامات المفردة والمزدوجة؟ ¦ Single versus double quotes? ¦ المزدوجة تستبدل المتغير بقيمته، والمفردة تطبعه كما هو ¦ Double quotes insert the variable's value; single quotes print it literally ¦ 38,39
+وش يسوي & قبل الوسيط؟ ¦ What does & before a parameter do? ¦ تمرير بالمرجع، فيتغير المتغير الأصلي ¦ It passes by reference, so the original changes ¦ 58
+كيف نستخدم متغيراً عاماً داخل دالة؟ ¦ How is a global variable used in a function? ¦ نكتب global ثم اسم المتغير داخل الدالة ¦ Declare it with global inside the function ¦ 60
+كيف نقرأ حقلاً اسمه email من نموذج post؟ ¦ How is a field named email read from a post form? ¦ ‏$_POST['email'] ¦ $_POST['email'] ¦ 63
+وش اختصار LAMP؟ ¦ What does LAMP stand for? ¦ ‏Linux و Apache و MySQL و PHP ¦ Linux, Apache, MySQL and PHP ¦ 16
+كيف نعرف ثابتاً ونستخدمه؟ ¦ How is a constant defined and used? ¦ ‏define("NAME", value) ثم NAME بدون $ ¦ define("NAME", value), then NAME without $ ¦ 34
+وين نحط ملفات PHP في XAMPP؟ ¦ Where do PHP files go in XAMPP? ¦ في مجلد htdocs ونفتحها من localhost ¦ In htdocs, opened through localhost ¦ 22,25
+@questions
+mcq 1 [5,8]
+Q: ليه الزائر ما يقدر يشوف كود PHP من View Source؟ ¦ Why can't a visitor see PHP code through View Source?
+- المتصفح يشفره ¦ The browser encrypts it ¦ ما يوصله أصلاً. ¦ It never arrives.
+- ‏PHP مكتوب داخل CSS ¦ PHP is written in CSS ¦ ما له علاقة. ¦ It is unrelated.
++ لأنه يتنفذ على الخادم ويوصل ناتجه فقط ¦ It runs on the server and only its output is sent
+- لأن الصفحة صورة ¦ Because the page is an image ¦ الصفحة HTML عادي. ¦ The page is ordinary HTML.
+E: بعكس JavaScript اللي كودها يوصل للمتصفح. ¦ Unlike JavaScript, whose code reaches the browser.
+mcq 1 [32]
+Q: أي اسم متغير صحيح في PHP؟ ¦ Which is a valid PHP variable?
++ `$count`
+- `var count` ¦ `var count` ¦ هذا JavaScript. ¦ That is JavaScript.
+- `count$` ¦ `count$` ¦ العلامة في البداية. ¦ The sign goes first.
+- `#count` ¦ `#count` ¦ هذا تعليق. ¦ That is a comment.
+E: كل متغير يبدأ بـ $. ¦ Every variable starts with $.
+scenario 2 [38,39]
+Q: وش الناتج؟\n```\n$x = 5;\necho 'Value: $x';\n``` ¦ What is the output?\n```\n$x = 5;\necho 'Value: $x';\n```
+- Value: 5 ¦ Value: 5 ¦ هذا مع المزدوجة. ¦ That is with double quotes.
+- Value: ¦ Value: ¦ الاسم ينطبع كنص. ¦ The name is printed as text.
+- خطأ ¦ An error ¦ الكود صحيح. ¦ The code is valid.
++ Value: $x
+E: العلامات المفردة ما تستبدل المتغيرات. ¦ Single quotes do not interpolate variables.
+mcq 1 [37]
+Q: وش عامل دمج النصوص في PHP؟ ¦ What joins strings in PHP?
+- `+` ¦ `+` ¦ للجمع الحسابي، وللدمج في JavaScript. ¦ It adds numbers; it joins strings in JavaScript.
++ `.`
+- `&` ¦ `&` ¦ للمرجع. ¦ It is for references.
+- `,` ¦ `,` ¦ تفصل بين الوسائط. ¦ It separates arguments.
+E: مثل `"Hello " . $name`. ¦ As in `"Hello " . $name`.
+scenario 3 [56,57]
+Q: وش الناتج؟\n```\nfunction add($n) { $n += 10; }\n$a = 5;\nadd($a);\necho $a;\n``` ¦ What is the output?\n```\nfunction add($n) { $n += 10; }\n$a = 5;\nadd($a);\necho $a;\n```
+- 15 ¦ 15 ¦ هذا لو كان &$n. ¦ That would need &$n.
+- 10 ¦ 10 ¦ ما تنسند 10 لـ a. ¦ a is never set to 10.
++ 5
+- 0 ¦ 0 ¦ ‏a محتفظة بقيمتها. ¦ a keeps its value.
+E: تمرير بالقيمة، والدالة تعدل نسخة. ¦ It is passed by value; the function edits a copy.
+scenario 3 [58]
+Q: وش الناتج؟\n```\nfunction dbl(&$n) { $n = $n * 2; }\n$a = 7;\ndbl($a);\necho $a;\n``` ¦ What is the output?\n```\nfunction dbl(&$n) { $n = $n * 2; }\n$a = 7;\ndbl($a);\necho $a;\n```
+- 7 ¦ 7 ¦ هذا بدون &. ¦ That is without &.
++ 14
+- 9 ¦ 9 ¦ ضرب وليس جمع. ¦ It multiplies, not adds.
+- 49 ¦ 49 ¦ الضرب في 2. ¦ It multiplies by 2.
+E: ‏& تعني أن الدالة تعدل الأصل. ¦ & means the function changes the original.
+mcq 2 [59,60]
+Q: ليه ما تنطبع 56؟\n```\n$count = 56;\nfunction show() { echo $count; }\nshow();\n``` ¦ Why is 56 not printed?\n```\n$count = 56;\nfunction show() { echo $count; }\nshow();\n```
+- ‏echo ما تطبع أرقاماً ¦ echo cannot print numbers ¦ تطبعها عادي. ¦ It can.
+- الدالة ما انستدعت ¦ The function is never called ¦ آخر سطر يستدعيها. ¦ The last line calls it.
+- ناقصة return ¦ return is missing ¦ ‏echo تطبع مباشرة. ¦ echo prints directly.
++ المتغير خارج نطاق الدالة ¦ The variable is outside the function's scope
+E: الحل `global $count;` داخل الدالة. ¦ Add `global $count;` inside the function.
+mcq 1 [62]
+Q: النموذج فيه `<input name="city">` و `method="get"`. كيف نقرأ القيمة؟ ¦ The form has `<input name="city">` and `method="get"`. How do we read the value?
++ `$_GET['city']`
+- `$_POST['city']` ¦ `$_POST['city']` ¦ الطريقة get. ¦ The method is get.
+- `$city['get']` ¦ `$city['get']` ¦ صيغة غير صحيحة. ¦ That is not how it works.
+- `document.city.value` ¦ `document.city.value` ¦ هذا JavaScript. ¦ That is JavaScript.
+E: المفتاح هو name الحقل. ¦ The key is the control's name.
+mcq 1 [16]
+Q: وش يمثل حرف A في LAMP؟ ¦ What does the A in LAMP stand for?
+- AJAX ¦ AJAX ¦ تقنية طلبات من المتصفح. ¦ It is a browser request technique.
+- ASP ¦ ASP ¦ تقنية من Microsoft. ¦ It is a Microsoft technology.
++ Apache
+- API ¦ API ¦ واجهة برمجية. ¦ It is a programming interface.
+E: خادم الويب. ¦ It is the web server.
+mcq 2 [34]
+Q: كيف نطبع الثابت بعد `define("CITY", "Makkah");`؟ ¦ After `define("CITY", "Makkah");`, how do we print it?
+- `echo $CITY;` ¦ `echo $CITY;` ¦ ‏$ للمتغيرات. ¦ $ is for variables.
++ `echo CITY;`
+- `echo "CITY";` ¦ `echo "CITY";` ¦ تطبع كلمة CITY. ¦ It prints the word CITY.
+- `print.CITY` ¦ `print.CITY` ¦ صيغة غير صحيحة. ¦ That is not valid syntax.
+E: الثوابت بدون $. ¦ Constants take no $.
+mcq 2 [54,55]
+Q: ‏`function f($x = 1)`. وش قيمة x عند استدعاء `f()`؟ ¦ Given `function f($x = 1)`, what is x when calling `f()`?
+- 0 ¦ 0 ¦ القيمة محددة في التعريف. ¦ The definition sets the value.
+- null ¦ null ¦ فيه قيمة افتراضية. ¦ There is a default.
+- خطأ ¦ An error ¦ الافتراضي يغني عن التمرير. ¦ The default makes the argument optional.
++ 1
+E: ‏Default parameter value. ¦ It is the default parameter value.
+code 2 [46,47]
+Q: كم رقماً يطبع؟\n```\nfor ($i = 0; $i < 10; $i++) { echo $i; }\n``` ¦ How many numbers are printed?\n```\nfor ($i = 0; $i < 10; $i++) { echo $i; }\n```
+- 9 ¦ 9 ¦ من 0 إلى 9 عشرة أرقام. ¦ 0 to 9 is ten numbers.
+- 11 ¦ 11 ¦ ‏10 غير مشمولة. ¦ 10 is excluded.
++ 10
+- ما تتوقف ¦ It never stops ¦ ‏i تزيد كل دورة. ¦ i increases each time.
+E: يطبع من 0 إلى 9. ¦ It prints 0 to 9.
+tf 1 [26] T
+Q: النص المكتوب برا `<?php ?>` في ملف PHP ينرسل للمتصفح كما هو. ¦ Text outside `<?php ?>` in a PHP file is sent to the browser as is.
+W: الخادم ينفذ فقط ما بين الوسمين. ¦ The server executes only what lies between the tags.
+E: عشان كذا نقدر نخلط HTML و PHP. ¦ That is why HTML and PHP can be mixed.
+mcq 2 [12,13]
+Q: أي تقنية خادم تستخدم JavaScript؟ ¦ Which server technology uses JavaScript?
+- JSP ¦ JSP ¦ تستخدم Java. ¦ It uses Java.
++ Node.js
+- ASP.NET ¦ ASP.NET ¦ غالباً C#. ¦ It usually uses C#.
+- Ruby on Rails ¦ Ruby on Rails ¦ تستخدم Ruby. ¦ It uses Ruby.
+E: وتوفر خادم ويب خاصاً بها. ¦ It can also be its own web server.
+mcq 1 [30,31]
+Q: أي واحد **ليس** تعليقاً في PHP؟ ¦ Which is **not** a PHP comment?
+- `# note` ¦ `# note` ¦ تعليق سطر. ¦ It is a single-line comment.
+- `// note` ¦ `// note` ¦ تعليق سطر. ¦ It is a single-line comment.
+- `/* note */` ¦ `/* note */` ¦ تعليق متعدد الأسطر. ¦ It is a multi-line comment.
++ `<!-- note -->`
+E: هذا تعليق HTML. ¦ That is an HTML comment.

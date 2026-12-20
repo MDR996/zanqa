@@ -1,0 +1,308 @@
+@chapter web:ch10 ¦ Lecture 7- Working with DB__14_Slides.pdf ¦ العمل مع قواعد البيانات ¦ Working with Databases
+@ar
+# العمل مع قواعد البيانات
+
+## ليه نستخدم قاعدة بيانات؟ (شرائح 2 و 3)
+**نفصل اللي يتغير (البيانات) عن اللي يبقى ثابتاً (التصميم)**. صفحة PHP وحدة تعرض آلاف المنتجات، والمحتوى يجي من القاعدة.
+
+## رحلة الطلب (شريحة 4) ⭐
+1. المتصفح يطلب صفحة مع Query string: ‏`DisplayImage.php?id=19`.
+2. ‏PHP يتنفذ ويبني جملة SQL.
+3. الاستعلام ينتقل للـ **DBMS** عبر **Database API**.
+4. الـ API ترسل SQL للـ DBMS.
+5. الـ DBMS يسترجع البيانات.
+6. النتيجة (Result set) ترجع عبر الـ API.
+7. ‏PHP يولد HTML من النتيجة.
+8. المتصفح يعرض الصفحة.
+
+## مكونات القاعدة (شرائح 5 و 6) ⭐
+| المصطلح | المعنى |
+|---|---|
+| **Table** | جدول بيانات |
+| **Field** | عمود |
+| **Record** | صف |
+| **Primary key** | حقل يميز كل سجل (`ArtWorkID`) |
+| **Foreign key** | حقل يشير للمفتاح الأساسي في جدول **ثانٍ** (`ArtistID` داخل ArtWorks) |
+
+مثال: لوحة 425 (Girl with a Pearl Earring) فيها `ArtistID = 22`، ورقم 22 في جدول Artists هو Vermeer.
+
+## أنظمة القواعد (شريحة 7)
+| النظام | استخدام شائع حسب المحاضرة |
+|---|---|
+| Oracle | أنظمة مالية وطلبات |
+| SQL Server | تكامل الأعمال |
+| **MySQL** | الويب ونقاط البيع |
+| DB2 | التصنيع |
+| **SQLite** | الجوال، بدون خادم |
+| **CouchDB** | سحابية، NoSQL بصيغة JSON |
+
+## SELECT (شرائح 8 إلى 10) ⭐
+```
+SELECT ISBN10, Title
+FROM Books
+WHERE CopyrightYear > 2010 AND Title = 'Web'
+ORDER BY CopyrightYear DESC, Title ASC
+```
+- `SELECT *` يجيب كل الحقول، والأفضل **تحديد الحقول** في المواقع الفعلية.
+- `WHERE` تصفي السجلات، والنصوص بين **علامات اقتباس**.
+- `ORDER BY` ترتب: ‏`ASC` تصاعدي (**الافتراضي**) و `DESC` تنازلي، وممكن أكثر من حقل.
+- كلمات SQL ما تفرق فيها حالة الأحرف ولا عدد الأسطر.
+
+## INNER JOIN (شريحة 11) ⭐
+```
+SELECT Artists.ArtistID, Title, LastName
+FROM Artists INNER JOIN ArtWorks
+ON Artists.ArtistID = ArtWorks.ArtistID
+```
+- يربط جدولين عبر الحقل المشترك، وشرط الربط بعد **ON**.
+- ‏`ArtistID` موجود في الجدولين، فلازم نكتب اسم الجدول قبله (وإلا يصير Ambiguous).
+- **One-to-many**: فنان له عدة لوحات.
+- **Many-to-many**: نحتاج **جدول وسيط** مثل `BookAuthors` بين Books و Authors، و JOIN مرتين.
+
+## PHP و MySQL (شرائح 12 إلى 14) ⭐
+**phpMyAdmin**: واجهة رسومية لإدارة MySQL.
+
+**الخطوات الخمس:**
+1. الاتصال بالقاعدة.
+2. معالجة أخطاء الاتصال.
+3. تنفيذ الاستعلام.
+4. معالجة النتائج.
+5. تحرير الموارد وإغلاق الاتصال.
+
+```
+$connection = mysqli_connect("localhost", "phpmstudent", "password", "test_db");
+if (mysqli_connect_error()) {
+  die("Connection failed: " . mysqli_connect_error());
+}
+$result = mysqli_query($connection, "SELECT Title FROM Books");
+while ($row = mysqli_fetch_assoc($result)) {
+  echo $row['Title'];
+}
+mysqli_free_result($result);
+mysqli_close($connection);
+```
+ترتيب الوسائط: **الخادم، المستخدم، كلمة المرور، اسم القاعدة**. و `die()` تطبع رسالة وتوقف السكربت.
+
+أول سطرين من المثال موجودان في السلايدات (الاتصال وفحص الخطأ)، والباقي إضافة توضح الخطوات 3 إلى 5.
+
+## ملاحظات على السلايدات
+- شريحة 14 تستخدم `$connection->connect_error` لفحص الخطأ. إذا فشل `mysqli_connect` الناتج ممكن ما يكون كائناً، فالأسلم `mysqli_connect_error()`.
+- شريحة 9 تقول أسماء الجداول لا تتأثر بحالة الأحرف. في MySQL على Linux ممكن تتأثر.
+
+## نصائح للاختبار / Exam tips
+- توقع **اكتب استعلام**: ‏WHERE مع ORDER BY، أو INNER JOIN بين جدولين.
+- احفظ ترتيب وسائط `mysqli_connect` والخطوات الخمس.
+- ترتيب الجملة: SELECT ثم FROM ثم WHERE ثم ORDER BY.
+@en
+# Working with Databases
+
+## Why use a database? (slides 2 and 3)
+To **separate what changes (data) from what stays the same (design)**. One PHP page can display thousands of products whose content comes from the database.
+
+## The journey of a request (slide 4) ⭐
+1. The browser requests a page with a query string: `DisplayImage.php?id=19`.
+2. PHP executes and builds an SQL statement.
+3. The query goes to the **DBMS** through the **database API**.
+4. The API sends the SQL to the DBMS.
+5. The DBMS retrieves the data.
+6. The result set returns through the API.
+7. PHP generates HTML from the result.
+8. The browser displays the page.
+
+## Parts of a database (slides 5 and 6) ⭐
+| Term | Meaning |
+|---|---|
+| **Table** | A table of data |
+| **Field** | A column |
+| **Record** | A row |
+| **Primary key** | A field uniquely identifying each record (`ArtWorkID`) |
+| **Foreign key** | A field pointing to the primary key of **another** table (`ArtistID` in ArtWorks) |
+
+Example: artwork 425 (Girl with a Pearl Earring) has `ArtistID = 22`, and 22 in Artists is Vermeer.
+
+## Database systems (slide 7)
+| System | Common use per the lecture |
+|---|---|
+| Oracle | Financial and order systems |
+| SQL Server | Business integration |
+| **MySQL** | The web and point of sale |
+| DB2 | Manufacturing |
+| **SQLite** | Mobile; no server |
+| **CouchDB** | Cloud; NoSQL using JSON |
+
+## SELECT (slides 8 to 10) ⭐
+```
+SELECT ISBN10, Title
+FROM Books
+WHERE CopyrightYear > 2010 AND Title = 'Web'
+ORDER BY CopyrightYear DESC, Title ASC
+```
+- `SELECT *` returns every field; production sites should **name the fields**.
+- `WHERE` filters records; strings go in **quotes**.
+- `ORDER BY` sorts: `ASC` ascending (**default**), `DESC` descending; several keys are allowed.
+- Letter case and line breaks do not matter for SQL keywords.
+
+## INNER JOIN (slide 11) ⭐
+```
+SELECT Artists.ArtistID, Title, LastName
+FROM Artists INNER JOIN ArtWorks
+ON Artists.ArtistID = ArtWorks.ArtistID
+```
+- It links two tables through a shared field; the condition follows **ON**.
+- `ArtistID` is in both tables, so it needs the table name in front (otherwise it is ambiguous).
+- **One-to-many**: one artist has many artworks.
+- **Many-to-many**: needs a **junction table**, such as `BookAuthors` between Books and Authors, and two joins.
+
+## PHP and MySQL (slides 12 to 14) ⭐
+**phpMyAdmin** is a graphical interface for managing MySQL.
+
+**The five steps:**
+1. Connect to the database.
+2. Handle connection errors.
+3. Execute the query.
+4. Process the results.
+5. Free resources and close the connection.
+
+```
+$connection = mysqli_connect("localhost", "phpmstudent", "password", "test_db");
+if (mysqli_connect_error()) {
+  die("Connection failed: " . mysqli_connect_error());
+}
+$result = mysqli_query($connection, "SELECT Title FROM Books");
+while ($row = mysqli_fetch_assoc($result)) {
+  echo $row['Title'];
+}
+mysqli_free_result($result);
+mysqli_close($connection);
+```
+Argument order: **host, user, password, database name**. `die()` prints a message and stops the script.
+
+The connection and error check come from the slides; the rest was added to illustrate steps 3 to 5.
+
+## Notes on the slides
+- Slide 14 checks `$connection->connect_error`. If `mysqli_connect` fails, the result may not be an object, so `mysqli_connect_error()` is safer.
+- Slide 9 says table names are case-insensitive. In MySQL on Linux they can be case-sensitive.
+
+## Exam tips
+- Expect to **write a query**: WHERE with ORDER BY, or an INNER JOIN of two tables.
+- Memorise the `mysqli_connect` argument order and the five steps.
+- Clause order: SELECT, FROM, WHERE, ORDER BY.
+@terms
+نظام إدارة قواعد البيانات ¦ DBMS ¦ برنامج يخزن البيانات ويسترجعها مثل MySQL ¦ Software that stores and retrieves data, such as MySQL ¦ 4
+سجل ¦ Record ¦ صف واحد في الجدول ¦ One row of a table ¦ 5
+حقل ¦ Field ¦ عمود في الجدول ¦ A column of a table ¦ 5
+المفتاح الأساسي ¦ Primary key ¦ حقل يميز كل سجل بشكل فريد ¦ A field uniquely identifying each record ¦ 5
+المفتاح الأجنبي ¦ Foreign key ¦ حقل يشير للمفتاح الأساسي في جدول ثانٍ ¦ A field referring to another table's primary key ¦ 6
+مجموعة النتائج ¦ Result set ¦ السجلات اللي يرجعها الاستعلام ¦ The records returned by a query ¦ 4
+جملة SELECT ¦ SELECT ¦ استعلام يسترجع حقولاً من جدول ¦ A query retrieving fields from a table ¦ 8
+شرط WHERE ¦ WHERE clause ¦ يحدد السجلات المطلوبة فقط ¦ Limits a query to matching records ¦ 10
+ترتيب النتائج ¦ ORDER BY ¦ يرتب النتائج تصاعدياً أو تنازلياً ¦ Sorts results ascending or descending ¦ 9
+الربط الداخلي ¦ INNER JOIN ¦ يجمع سجلات جدولين عبر حقل مشترك ¦ Combines records of two tables through a shared field ¦ 11
+جدول وسيط ¦ Junction table ¦ جدول يمثل علاقة many-to-many ¦ A table representing a many-to-many relationship ¦ 11
+أداة phpMyAdmin ¦ phpMyAdmin ¦ واجهة رسومية على الويب لإدارة MySQL ¦ A web-based graphical interface for managing MySQL ¦ 12
+دالة الاتصال ¦ mysqli_connect() ¦ تفتح اتصالاً بقاعدة MySQL ¦ Opens a connection to a MySQL database ¦ 14
+@cards
+وش الفرق بين Primary key و Foreign key؟ ¦ Primary key versus foreign key? ¦ الأول يميز السجل في جدوله، والثاني يشير لسجل في جدول ثانٍ ¦ The first identifies a record in its own table; the second refers to one in another ¦ 5,6
+وش ترتيب وسائط mysqli_connect؟ ¦ What is the order of mysqli_connect arguments? ¦ الخادم ثم المستخدم ثم كلمة المرور ثم القاعدة ¦ Host, user, password, database ¦ 14
+وش خطوات التعامل مع القاعدة في PHP؟ ¦ What are the steps for using a database in PHP? ¦ اتصال، معالجة الخطأ، تنفيذ، معالجة النتائج، إغلاق ¦ Connect, handle errors, execute, process results, close ¦ 13
+وش الترتيب الافتراضي في ORDER BY؟ ¦ What is ORDER BY's default order? ¦ ‏ASC تصاعدي ¦ ASC, ascending ¦ 9
+متى نحتاج جدولاً وسيطاً؟ ¦ When is a junction table needed? ¦ في علاقة many-to-many ¦ For a many-to-many relationship ¦ 11
+ليه نكتب Artists.ArtistID بدل ArtistID؟ ¦ Why write Artists.ArtistID, not ArtistID? ¦ الحقل موجود في الجدولين فلازم نحدد ¦ The field is in both tables, so it must be qualified ¦ 11
+ليه نتجنب `SELECT *`؟ ¦ Why avoid `SELECT *`? ¦ يجيب حقولاً ما نحتاجها ¦ It retrieves fields we do not need ¦ 8
+وش وظيفة die()؟ ¦ What does die() do? ¦ تطبع رسالة وتوقف السكربت ¦ Prints a message and stops the script ¦ 14
+@questions
+mcq 1 [5]
+Q: وش الحقل اللي يميز كل سجل في الجدول؟ ¦ Which field uniquely identifies each record?
+- Foreign key ¦ Foreign key ¦ يشير لجدول ثانٍ وممكن يتكرر. ¦ It points to another table and may repeat.
++ Primary key
+- Record ¦ Record ¦ هذا الصف نفسه. ¦ That is the row itself.
+- Query ¦ Query ¦ هذا طلب البيانات. ¦ That is the request for data.
+E: مثل ArtWorkID. ¦ Such as ArtWorkID.
+mcq 2 [6]
+Q: ‏`ArtistID` داخل جدول ArtWorks يعتبر: ¦ `ArtistID` in the ArtWorks table is a:
+- Primary key لجدول ArtWorks ¦ Primary key of ArtWorks ¦ هذا ArtWorkID. ¦ That is ArtWorkID.
+- اسم جدول ¦ A table name ¦ هو حقل. ¦ It is a field.
+- شرط WHERE ¦ A WHERE condition ¦ هو عمود في الجدول. ¦ It is a column.
++ Foreign key
+E: يشير لجدول Artists. ¦ It refers to the Artists table.
+mcq 1 [9]
+Q: أي جملة ترتب الكتب من الأحدث للأقدم؟ ¦ Which statement sorts books from newest to oldest?
+- `SELECT * FROM Books ORDER BY Year` ¦ `SELECT * FROM Books ORDER BY Year` ¦ الافتراضي تصاعدي. ¦ The default is ascending.
+- `SELECT * FROM Books WHERE Year DESC` ¦ `SELECT * FROM Books WHERE Year DESC` ¦ ‏WHERE للتصفية. ¦ WHERE filters.
++ `SELECT * FROM Books ORDER BY Year DESC`
+- `SELECT * FROM Books SORT Year` ¦ `SELECT * FROM Books SORT Year` ¦ صيغة غير صحيحة. ¦ That is not valid SQL.
+E: ‏DESC تنازلي. ¦ DESC is descending.
+mcq 1 [10]
+Q: أي شرط صحيح لنص؟ ¦ Which condition is correct for a string?
++ `WHERE LastName = 'Vermeer'`
+- `WHERE LastName = Vermeer` ¦ `WHERE LastName = Vermeer` ¦ يعتبره اسم حقل. ¦ It is read as a field name.
+- `WHERE 'Vermeer'` ¦ `WHERE 'Vermeer'` ¦ ناقص الحقل والعامل. ¦ The field and operator are missing.
+- `ORDER BY LastName = 'Vermeer'` ¦ `ORDER BY LastName = 'Vermeer'` ¦ للترتيب وليس التصفية. ¦ That sorts rather than filters.
+E: النصوص بين علامات اقتباس. ¦ Strings need quotes.
+mcq 2 [11]
+Q: وش يجي بعد `ON` في INNER JOIN؟ ¦ What follows `ON` in an INNER JOIN?
+- أسماء الحقول المطلوب عرضها ¦ The fields to display ¦ هذي بعد SELECT. ¦ Those follow SELECT.
+- ترتيب النتائج ¦ The sort order ¦ هذا ORDER BY. ¦ That is ORDER BY.
+- اسم القاعدة ¦ The database name ¦ يحدد عند الاتصال. ¦ It is set on connecting.
++ شرط تطابق الحقل المشترك ¦ The condition matching the shared field
+E: مثل Artists.ArtistID = ArtWorks.ArtistID. ¦ Such as Artists.ArtistID = ArtWorks.ArtistID.
+scenario 2 [11]
+Q: كتاب له عدة مؤلفين، والمؤلف له عدة كتب. كيف نمثلها؟ ¦ A book has several authors and an author several books. How is this modelled?
+- نحط كل المؤلفين في حقل واحد ¦ Put all authors in one field ¦ يصعب البحث والربط. ¦ It is hard to search and join.
++ جدول وسيط BookAuthors ¦ A BookAuthors junction table
+- ‏Foreign key واحد داخل Books ¦ One foreign key in Books ¦ يكفي لمؤلف واحد فقط. ¦ It allows only one author.
+- قاعدتان منفصلتان ¦ Two separate databases ¦ ما تمثل العلاقة. ¦ It does not model the relationship.
+E: علاقة many-to-many. ¦ It is a many-to-many relationship.
+mcq 1 [14]
+Q: وش الترتيب الصحيح لوسائط `mysqli_connect`؟ ¦ What is the correct argument order for `mysqli_connect`?
+- القاعدة، المستخدم، كلمة المرور، الخادم ¦ Database, user, password, host ¦ الخادم أولاً. ¦ The host comes first.
+- المستخدم، كلمة المرور، الخادم، القاعدة ¦ User, password, host, database ¦ الخادم أولاً. ¦ The host comes first.
++ الخادم، المستخدم، كلمة المرور، القاعدة ¦ Host, user, password, database
+- الخادم، القاعدة، المستخدم، كلمة المرور ¦ Host, database, user, password ¦ القاعدة آخر شي. ¦ The database comes last.
+E: مثل localhost ثم phpmstudent ثم password ثم test_db. ¦ As in localhost, phpmstudent, password, test_db.
+mcq 2 [13]
+Q: وش الخطوة اللي تجي مباشرة بعد محاولة الاتصال؟ ¦ What comes right after attempting to connect?
++ معالجة أخطاء الاتصال ¦ Handling connection errors
+- تنفيذ الاستعلام ¦ Executing the query ¦ نتأكد من الاتصال أول. ¦ The connection is checked first.
+- إغلاق الاتصال ¦ Closing the connection ¦ هذي آخر خطوة. ¦ That is the last step.
+- معالجة النتائج ¦ Processing the results ¦ تجي بعد التنفيذ. ¦ That follows execution.
+E: ما فيه فائدة من استعلام بدون اتصال. ¦ A query is useless without a connection.
+mcq 1 [4]
+Q: في `DisplayImage.php?id=19`، وش هو `id=19`؟ ¦ In `DisplayImage.php?id=19`, what is `id=19`?
+- Result set ¦ Result set ¦ هذا ناتج الاستعلام. ¦ That is a query's result.
+- Foreign key ¦ Foreign key ¦ مفهوم داخل الجداول. ¦ That is a table concept.
+- Port ¦ Port ¦ يجي بعد المضيف. ¦ It follows the host.
++ Query string
+E: ‏PHP تقرأه بـ $_GET['id']. ¦ PHP reads it through $_GET['id'].
+mcq 2 [7]
+Q: أي نظام مناسب لتطبيق جوال بدون خادم قاعدة بيانات؟ ¦ Which system suits a mobile app with no database server?
+- Oracle ¦ Oracle ¦ لأنظمة الشركات الكبيرة. ¦ It targets large enterprise systems.
+- DB2 ¦ DB2 ¦ ذكرته المحاضرة للتصنيع. ¦ The lecture lists it for manufacturing.
++ SQLite
+- SQL Server ¦ SQL Server ¦ يحتاج خادماً. ¦ It needs a server.
+E: يخزن القاعدة محلياً. ¦ It stores the database locally.
+tf 2 [8] F
+Q: المحاضرة تنصح باستخدام `SELECT *` في المواقع الفعلية. ¦ The lecture recommends `SELECT *` for production sites.
+W: الأفضل تحديد الحقول المطلوبة. ¦ It is better to name the fields needed.
+E: ‏* تجيب كل الحقول حتى غير المستخدمة. ¦ * returns every field, used or not.
+scenario 3 [11]
+Q: وش المشكلة في هذا الاستعلام؟\n```\nSELECT ArtistID, Title\nFROM Artists INNER JOIN ArtWorks\nON Artists.ArtistID = ArtWorks.ArtistID\n``` ¦ What is wrong with this query?\n```\nSELECT ArtistID, Title\nFROM Artists INNER JOIN ArtWorks\nON Artists.ArtistID = ArtWorks.ArtistID\n```
+- ناقصة WHERE ¦ WHERE is missing ¦ اختيارية. ¦ It is optional.
++ ‏ArtistID غامض لأنه في الجدولين ¦ ArtistID is ambiguous: it is in both tables
+- لازم SELECT * ¦ SELECT * is required ¦ تحديد الحقول صحيح. ¦ Naming fields is fine.
+- ‏ON لازم تجي قبل FROM ¦ ON must come before FROM ¦ ترتيبها صحيح. ¦ Its position is correct.
+E: الحل Artists.ArtistID. ¦ Write Artists.ArtistID.
+mcq 2 [10]
+Q: وش ترجع الجملة؟\n```\nSELECT Title FROM Books\nWHERE Year > 2015 AND Pages < 300\n``` ¦ What does this return?\n```\nSELECT Title FROM Books\nWHERE Year > 2015 AND Pages < 300\n```
+- كل كتاب بعد 2015 ¦ Every book after 2015 ¦ فيه شرط ثانٍ. ¦ There is a second condition.
+- كل كتاب يحقق أحد الشرطين ¦ Books meeting either condition ¦ هذا OR. ¦ That is OR.
++ عناوين الكتب اللي تحقق الشرطين معاً ¦ Titles of books meeting both conditions
+- عدد الكتب ¦ The number of books ¦ ترجع العناوين. ¦ It returns titles.
+E: ‏AND تتطلب الشرطين. ¦ AND requires both.
+mcq 1 [12]
+Q: وش هو phpMyAdmin؟ ¦ What is phpMyAdmin?
+- لغة استعلام ¦ A query language ¦ هذي SQL. ¦ That is SQL.
+- متصفح ¦ A browser ¦ يشتغل داخل المتصفح. ¦ It runs inside one.
+- بديل لـ PHP ¦ A replacement for PHP ¦ مكتوب بـ PHP. ¦ It is written in PHP.
++ واجهة رسومية لإدارة MySQL ¦ A graphical interface for managing MySQL
+E: ننشئ منه الجداول وننفذ الاستعلامات. ¦ It is used to create tables and run queries.

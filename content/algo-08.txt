@@ -1,0 +1,352 @@
+@chapter algo:ch08 ¦ Lecture-08-Dynamic-Programming.pdf ¦ البرمجة الديناميكية ¦ Dynamic Programming
+@ar
+# البرمجة الديناميكية (Dynamic Programming)
+
+## ليه نحتاجها؟ (شرائح 3 و 4)
+Fibonacci بالـ Recursion العادي يعيد نفس الحساب: في F(6) تنحسب F(4) مرتين و F(3) ثلاث مرات. النتيجة **O(2ⁿ)**.
+
+**DP**: نقسم المسألة لمسائل فرعية **متداخلة**، نخزن نتيجة كل وحدة، ونعيد استخدامها.
+
+**الشرطان** ⭐
+1. **Optimal Substructure**: الحل الكلي ينبني من حلول مثالية للمسائل الفرعية.
+2. **Overlapping Subproblems**: نفس المسائل الفرعية تتكرر.
+
+## المقارنة مع غيرها (شرائح 5 إلى 7) ⭐
+| | Divide & Conquer | Greedy | DP |
+|---|---|---|---|
+| المسائل الفرعية | مستقلة | قرار متسلسل | **متداخلة** |
+| تخزين النتائج | لا | لا | **نعم** |
+| Optimal Substructure | مو شرط | مطلوب | مطلوب |
+| Greedy-Choice | لا | **مطلوب** | لا |
+
+| المسألة | الأسلوب |
+|---|---|
+| Fibonacci و 0/1 Knapsack | DP |
+| Activity Selection و Fractional Knapsack | Greedy |
+
+## الطريقتان (شرائح 8 إلى 12) ⭐
+| | Top-Down (Memoisation) | Bottom-Up (Tabulation) |
+|---|---|---|
+| التحكم | Recursive | Iterative |
+| التخزين | عند الحاجة | جدول محجوز مسبقاً |
+| Call stack | نعم | لا |
+| Fibonacci: وقت ومساحة | O(n) و O(n) | O(n) و O(n)، أو **O(1)** بمتغيرين |
+
+```
+ALG Ftab(n)
+  dp[0] = 0; dp[1] = 1
+  for i = 2 to n:
+    dp[i] = dp[i-1] + dp[i-2]
+  return dp[n]
+```
+**ما نستخدم DP** إذا كانت المسائل الفرعية مستقلة، أو الذاكرة ما تكفي للجدول.
+
+## LCS: أطول تسلسل مشترك (شرائح 13 إلى 20) ⭐
+**Subsequence** يحافظ على الترتيب لكن **مو شرط متصل**، بعكس **Substring**.
+
+```
+if x[i] == y[j]:  L[i][j] = L[i-1][j-1] + 1
+else:             L[i][j] = max(L[i-1][j], L[i][j-1])
+L[0][j] = L[i][0] = 0
+```
+**مثال:** X = `bd` و Y = `abcd`
+
+| | 0 | a | b | c | d |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 |
+| b | 0 | 0 | 1 | 1 | 1 |
+| d | 0 | 0 | 1 | 1 | **2** |
+
+- الطول في **آخر خلية**. لاستخراج التسلسل نرجع منها: عند التطابق نروح **قطرياً** وناخذ الحرف، وإلا نروح للأكبر فوق أو يسار.
+- تمرين المحاضرة: `ACDBE` و `ABCDE` جوابه **ACDE** وطوله 4.
+- الوقت والمساحة **O(mn)** بدل الأسي. يستخدم في DNA و git diff والتدقيق الإملائي.
+
+## Kadane: أكبر مجموع متصل (شرائح 21 و 22) ⭐
+```
+max_here = max_total = A[0]
+for i = 1 to n-1:
+  max_here  = max(A[i], A[i] + max_here)
+  max_total = max(max_here, max_total)
+```
+| A | -2 | 1 | -3 | 4 | -1 | 2 | 1 | -5 | 4 |
+|---|---|---|---|---|---|---|---|---|---|
+| max_here | -2 | 1 | -2 | 4 | 3 | 5 | 6 | 1 | 5 |
+| max_total | -2 | 1 | 1 | 4 | 4 | 5 | **6** | 6 | 6 |
+
+الجواب **6** من `[4, -1, 2, 1]`. الوقت **O(n)** والمساحة **O(1)**.
+
+## 0/1 Knapsack (شرائح 23 إلى 26) ⭐
+كل عنصر ناخذه كامل أو نتركه. ‏`dp[i][w]` = أعلى قيمة بأول i عناصر وسعة w:
+```
+if w_i > w:  dp[i][w] = dp[i-1][w]
+else:        dp[i][w] = max(dp[i-1][w], v_i + dp[i-1][w - w_i])
+```
+السعة 5، والعناصر (وزن، قيمة): 1 ‏(2,12)، 2 ‏(1,10)، 3 ‏(3,20)، 4 ‏(2,15)
+
+| i / w | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 12 | 12 | 12 | 12 |
+| 2 | 0 | 10 | 12 | 22 | 22 | 22 |
+| 3 | 0 | 10 | 12 | 22 | 30 | 32 |
+| 4 | 0 | 10 | 15 | 25 | 30 | **37** |
+
+**استخراج العناصر:** ابدأ من آخر خلية. إذا `dp[i][w] != dp[i-1][w]` فالعنصر i مأخوذ، وانقص وزنه من السعة. النتيجة: **1 و 2 و 4**.
+
+الوقت والمساحة **O(nW)**، وتكفي O(W) مساحة إذا نبي القيمة فقط.
+
+## State و Recurrence (شرائح 27 و 28) ⭐
+- **State**: وش تمثل كل خلية؟
+- **Recurrence**: كيف نحسبها من الخلايا الأصغر؟
+- **Base case**: من وين نبدأ؟
+
+إذا غلطت في الـ State غلط كل شي بعده.
+
+## ملاحظات على السلايدات
+- شريحة 4 تقول F(50) حوالي **25 مليون** استدعاء. العدد الفعلي حوالي **40 مليار**.
+- شريحة 11: المصفوفة لازم حجمها **n+1** وليس n.
+- شريحة 26: التهيئة الصحيحة `dp[0][w] = 0` و `dp[i][0] = 0`، والفهارس مقلوبة في الكود.
+
+## نصائح للاختبار / Exam tips
+- الأسئلة المتوقعة: **كمّل الجدول** ثم **استخرج الحل بالرجوع**. تدرب على LCS و Knapsack باليد.
+- Kadane يبدأ بـ A[0] وليس 0، عشان يشتغل صح لو كل الأرقام سالبة.
+- إذا ما فيه تداخل مسائل فرعية، التخزين ما يفيد. هذا الفرق مع Merge Sort.
+@en
+# Dynamic Programming
+
+## Why? (slides 3 and 4)
+Naïve recursive Fibonacci repeats work: F(6) computes F(4) twice and F(3) three times, giving **O(2ⁿ)**.
+
+**DP** breaks a problem into **overlapping** subproblems, stores each result and reuses it.
+
+**Two properties** ⭐
+1. **Optimal substructure**: the global solution is built from optimal subproblem solutions.
+2. **Overlapping subproblems**: the same subproblems recur.
+
+## Compared with other paradigms (slides 5 to 7) ⭐
+| | Divide & conquer | Greedy | DP |
+|---|---|---|---|
+| Subproblems | Independent | Sequential choices | **Overlapping** |
+| Stores results | No | No | **Yes** |
+| Optimal substructure | Not required | Required | Required |
+| Greedy-choice | No | **Required** | No |
+
+| Problem | Approach |
+|---|---|
+| Fibonacci, 0/1 knapsack | DP |
+| Activity selection, fractional knapsack | Greedy |
+
+## Two approaches (slides 8 to 12) ⭐
+| | Top-down (memoisation) | Bottom-up (tabulation) |
+|---|---|---|
+| Control | Recursive | Iterative |
+| Storage | On demand | Pre-allocated table |
+| Call stack | Yes | No |
+| Fibonacci time, space | O(n), O(n) | O(n), O(n), or **O(1)** with two variables |
+
+```
+ALG Ftab(n)
+  dp[0] = 0; dp[1] = 1
+  for i = 2 to n:
+    dp[i] = dp[i-1] + dp[i-2]
+  return dp[n]
+```
+**Avoid DP** when subproblems are independent or the table would not fit in memory.
+
+## LCS: longest common subsequence (slides 13 to 20) ⭐
+A **subsequence** keeps the order but **need not be contiguous**, unlike a **substring**.
+
+```
+if x[i] == y[j]:  L[i][j] = L[i-1][j-1] + 1
+else:             L[i][j] = max(L[i-1][j], L[i][j-1])
+L[0][j] = L[i][0] = 0
+```
+**Example:** X = `bd`, Y = `abcd`
+
+| | 0 | a | b | c | d |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 |
+| b | 0 | 0 | 1 | 1 | 1 |
+| d | 0 | 0 | 1 | 1 | **2** |
+
+- The length is in the **last cell**. Trace back from it: on a match go **diagonally** and take the symbol, otherwise move to the larger of up and left.
+- Lecture practice: `ACDBE` and `ABCDE` give **ACDE**, length 4.
+- Time and space are **O(mn)** instead of exponential. Used for DNA alignment, git diff and spell checking.
+
+## Kadane: maximum contiguous sum (slides 21 and 22) ⭐
+```
+max_here = max_total = A[0]
+for i = 1 to n-1:
+  max_here  = max(A[i], A[i] + max_here)
+  max_total = max(max_here, max_total)
+```
+| A | -2 | 1 | -3 | 4 | -1 | 2 | 1 | -5 | 4 |
+|---|---|---|---|---|---|---|---|---|---|
+| max_here | -2 | 1 | -2 | 4 | 3 | 5 | 6 | 1 | 5 |
+| max_total | -2 | 1 | 1 | 4 | 4 | 5 | **6** | 6 | 6 |
+
+The answer is **6** from `[4, -1, 2, 1]`. Time **O(n)**, space **O(1)**.
+
+## 0/1 knapsack (slides 23 to 26) ⭐
+Each item is taken whole or left. `dp[i][w]` is the best value using the first i items with capacity w:
+```
+if w_i > w:  dp[i][w] = dp[i-1][w]
+else:        dp[i][w] = max(dp[i-1][w], v_i + dp[i-1][w - w_i])
+```
+Capacity 5, items (weight, value): 1 (2,12), 2 (1,10), 3 (3,20), 4 (2,15)
+
+| i / w | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 12 | 12 | 12 | 12 |
+| 2 | 0 | 10 | 12 | 22 | 22 | 22 |
+| 3 | 0 | 10 | 12 | 22 | 30 | 32 |
+| 4 | 0 | 10 | 15 | 25 | 30 | **37** |
+
+**Recovering the items:** start at the last cell. If `dp[i][w] != dp[i-1][w]`, item i was taken, so subtract its weight. Result: **1, 2 and 4**.
+
+Time and space are **O(nW)**; O(W) space is enough for the value alone.
+
+## State and recurrence (slides 27 and 28) ⭐
+- **State**: what does each cell mean?
+- **Recurrence**: how is it computed from smaller cells?
+- **Base case**: where do we start?
+
+A wrong state makes everything after it wrong.
+
+## Notes on the slides
+- Slide 4 says F(50) makes about **25 million** calls. The real count is about **40 billion**.
+- Slide 11: the array needs size **n+1**, not n.
+- Slide 26: the correct initialisation is `dp[0][w] = 0` and `dp[i][0] = 0`; the indices are swapped in the code.
+
+## Exam tips
+- Likely questions: **fill the table**, then **trace back the solution**. Practise LCS and knapsack by hand.
+- Kadane starts at A[0], not 0, so it works when every number is negative.
+- Without overlapping subproblems, storing results does not help. That is the difference from merge sort.
+@terms
+البرمجة الديناميكية ¦ Dynamic programming (DP) ¦ حل المسألة بتقسيمها لمسائل فرعية متداخلة وتخزين نتائجها ¦ Solving a problem through overlapping subproblems whose results are stored ¦ 4
+المسائل الفرعية المتداخلة ¦ Overlapping subproblems ¦ نفس المسائل الفرعية تظهر أكثر من مرة ¦ The same subproblems appear repeatedly ¦ 4
+التخزين من الأعلى للأسفل ¦ Memoisation (top-down) ¦ ‏Recursion مع تخزين النتائج عند الحاجة ¦ Recursion that caches results on demand ¦ 8,10
+الجدولة من الأسفل للأعلى ¦ Tabulation (bottom-up) ¦ تعبئة جدول بالتكرار من الحالات الأساسية ¦ Filling a table iteratively from the base cases ¦ 8,11
+التسلسل الجزئي ¦ Subsequence ¦ رموز بنفس الترتيب لكن مو شرط متصلة ¦ Symbols in the same order, not necessarily consecutive ¦ 13
+السلسلة الجزئية ¦ Substring ¦ رموز متصلة من السلسلة ¦ A contiguous run of symbols ¦ 13
+أطول تسلسل مشترك ¦ Longest Common Subsequence (LCS) ¦ أطول Subsequence موجود في السلسلتين ¦ The longest subsequence present in both strings ¦ 13
+خوارزمية Kadane ¦ Kadane's algorithm ¦ تحسب أكبر مجموع لمصفوفة جزئية متصلة بـ O(n) ¦ Finds the maximum contiguous subarray sum in O(n) ¦ 22
+حقيبة 0/1 ¦ 0/1 knapsack ¦ تعظيم القيمة ضمن السعة وكل عنصر يؤخذ كاملاً أو يترك ¦ Maximising value within capacity with each item taken whole or not at all ¦ 23
+الحالة ¦ State ¦ تعريف المسألة الفرعية اللي تمثلها خلية DP ¦ The definition of the subproblem a DP cell represents ¦ 27
+العلاقة التكرارية ¦ Recurrence relation ¦ معادلة تحسب الحالة من حالات أصغر ¦ The equation computing a state from smaller states ¦ 28
+الحالة الأساسية ¦ Base case ¦ قيمة معروفة مباشرة يبدأ منها الحل ¦ A directly known value from which the solution starts ¦ 28
+التتبع للخلف ¦ Traceback ¦ الرجوع في الجدول من آخر خلية لاستخراج الحل نفسه ¦ Walking back from the last cell to recover the actual solution ¦ 19,25
+@cards
+وش شرطا استخدام DP؟ ¦ What two properties does DP require? ¦ ‏Optimal Substructure و Overlapping Subproblems ¦ Optimal substructure and overlapping subproblems ¦ 4
+وش الفرق بين DP و Divide and Conquer؟ ¦ How does DP differ from divide and conquer? ¦ المسائل الفرعية في DP متداخلة وتُخزن، وفي D&C مستقلة ¦ DP subproblems overlap and are stored; D&C subproblems are independent ¦ 5
+قارن Memoisation و Tabulation ¦ Compare memoisation and tabulation ¦ الأولى Recursive وتحسب عند الحاجة، والثانية Iterative تعبي الجدول بالترتيب وبدون call stack ¦ The first is recursive and on demand; the second is iterative, fills the table in order and needs no call stack ¦ 12
+وش علاقة LCS التكرارية؟ ¦ What is the LCS recurrence? ¦ عند التطابق: القطري + 1. وإلا: الأكبر من فوق أو يسار ¦ On a match: diagonal + 1. Otherwise: the larger of up and left ¦ 17
+وش قاعدة Kadane؟ ¦ What is Kadane's rule? ¦ ‏max_here = max(A[i], A[i] + max_here) ¦ max_here = max(A[i], A[i] + max_here) ¦ 22
+كيف تعرف أن العنصر i مأخوذ في Knapsack؟ ¦ How do you tell that item i was taken in knapsack? ¦ إذا dp[i][w] يختلف عن dp[i-1][w] ¦ dp[i][w] differs from dp[i-1][w] ¦ 25
+وش تعقيد 0/1 Knapsack بـ DP؟ ¦ What is the complexity of 0/1 knapsack with DP? ¦ ‏O(nW) وقتاً ومساحة ¦ O(nW) time and space ¦ 26
+وش الفرق بين Subsequence و Substring؟ ¦ Subsequence versus substring? ¦ الأول يحافظ على الترتيب وقد يقفز رموزاً، والثاني متصل ¦ A subsequence keeps order but may skip; a substring is contiguous ¦ 13
+كيف تصير مساحة Fibonacci ثابتة؟ ¦ How can Fibonacci use constant space? ¦ نحتفظ بآخر قيمتين فقط بدل الجدول كامل ¦ Keep only the last two values instead of the whole table ¦ 11
+@questions
+mcq 1 [4]
+Q: أي خاصية تميز DP عن Divide and Conquer؟ ¦ Which property distinguishes DP from divide and conquer?
+- تقسيم المسألة ¦ Splitting the problem ¦ الاثنين يقسمون. ¦ Both split.
++ تداخل المسائل الفرعية وتخزينها ¦ Overlapping subproblems that are stored
+- استخدام Recursion ¦ Using recursion ¦ ‏D&C يستخدمها أيضاً. ¦ D&C uses it as well.
+- الاختيار المحلي ¦ Local choice ¦ هذا Greedy. ¦ That is greedy.
+E: في D&C المسائل مستقلة فما فيه فائدة من التخزين. ¦ D&C subproblems are independent, so storing them does not help.
+mcq 2 [3,9]
+Q: عند حساب F(6) بـ Recursion عادي، كم مرة تنحسب F(3)؟ ¦ Computing F(6) with naïve recursion, how many times is F(3) evaluated?
+- 1 ¦ 1 ¦ هذا مع Memoisation. ¦ That is with memoisation.
+- 2 ¦ 2 ¦ هذا عدد مرات F(4). ¦ That is the count for F(4).
++ 3
+- 5 ¦ 5 ¦ هذا عدد مرات F(2). ¦ That is the count for F(2).
+E: مرة من F(5) مباشرة ومرة من كل F(4)، وعندنا F(4) مرتين. ¦ Once directly under F(5) and once under each of the two F(4) calls.
+mcq 1 [12]
+Q: أي عبارة تصف Tabulation؟ ¦ Which describes tabulation?
+- Recursive وتخزن عند الحاجة ¦ Recursive, caching on demand ¦ هذا Memoisation. ¦ That is memoisation.
++ Iterative وتعبي الجدول من الأصغر ¦ Iterative, filling the table from the smallest case
+- تحتاج call stack عميق ¦ Needs a deep call stack ¦ ما فيها Recursion. ¦ It has no recursion.
+- ما تحتاج حالات أساسية ¦ Needs no base cases ¦ تبدأ منها. ¦ It starts from them.
+E: ‏Bottom-Up بترتيب ثابت. ¦ Bottom-up in a fixed order.
+mcq 2 [13]
+Q: أي واحد Subsequence من ABCDE وليس Substring؟ ¦ Which is a subsequence of ABCDE but not a substring?
+- BCD ¦ BCD ¦ متصل فهو Substring أيضاً. ¦ It is contiguous, so also a substring.
+- CAB ¦ CAB ¦ الترتيب مختلف. ¦ The order is wrong.
++ ACE
+- AB ¦ AB ¦ متصل. ¦ It is contiguous.
+E: يحافظ على الترتيب ويقفز B و D. ¦ It keeps the order and skips B and D.
+scenario 3 [20]
+Q: كم طول LCS لـ X = "ACDBE" و Y = "ABCDE"؟ ¦ What is the LCS length of X = "ACDBE" and Y = "ABCDE"?
+- 3 ¦ 3 ¦ ‏ABE مشترك لكنه أقصر. ¦ ABE is common but shorter.
++ 4
+- 5 ¦ 5 ¦ السلسلتان مختلفتان في موقع B. ¦ The strings differ in B's position.
+- 2 ¦ 2 ¦ فيه أطول من كذا. ¦ Longer ones exist.
+E: ‏ACDE. ¦ ACDE.
+mcq 2 [17]
+Q: في جدول LCS، إذا x[i] يساوي y[j] فالقيمة: ¦ In the LCS table, if x[i] equals y[j], the value is:
+- max(فوق، يسار) ¦ max(up, left) ¦ هذا عند عدم التطابق. ¦ That is for a mismatch.
+- فوق + 1 ¦ up + 1 ¦ قد يعد نفس الرمز مرتين. ¦ That could count a symbol twice.
++ القطري + 1 ¦ diagonal + 1
+- القطري ¦ diagonal ¦ لازم نحسب الرمز المتطابق. ¦ The matching symbol must be counted.
+E: الرمز يُضاف لأفضل حل قبله في السلسلتين. ¦ The symbol extends the best solution before it in both strings.
+scenario 3 [17,18]
+Q: ‏X = "ab" و Y = "ba". كم قيمة آخر خلية في جدول LCS؟ ¦ X = "ab" and Y = "ba". What is the last cell of the LCS table?
+- 0 ¦ 0 ¦ فيه رمز واحد مشترك على الأقل. ¦ At least one symbol is common.
++ 1
+- 2 ¦ 2 ¦ الترتيب معكوس. ¦ The order is reversed.
+- 3 ¦ 3 ¦ ما يتجاوز طول أقصر سلسلة. ¦ It cannot exceed the shorter length.
+E: إما a أو b، وما يمكن الاثنين بنفس الترتيب. ¦ Either a or b, but not both in the same order.
+scenario 3 [22]
+Q: طبق Kadane على [3, -5, 4, 2, -1]. كم أكبر مجموع؟ ¦ Apply Kadane to [3, -5, 4, 2, -1]. What is the maximum sum?
+- 3 ¦ 3 ¦ ‏4 + 2 أكبر. ¦ 4 + 2 is larger.
+- 5 ¦ 5 ¦ إضافة -1 تنقص المجموع. ¦ Including -1 lowers the sum.
++ 6
+- 4 ¦ 4 ¦ إضافة 2 تزيده. ¦ Adding 2 increases it.
+E: ‏max_here: ‏3, -2, 4, 6, 5 وأكبرها 6. ¦ max_here is 3, -2, 4, 6, 5, so the maximum is 6.
+mcq 2 [22]
+Q: كم max_here في Kadane إذا كان السابق -2 والعنصر الحالي 4؟ ¦ In Kadane, what is max_here if the previous value is -2 and the current element is 4?
+- 2 ¦ 2 ¦ نبدأ من جديد لأن السابق سالب. ¦ We restart because the previous sum is negative.
++ 4
+- -2 ¦ -2 ¦ لازم يشمل العنصر الحالي. ¦ It must include the current element.
+- 6 ¦ 6 ¦ السابق سالب فما يزيد. ¦ The previous value is negative.
+E: ‏max(4, 4 + (-2)) = 4. ¦ max(4, 4 + (-2)) = 4.
+scenario 3 [24]
+Q: في جدول المحاضرة، dp[3][5] = 32 و dp[3][3] = 22. العنصر 4 وزنه 2 وقيمته 15. كم dp[4][5]؟ ¦ In the lecture table dp[3][5] = 32 and dp[3][3] = 22. Item 4 has weight 2 and value 15. What is dp[4][5]?
+- 32 ¦ 32 ¦ أخذ العنصر أفضل. ¦ Taking the item is better.
+- 47 ¦ 47 ¦ لازم ننقص الوزن من السعة أولاً. ¦ The weight must be subtracted from the capacity first.
++ 37
+- 22 ¦ 22 ¦ نسيت قيمة العنصر 4. ¦ That omits item 4's value.
+E: ‏max(32, 15 + 22) = 37. ¦ max(32, 15 + 22) = 37.
+mcq 2 [25]
+Q: في التتبع للخلف، dp[3][3] = 22 و dp[2][3] = 22. وش نستنتج؟ ¦ During traceback, dp[3][3] = 22 and dp[2][3] = 22. What follows?
++ نتجاوز العنصر 3 وننتقل للصف 2 ¦ Skip item 3 and move to row 2
+- العنصر 3 مأخوذ ¦ Item 3 was taken ¦ هذا نستنتجه إذا اختلفت القيمتان. ¦ We conclude that when the values differ.
+- العنصر 2 ما أُخذ ¦ Item 2 was not taken ¦ نعرف هذا بمقارنة الصفين 2 و 1. ¦ That needs rows 2 and 1.
+- وصلنا للنهاية ¦ We are finished ¦ لسا i و w أكبر من صفر. ¦ i and w are still above zero.
+E: القيمة ما تحسنت بإضافته، فننتقل للصف اللي فوقه. ¦ Adding it improved nothing, so move up one row.
+mcq 2 [26]
+Q: وش تعقيد وقت 0/1 Knapsack بـ DP؟ ¦ What is the DP time complexity of 0/1 knapsack?
+- O(n log n) ¦ O(n log n) ¦ هذا Fractional بـ Greedy. ¦ That is greedy fractional knapsack.
+- O(2ⁿ) ¦ O(2ⁿ) ¦ هذا فحص كل المجموعات. ¦ That is checking every subset.
+- O(n²) ¦ O(n²) ¦ البعد الثاني هو السعة. ¦ The second dimension is the capacity.
++ O(nW)
+E: عدد خلايا الجدول n × W وكل خلية O(1). ¦ The table has n × W cells at O(1) each.
+tf 2 [6] F
+Q: ‏DP تحتاج Greedy-Choice Property. ¦ DP requires the greedy-choice property.
+W: ‏DP تقارن كل الخيارات وتخزن الأفضل. ¦ DP compares all options and stores the best.
+E: تحتاج Optimal Substructure و Overlapping Subproblems. ¦ It needs optimal substructure and overlapping subproblems.
+mcq 2 [27,28]
+Q: وش معنى State في max_here[i]؟ ¦ What is the state max_here[i]?
+- أكبر مجموع في المصفوفة كلها ¦ The largest sum in the whole array ¦ هذا max_total. ¦ That is max_total.
++ أكبر مجموع لمصفوفة جزئية تنتهي عند i ¦ The largest sum of a subarray ending exactly at i
+- مجموع أول i عناصر ¦ The sum of the first i elements ¦ قد نبدأ من منتصف المصفوفة. ¦ The subarray may start later.
+- أكبر عنصر حتى i ¦ The largest element up to i ¦ نحسب مجموعاً وليس عنصراً. ¦ It is a sum, not an element.
+E: لازم تنتهي عند i عشان نقدر نمدها بالعنصر التالي. ¦ It must end at i so the next element can extend it.
+mcq 1 [7]
+Q: أي مسألة يحلها Greedy وما تحتاج DP؟ ¦ Which is solved by greedy without DP?
+- 0/1 Knapsack ¦ 0/1 knapsack ¦ ‏Greedy يفشل معها. ¦ Greedy fails on it.
+- LCS ¦ LCS ¦ تحتاج مقارنة الخيارات. ¦ It must compare options.
++ Activity Selection ¦ Activity selection
+- Fibonacci ¦ Fibonacci ¦ المثال الأساسي على DP. ¦ The basic DP example.
+E: قاعدة أبكر نهاية مثالية دائماً. ¦ The earliest-finish rule is always optimal.

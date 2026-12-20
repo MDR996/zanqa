@@ -1,0 +1,409 @@
+@chapter pl:ch04 ¦ Lecture04-Data-Types-Part-3.pdf ¦ أنواع البيانات 3: Union والمجموعات والمؤشرات ¦ Data Types 3: Unions, Sets and Pointers
+@ar
+# أنواع البيانات 3: Union والهياكل والمجموعات والمؤشرات
+
+## الاتحاد (Union) (شرائح 3 إلى 11)
+- **Union**: نوع تخزن متغيراته **أنواعاً مختلفة في أوقات مختلفة**. كل الأعضاء يشتركون في **نفس عنوان البداية**.
+- الفرق عن السجل: السجل يخزن كل الحقول **معاً**، والـ Union يخزن **قيمة وحدة فقط** في اللحظة.
+- الهدف: التعامل مع عناصر مختلفة بواجهة وحدة **بدون هدر ذاكرة**، مثل جدول الثوابت في المترجم.
+- سؤال التصميم الأساسي: **هل يُفحص النوع عند استخدام قيمة الـ Union، وكيف؟**
+
+### Free مقابل Discriminated ⭐
+| | Free union | Discriminated (Tagged) union |
+|---|---|---|
+| فحص النوع | **لا يوجد** | موجود |
+| فيه Tag؟ | لا | نعم، يسجل النوع الحالي |
+| اللغات | C و C++ | ALGOL 68 (الأولى)، ML، Haskell، F# |
+| الأمان | ضعيف | عالي |
+
+**مثال Free union في C:**
+```
+union flexType { int intEl; float floatEl; };
+union flexType el1;
+float x;
+el1.intEl = 27;
+x = el1.floatEl;   // bits of 27 read as float
+```
+النظام ما يعرف النوع الحالي لـ `el1`، فتطلع قيمة بلا معنى.
+
+**تنبيه على الشريحة 6:** السطر الأخير مكتوب فيها `x = el1.intEl`. في C الفعلية هذا السطر يحوّل 27 إلى 27.0 بشكل سليم. المشكلة اللي تشرحها الشريحة تظهر لما تقرأ `el1.floatEl`.
+
+**مثال F#:**
+```
+type intReal =
+  | IntValue of int
+  | RealValue of float;;
+let ir1 = IntValue 17;;
+```
+`IntValue` و `RealValue` هي **Type constructors**، والوصول يكون بـ Pattern matching.
+
+### التنفيذ والتقييم
+- **حجم الـ Union = حجم أكبر عضو**. وفي Discriminated يُضاف مكان للـ tag مع الحشو (Padding).
+- **Strongly typed**: كل أخطاء الأنواع تُكتشف **دائماً**، وقت الترجمة أو التشغيل.
+- C و C++ **ليست** Strongly typed بسبب Free unions. أما ML و F# فهي Strongly typed.
+- Java و C# **ما فيها Union** أصلاً، لأن الأمان أهم.
+
+## الهياكل (Structures) (شرائح 12 إلى 17)
+- عناصر تُحدَّد **بالأسماء** ويُوصل لها بـ**إزاحة (Offset)** من العنوان الأساسي، وغالباً غير متجانسة.
+- أول ظهور في **COBOL (1960)**، ثم `struct` في C، و `record` في Pascal و Ada، وهي أصل الأصناف في OOP.
+- أسئلة التصميم: صياغة الوصول، والإشارات المختصرة، والعمليات على الهيكل كاملاً، و Value أو Reference.
+
+```
+Address(record.field) = Base_Address + Static_Offset(field)
+```
+- الواصف وقت الترجمة يكفي، و**ما نحتاج واصف وقت التشغيل** في اللغات ثابتة الأنواع.
+- **الميزة**: موثوقية، وصفر حسابات عناوين وقت التشغيل. **القيد**: ما تقدر تفهرسها بمتغير حلقة.
+- **Structure type equivalence**: متغيرين متوافقين إذا تطابق تمثيلهما الداخلي.
+
+## المجموعات (Sets) (شرائح 18 إلى 23)
+- مجموعة **متجانسة وغير مرتبة وبدون تكرار**. نوع Set على T يمثل **Power set**، يعني كل المجموعات الجزئية الممكنة.
+
+| العملية | الرمز | Pascal |
+|---|---|---|
+| Union | ∪ | `+` |
+| Intersection | ∩ | `*` |
+| Difference | − | `-` |
+| Membership | ∈ | `in` |
+
+**Symmetric difference (Δ)**: العناصر الموجودة في إحدى المجموعتين **مو في الثنتين**.
+
+**مثال:** s1 = [Mon, Wed, Fri] و s2 = [Wed, Thu, Fri]
+- `s1 + s2` = [Mon, Wed, Thu, Fri]
+- `s1 * s2` = [Wed, Fri]
+- `s1 - s2` = [Mon]
+
+**Pascal**: العناصر لازم تكون من **نوع ترتيبي**، والحجم محدود غالباً (32 أو 64 أو 256) ليناسب كلمة المعالج، لكنها سريعة جداً.
+
+| | Hash set | Tree set |
+|---|---|---|
+| البنية | جدول تجزئة | شجرة بحث متوازنة (Red-Black) |
+| أمثلة | Python, Java | `std::set` في C++ |
+| الترتيب | غير مرتب | مرتب تلقائياً |
+| الوقت | متوسط O(1) | مضمون O(log N) |
+
+## المؤشرات (Pointers) (شرائح 24 إلى 33)
+- **المؤشر**: قيمته عنوان ذاكرة أو **nil**. استخداماته: **العنونة غير المباشرة** و**إدارة الذاكرة الديناميكية**.
+- **العمليتان الأساسيتان**: الإسناد (ربط المؤشر بعنوان)، و **Dereferencing** (الوصول للقيمة).
+
+```
+int count, init = 206;
+int *ptr = &init;
+count = *ptr;        // count = 206
+p->age;              // same as (*p).age
+```
+في C الـ dereferencing **صريح**، وفي Java و C# **ضمني**.
+
+**Pointer arithmetic في C:** ‏`*(p+5)` تساوي `stuff[5]` وتساوي `p[5]`.
+
+**void \***: يشير لأي نوع، لكن **ما تقدر تعمل له dereference** مباشرة.
+
+### مشاكل المؤشرات ⭐
+| | Dangling pointer | Lost heap variable |
+|---|---|---|
+| المعنى | مؤشر لذاكرة **تم تحريرها** | ذاكرة محجوزة **ما أحد يوصل لها** |
+| السبب | `delete` مع بقاء مؤشر آخر | تغيير المؤشر قبل التحرير |
+| النتيجة | بيانات فاسدة | Memory leak |
+
+```
+int *p1 = new int[100];
+p1 = new int[100];   // first block is lost
+```
+
+### المراجع (References)
+- C++: نوع خاص من المؤشرات يُستخدم أساساً **لمعاملات الدوال**.
+- Java: المراجع **حلت محل المؤشرات كلياً**، وتشير لكائنات مو عناوين.
+- C#: فيها **الاثنين**.
+
+## حلول Dangling pointers (شريحة 34) ⭐
+- **Tombstone**: خلية إضافية في الـ heap تشير للمتغير، والمؤشر يشير للـ tombstone. عند التحرير تبقى الخلية وقيمتها **nil**. **مكلفة في الوقت والمساحة**.
+- **Locks-and-keys**: المؤشر = زوج (key, address)، والمتغير معه lock. ينجح الوصول إذا **تطابق المفتاح مع القفل**.
+
+## إدارة الـ Heap وجمع المهملات (شرائح 35 إلى 39)
+| | Reference counter | Mark-sweep |
+|---|---|---|
+| الأسلوب | **Eager**: تدريجي | **Lazy**: لما تخلص الذاكرة المتاحة |
+| الفكرة | عداد لكل خلية بعدد المؤشرات عليها | علّم كل ما يمكن الوصول له واسترجع الباقي |
+| الميزة | لا تأخير كبير في التطبيق | يتعامل مع الدوائر |
+| العيب | مساحة ووقت، و**الدوائر (Circular)** | تأخير كبير عند التشغيل |
+
+**خطوات Mark-sweep:**
+1. كل الخلايا تُعلَّم كمهملات.
+2. تتبع كل المؤشرات، وعلّم الخلايا الواصلة كغير مهملات.
+3. رجّع المهملات لقائمة المتاح.
+
+**Incremental mark-sweep** يشتغل مرات أكثر فيقلل التأخير. والخلايا **متغيرة الحجم** أصعب، لكن أغلب اللغات تحتاجها.
+
+## نصائح للاختبار / Exam tips
+- حجم الـ Union = **أكبر** عضو، وحجم الهيكل = **مجموع** الأعضاء مع الحشو.
+- Dangling = مؤشر بدون ذاكرة صالحة. Garbage = ذاكرة بدون مؤشر.
+- Reference counter يفشل مع القوائم الدائرية لأن العداد ما يوصل صفر.
+- في Pascal الرمز `*` يعني **تقاطع**.
+@en
+# Data Types 3: Unions, Structures, Sets and Pointers
+
+## Unions (slides 3 to 11)
+- A **union** may store values of **different types at different times**. All members share the **same starting address**.
+- A record stores all fields **at once**; a union stores **only one variant** at a time.
+- Motivation: handle heterogeneous items through one interface **without wasting memory**, such as a compiler's constant table.
+- Core design issue: **should references to union values be type checked, and how?**
+
+### Free vs. discriminated
+| | Free union | Discriminated (tagged) union |
+|---|---|---|
+| Type checking | **None** | Yes |
+| Tag | No | Yes, records the current type |
+| Languages | C, C++ | ALGOL 68 (first), ML, Haskell, F# |
+| Safety | Weak | High |
+
+**Free union in C:**
+```
+union flexType { int intEl; float floatEl; };
+union flexType el1;
+float x;
+el1.intEl = 27;
+x = el1.floatEl;   // bits of 27 read as float
+```
+The system cannot tell the current type of `el1`, so the result is meaningless.
+
+**Note on slide 6:** its last line is written `x = el1.intEl`. In real C that line correctly converts 27 to 27.0. The problem the slide describes appears when you read `el1.floatEl`.
+
+**F# example:**
+```
+type intReal =
+  | IntValue of int
+  | RealValue of float;;
+let ir1 = IntValue 17;;
+```
+`IntValue` and `RealValue` are **type constructors**; values are accessed with pattern matching.
+
+### Implementation and evaluation
+- **Union size = size of the largest variant**. Discriminated unions add space for the tag plus padding.
+- **Strongly typed**: type errors are **always** detected, at compile time or run time.
+- C and C++ are **not** strongly typed because of free unions. ML and F# are.
+- Java and C# have **no unions**.
+
+## Structures (slides 12 to 17)
+- Components are identified **by name** and accessed by **offset** from the base address; usually heterogeneous.
+- First in **COBOL (1960)**, then `struct` in C and `record` in Pascal and Ada; the ancestor of OOP classes.
+- Design issues: access syntax, elliptical references, whole-unit operations, value vs. reference semantics.
+
+```
+Address(record.field) = Base_Address + Static_Offset(field)
+```
+- A compile-time descriptor is enough; **no run-time descriptor** in statically typed languages.
+- **Strength**: reliable, no run-time address arithmetic. **Limitation**: cannot be indexed with a loop variable.
+- **Structure type equivalence**: two variables are compatible if their internal representations match.
+
+## Sets (slides 18 to 23)
+- **Homogeneous, unordered, no duplicates**. A set type over T represents the **power set** of T.
+
+| Operation | Symbol | Pascal |
+|---|---|---|
+| Union | ∪ | `+` |
+| Intersection | ∩ | `*` |
+| Difference | − | `-` |
+| Membership | ∈ | `in` |
+
+**Symmetric difference (Δ)**: elements in either set but **not in both**.
+
+**Example:** s1 = [Mon, Wed, Fri], s2 = [Wed, Thu, Fri]
+- `s1 + s2` = [Mon, Wed, Thu, Fri]
+- `s1 * s2` = [Wed, Fri]
+- `s1 - s2` = [Mon]
+
+**Pascal**: base types must be **ordinal** and size is often capped (32, 64 or 256), but operations are very fast.
+
+| | Hash set | Tree set |
+|---|---|---|
+| Structure | Hash table | Balanced search tree (Red-Black) |
+| Examples | Python, Java | C++ `std::set` |
+| Order | Unordered | Automatically sorted |
+| Time | Average O(1) | Guaranteed O(log N) |
+
+## Pointers (slides 24 to 33)
+- A **pointer** holds a memory address or **nil**. Uses: **indirect addressing** and **dynamic memory management**.
+- **Two fundamental operations**: assignment and **dereferencing**.
+
+```
+int count, init = 206;
+int *ptr = &init;
+count = *ptr;        // count = 206
+p->age;              // same as (*p).age
+```
+Dereferencing is **explicit** in C and **implicit** in Java and C#.
+
+**Pointer arithmetic in C:** `*(p+5)` equals `stuff[5]` and `p[5]`.
+
+**void \*** can point to any type but **cannot be dereferenced**.
+
+### Pointer problems
+| | Dangling pointer | Lost heap variable |
+|---|---|---|
+| Meaning | Points to **deallocated** memory | Allocated memory **nobody can reach** |
+| Cause | `delete` while an alias remains | Reassigning the pointer before freeing |
+| Result | Corrupted data | Memory leak |
+
+```
+int *p1 = new int[100];
+p1 = new int[100];   // first block is lost
+```
+
+### References
+- C++: a special pointer type used primarily for **formal parameters**.
+- Java: references **replace pointers entirely** and refer to objects, not addresses.
+- C#: has **both**.
+
+## Solving dangling pointers (slide 34)
+- **Tombstone**: an extra heap cell that points to the variable; pointers point only at tombstones. On deallocation it stays, set to **nil**. **Costly in time and space**.
+- **Locks-and-keys**: a pointer is a (key, address) pair and the variable carries a lock. Access succeeds if the **key matches the lock**.
+
+## Heap management and garbage collection (slides 35 to 39)
+| | Reference counter | Mark-sweep |
+|---|---|---|
+| Approach | **Eager**: gradual | **Lazy**: when available space runs out |
+| Idea | Each cell counts the pointers to it | Mark everything reachable, reclaim the rest |
+| Advantage | No significant delays | Handles circular structures |
+| Disadvantage | Space, time and **circular** cells | Significant delays when it runs |
+
+**Mark-sweep steps:**
+1. Set all cells to garbage.
+2. Trace all pointers and mark reachable cells as not garbage.
+3. Return garbage cells to the available list.
+
+**Incremental mark-sweep** runs more often to reduce delays. **Variable-size cells** are harder but required by most languages.
+
+## Exam tips
+- Union size = the **largest** member; structure size = the **sum** of members plus padding.
+- Dangling = a pointer without valid memory. Garbage = memory without a pointer.
+- Reference counting fails on circular lists because counts never reach zero.
+- In Pascal, `*` on sets means **intersection**.
+@terms
+الاتحاد (Union) ¦ Union ¦ نوع يمكن لمتغيراته تخزين أنواع مختلفة في أوقات مختلفة من التنفيذ. ¦ A type whose variables may store values of different types at different times. ¦ 3
+Free union ¦ Free union ¦ اتحاد بدون دعم من اللغة لفحص الأنواع، كما في C و C++. ¦ A union with no language support for type checking, as in C and C++. ¦ 6
+Discriminated union ¦ Discriminated (tagged) union ¦ اتحاد يحتوي مؤشر نوع (Tag) يسجل نوع القيمة الحالية. ¦ A union that contains a tag recording the type of the current value. ¦ 7
+Strongly typed ¦ Strongly typed language ¦ لغة تُكتشف فيها أخطاء الأنواع دائماً، وقت الترجمة أو التشغيل. ¦ A language in which type errors are always detected, at compile time or run time. ¦ 10
+الهيكل (Structure) ¦ Structure ¦ عناصر تُحدَّد بالأسماء ويُوصل لها بإزاحات من العنوان الأساسي. ¦ An aggregate whose components are identified by name and accessed via offsets from the base address. ¦ 12
+المجموعة (Set) ¦ Set type ¦ نوع يمثل مجموعات غير مرتبة من عناصر مميزة من نوع أساسي واحد. ¦ A type representing unordered collections of distinct elements of one base type. ¦ 18
+المؤشر (Pointer) ¦ Pointer ¦ متغير قيمه عناوين ذاكرة والقيمة الخاصة nil. ¦ A variable whose values are memory addresses and the special value nil. ¦ 24
+Dereferencing ¦ Dereferencing ¦ الوصول لمحتوى الخلية اللي يشير لها المؤشر. ¦ Accessing the contents of the cell a pointer points to. ¦ 26
+Dangling pointer ¦ Dangling pointer ¦ مؤشر يحمل عنوان متغير heap-dynamic تم تحريره. ¦ A pointer containing the address of a heap-dynamic variable that has been deallocated. ¦ 28
+Garbage ¦ Lost heap-dynamic variable (garbage) ¦ متغير محجوز في الـ heap لا يستطيع البرنامج الوصول له. ¦ An allocated heap variable no longer accessible to the program. ¦ 28
+Reference type ¦ Reference type ¦ يشير إلى كائن بدل عنوان، وحل محل المؤشرات في Java. ¦ Refers to an object rather than an address; replaces pointers in Java. ¦ 31
+Tombstone ¦ Tombstone ¦ خلية إضافية تشير للمتغير وتصير nil عند تحريره. ¦ An extra heap cell that points to the variable and is set to nil when it is deallocated. ¦ 34
+Locks-and-keys ¦ Locks-and-keys ¦ تمثيل المؤشر كزوج (key, address) ومقارنة المفتاح بقفل المتغير. ¦ Representing pointers as (key, address) pairs checked against the variable's lock. ¦ 34
+Reference counter ¦ Reference counter ¦ عداد في كل خلية لعدد المؤشرات عليها، وتُسترجع الخلية عند الصفر. ¦ A counter in each cell of the pointers to it; the cell is reclaimed at zero. ¦ 36
+Mark-sweep ¦ Mark-sweep ¦ تعليم الخلايا الممكن الوصول لها ثم استرجاع الباقي. ¦ Marking the reachable cells and then reclaiming all the others. ¦ 37
+@cards
+كيف يُحسب حجم الـ Union؟ ¦ How is a union's size determined? ¦ بحجم أكبر عضو، ويُضاف الـ tag في Discriminated. ¦ By its largest variant, plus the tag in discriminated unions. ¦ 9
+ليش C ليست Strongly typed؟ ¦ Why is C not strongly typed? ¦ لأن فيها Free unions بدون فحص أنواع. ¦ Because it has free unions without type checking. ¦ 10
+ما الفرق بين Dangling pointer و Garbage؟ ¦ Dangling pointer vs. garbage? ¦ الأول مؤشر لذاكرة محررة، والثاني ذاكرة محجوزة لا يصل لها أحد. ¦ The first points to freed memory; the second is allocated memory nobody can reach. ¦ 28
+ما حلول مشكلة Dangling pointer؟ ¦ What are the solutions to the dangling pointer problem? ¦ Tombstones و Locks-and-keys. ¦ Tombstones and locks-and-keys. ¦ 34
+ما خطوات Mark-sweep الثلاث؟ ¦ What are the three mark-sweep steps? ¦ علّم الكل كمهملات، ثم تتبع المؤشرات وعلّم الواصل، ثم استرجع الباقي. ¦ Mark all as garbage, trace pointers and mark reachable cells, reclaim the rest. ¦ 37
+ما أكبر مشكلة في Reference counters؟ ¦ What is the main weakness of reference counters? ¦ الخلايا المتصلة دائرياً، مع تكلفة المساحة والوقت. ¦ Circularly connected cells, plus space and time costs. ¦ 36
+ما معاملات المجموعات في Pascal؟ ¦ What are Pascal's set operators? ¦ + اتحاد، * تقاطع، - فرق، in انتماء. ¦ + union, * intersection, - difference, in membership. ¦ 21
+قارن Hash set مع Tree set. ¦ Compare hash sets and tree sets. ¦ Hash: متوسط O(1) وغير مرتب. Tree: مضمون O(log N) ومرتب. ¦ Hash: average O(1), unordered. Tree: guaranteed O(log N), sorted. ¦ 22
+كيف تختلف المراجع بين Java و C#؟ ¦ How do Java and C# differ on references? ¦ Java فيها مراجع فقط، و C# فيها مراجع ومؤشرات. ¦ Java has only references; C# has both references and pointers. ¦ 31
+@questions
+code 2 [9]
+Q: إذا كان int = 4 bytes و double = 8 bytes و char = 1 byte، فما حجم هذا النوع؟\n```\nunion U { int a; double b; char c; };\n``` ¦ If int is 4 bytes, double is 8 and char is 1, how large is this type?\n```\nunion U { int a; double b; char c; };\n```
+- 13 bytes ¦ 13 bytes ¦ هذا مجموع الأعضاء، وهو منطق الهيكل. ¦ That is the sum, which is how structures work.
+- 4 bytes ¦ 4 bytes ¦ لا تكفي لتخزين double. ¦ It cannot hold the double.
++ 8 bytes
+- 1 byte ¦ 1 byte ¦ هذا أصغر عضو. ¦ That is the smallest member.
+E: كل الأعضاء يشتركون في نفس المكان، فيكفي حجم الأكبر. ¦ All members share the same space, so the largest one decides.
+mcq 1 [7]
+Q: أي لغة عالية المستوى وفرت Discriminated unions أولاً؟ ¦ Which high-level language was the first to provide discriminated unions?
+- C ¦ C ¦ C فيها Free unions. ¦ C has free unions.
+- Java ¦ Java ¦ Java لا تحتوي Union. ¦ Java has no unions.
+- COBOL ¦ COBOL ¦ COBOL أول من قدم السجلات. ¦ COBOL introduced records.
++ ALGOL 68
+E: ثم تبعتها ML و Haskell و F#. ¦ ML, Haskell and F# support them today.
+mcq 2 [10]
+Q: لماذا لا تعتبر C و C++ لغات Strongly typed؟ ¦ Why are C and C++ not considered strongly typed?
++ لأن Free unions بدون فحص أنواع ¦ Their free unions are not type checked
+- لأنها لا تدعم الأصناف ¦ They lack classes ¦ C++ تدعم الأصناف، والأصناف ليست المعيار. ¦ C++ has classes, and that is not the criterion.
+- لأنها مفسّرة ¦ They are interpreted ¦ هي لغات مترجمة. ¦ They are compiled.
+- لأنها بدون مصفوفات ¦ They have no arrays ¦ فيها مصفوفات. ¦ They do have arrays.
+E: لا تُكتشف كل أخطاء الأنواع بوجودها. ¦ Some type errors go undetected because of them.
+code 2 [21]
+Q: في Pascal: s1 = [Mon, Wed, Fri] و s2 = [Wed, Thu, Fri]. ما ناتج s1 * s2؟ ¦ In Pascal, s1 = [Mon, Wed, Fri] and s2 = [Wed, Thu, Fri]. What is s1 * s2?
+- [Mon, Wed, Thu, Fri] ¦ [Mon, Wed, Thu, Fri] ¦ هذا ناتج الاتحاد s1 + s2. ¦ That is the union, s1 + s2.
+- [Mon] ¦ [Mon] ¦ هذا ناتج الفرق s1 - s2. ¦ That is the difference, s1 - s2.
++ [Wed, Fri]
+- [Mon, Thu] ¦ [Mon, Thu] ¦ هذا الفرق المتماثل. ¦ That is the symmetric difference.
+E: الرمز * يعني التقاطع. ¦ The * operator means intersection.
+mcq 2 [22]
+Q: أي بنية تضمن O(log N) وتبقي العناصر مرتبة؟ ¦ Which structure guarantees O(log N) and keeps elements sorted?
+- Hash set ¦ Hash set ¦ متوسطها O(1) لكنها غير مرتبة. ¦ It averages O(1) but is unordered.
++ Tree set
+- Pascal set ¦ Pascal set ¦ متجه bits محدود الحجم. ¦ It is a bounded bit vector.
+- Free union ¦ Free union ¦ ليست مجموعة عناصر. ¦ It is not a collection.
+E: مثل std::set في C++ المبنية على شجرة متوازنة. ¦ For example C++ std::set, built on a balanced tree.
+code 2 [28]
+Q: وش المشكلة في هذا الكود؟\n```\nint *p = new int[50];\np = new int[50];\n``` ¦ What is the problem in this code?\n```\nint *p = new int[50];\np = new int[50];\n```
+- Dangling pointer ¦ Dangling pointer ¦ لم تُحرَّر أي ذاكرة هنا. ¦ Nothing has been deallocated here.
+- خطأ ترجمة ¦ A compile error ¦ الكود صحيح نحوياً. ¦ The code is syntactically valid.
+- خطأ مدى فهرس ¦ An index range error ¦ لا يوجد وصول بفهرس. ¦ No element is accessed.
++ تسرب ذاكرة لأن الكتلة الأولى ضاعت ¦ A memory leak, because the first block is lost
+E: ما بقي أي مؤشر على الكتلة الأولى. ¦ No pointer refers to the first block any more.
+code 2 [28]
+Q: بعد هذا الكود، وش حالة q؟\n```\nint *p = new int;\nint *q = p;\ndelete p;\n``` ¦ After this code, what is q?\n```\nint *p = new int;\nint *q = p;\ndelete p;\n```
++ Dangling pointer
+- nil ¦ nil ¦ ‏delete لا يغير قيمة q. ¦ delete does not change q.
+- مؤشر صالح ¦ A valid pointer ¦ الذاكرة تحررت عن طريق p. ¦ The memory was freed through p.
+- Garbage ¦ Garbage ¦ الـ Garbage ذاكرة محجوزة بلا مؤشر، وهنا العكس. ¦ Garbage is memory without a pointer; this is the opposite.
+E: الاسمين لنفس الذاكرة، وتحريرها من أحدهما يترك الآخر معلقاً. ¦ Both alias the same memory, so freeing it leaves the other dangling.
+mcq 3 [34]
+Q: في طريقة Tombstone، وش يصير عند تحرير المتغير؟ ¦ In the tombstone approach, what happens when the variable is deallocated?
+- تُحذف كل المؤشرات ¦ All pointers are deleted ¦ المؤشرات تبقى وتشير للـ tombstone. ¦ The pointers remain, pointing at the tombstone.
+- يزيد العداد بواحد ¦ A counter is incremented ¦ العداد في Reference counters. ¦ Counters belong to reference counting.
++ تبقى الـ tombstone وقيمتها nil ¦ The tombstone remains and is set to nil
+- يتغير المفتاح في المؤشر ¦ The pointer's key changes ¦ المفاتيح في Locks-and-keys. ¦ Keys belong to locks-and-keys.
+E: أي وصول لاحق يلاقي nil بدل ذاكرة فاسدة. ¦ Later accesses find nil instead of invalid memory.
+mcq 2 [35,36]
+Q: ما الميزة الأساسية لـ Reference counters؟ ¦ What is the main advantage of reference counters?
+- لا تحتاج مساحة ¦ They need no space ¦ تحتاج عداداً في كل خلية. ¦ They need a counter in every cell.
++ تدريجية فلا تسبب تأخيراً كبيراً ¦ They are incremental, so they avoid significant delays
+- تتعامل مع الدوائر بسهولة ¦ They handle circular cells easily ¦ الدوائر هي نقطة ضعفها. ¦ Circular structures are their weakness.
+- تعمل فقط عند امتلاء الذاكرة ¦ They run only when memory is exhausted ¦ هذا وصف Mark-sweep. ¦ That describes mark-sweep.
+E: لأنها Eager، تسترجع الخلايا أولاً بأول. ¦ Being eager, they reclaim cells as they go.
+mcq 2 [31]
+Q: أي لغة فيها مراجع ومؤشرات معاً بشكل يجمع Java و C++؟ ¦ Which language includes both the references of Java and the pointers of C++?
+- Java ¦ Java ¦ مراجع فقط. ¦ It has only references.
+- Pascal ¦ Pascal ¦ لم تُذكر بهذا الوصف. ¦ It is not described this way.
+- ML ¦ ML ¦ ذُكرت مع Discriminated unions. ¦ It was mentioned for discriminated unions.
++ C#
+E: ذكرت المحاضرة هذا عن C# تحديداً. ¦ The lecture states this about C# specifically.
+code 1 [30]
+Q: إذا كان p = stuff (مصفوفة float)، فماذا تساوي *(p+3)؟ ¦ If p = stuff (a float array), what is *(p+3) equivalent to?
+- stuff[0] + 3 ¦ stuff[0] + 3 ¦ هذي *p + 3 بدون أقواس. ¦ That would be *p + 3.
++ stuff[3]
+- &stuff[3] ¦ &stuff[3] ¦ هذا العنوان p+3 قبل الـ dereference. ¦ That is p+3 before dereferencing.
+- stuff[4] ¦ stuff[4] ¦ الفهرسة تبدأ من 0. ¦ Indexing starts at 0.
+E: ‏*(p+i) تساوي stuff[i] و p[i]. ¦ *(p+i) is equivalent to stuff[i] and p[i].
+tf 1 [3] F
+Q: الـ Union يخزن قيم كل أعضائه في نفس الوقت. ¦ A union stores the values of all its members at the same time.
+W: هذا وصف السجل (Record). ¦ That describes a record.
+E: قيمة وحدة فقط في كل لحظة. ¦ Only one variant occupies the space at any instant.
+tf 2 [15] T
+Q: في اللغات ثابتة الأنواع، الهياكل لا تحتاج واصفاً وقت التشغيل. ¦ In statically typed languages, structures need no run-time descriptor.
+W: الإزاحات محسوبة وقت الترجمة. ¦ Offsets are computed at compile time.
+E: كل وصول يتحول لإزاحة مباشرة. ¦ Every field access becomes a direct displacement.
+tf 2 [29] F
+Q: يمكن عمل dereference مباشر لمؤشر من نوع void *. ¦ A void * pointer can be dereferenced directly.
+W: النوع غير معروف، فما يُعرف كم byte يُقرأ. ¦ The type is unknown, so the size to read is unknown.
+E: يشير لأي نوع لكن لا يمكن عمل dereference له. ¦ It can point to any type but cannot be dereferenced.
+fill 2 [34]
+Q: تمثيل المؤشر كزوج (key, address) هو أساس طريقة ____. ¦ Representing pointers as (key, address) pairs is the basis of ____.
+- Tombstone ¦ tombstones ¦ تستخدم خلية إضافية. ¦ That uses an extra heap cell.
+- Mark-sweep ¦ mark-sweep ¦ طريقة لجمع المهملات. ¦ That is garbage collection.
++ Locks-and-keys ¦ locks-and-keys
+- Pattern matching ¦ pattern matching ¦ للوصول لقيم Discriminated unions. ¦ That accesses discriminated unions.
+E: الوصول ينجح إذا تطابق المفتاح مع القفل. ¦ Access succeeds when the key matches the lock.
+scenario 3 [36,37]
+Q: برنامج فيه قوائم مرتبطة دائرية كثيرة، والذاكرة ما تتحرر مع Reference counting. وش السبب والحل؟ ¦ A program with many circular linked lists never frees memory under reference counting. Why, and what helps?
+- العداد يصير سالباً، والحل إيقافه ¦ Counts go negative; disable them ¦ العداد لا يصير سالباً هنا. ¦ Counts do not go negative here.
++ العدادات ما توصل صفر، و Mark-sweep يحلها ¦ Counts never reach zero; mark-sweep solves it
+- المؤشرات معلقة، والحل Tombstone ¦ The pointers dangle; use tombstones ¦ المشكلة مهملات وليست مؤشرات معلقة. ¦ The issue is garbage, not dangling pointers.
+- الذاكرة قليلة، والحل زيادتها ¦ Memory is small; add more ¦ التسرب سيستهلك أي حجم. ¦ A leak will exhaust any amount.
+E: كل خلية في الدائرة تشير للتالية، فيبقى العداد 1 حتى لو ما أحد يوصلها. ¦ Each cell in the cycle points to the next, so counts stay at 1 even when unreachable.

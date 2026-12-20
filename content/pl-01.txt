@@ -1,0 +1,340 @@
+@chapter pl:ch01 ¦ Lecture01-Single-Slide-Handout.pdf ¦ مقدمة في مفاهيم لغات البرمجة ¦ Preliminaries
+@ar
+# مقدمة في مفاهيم لغات البرمجة (Preliminaries)
+
+## ليش ندرس مفاهيم لغات البرمجة؟ (شرائح 3، 4)
+- قدرة أكبر على **التعبير عن الأفكار** برمجياً.
+- خلفية أفضل لـ**اختيار اللغة المناسبة** للمشروع.
+- سهولة **تعلّم لغات جديدة**، وهذا ضروري لأن اللغات المستخدمة كثيرة وترتيبها يتغير باستمرار.
+- فهم **أهمية طريقة التنفيذ (Implementation)**.
+- استخدام أفضل للغات اللي تعرفها أصلاً.
+- تقدم الحوسبة بشكل عام.
+
+## مجالات البرمجة (شريحة 5)
+| المجال | وش يحتاج | اللغات |
+|---|---|---|
+| علمي (Scientific) | حسابات Floating-point كثيرة ومصفوفات | Fortran |
+| تجاري (Business) | تقارير، أرقام عشرية، حروف | COBOL |
+| ذكاء اصطناعي (AI) | رموز بدل الأرقام، وقوائم مرتبطة | LISP, Scheme, Prolog, Python |
+| برمجة النظم (Systems) | كفاءة عالية لأنها تشتغل باستمرار | C, C++ |
+| الويب (Web) | خليط: ترميز وسكربت ولغات عامة | HTML, PHP, Java |
+
+## معايير تقييم اللغة (شرائح 6 إلى 12)
+المعايير الأربعة الأساسية: **Readability** و**Writability** و**Reliability** و**Cost**.
+
+### 1. سهولة القراءة (Readability)
+- **البساطة العامة (Simplicity)**: عدد معقول من المزايا، وقليل من التالي:
+- **تعدد المزايا (Feature multiplicity)**: أكثر من طريقة لنفس العملية، مثل زيادة العداد في Java.
+- **التحميل الزائد للمعاملات (Operator overloading)**: نفس الرمز بأكثر من معنى، مثل `array1 + array2`.
+- **التعامد (Orthogonality)**: مجموعة صغيرة من التراكيب الأساسية تُدمج بعدد قليل من الطرق، وكل دمج ممكن يكون مسموح. أكثر لغة متعامدة هي **ALGOL 68**.
+- **أنواع البيانات (Data types)**: وجود أنواع كافية. `timeout = true` أوضح من `timeout = 1`.
+- **تصميم الصياغة (Syntax design)**: شكل المعرّفات، والكلمات الخاصة، وأن يدل الشكل على المعنى.
+
+### 2. سهولة الكتابة (Writability)
+- البساطة والتعامد.
+- **دعم التجريد (Abstraction)**: تستخدم تراكيب معقدة وتتجاهل تفاصيلها.
+- **القدرة التعبيرية (Expressivity)**: طرق مريحة لكتابة العمليات، مثل `counter++` بدل `counter = counter + 1`.
+
+### 3. الموثوقية (Reliability)
+- **فحص الأنواع (Type checking)**: الأفضل وقت الترجمة، لأن الفحص وقت التشغيل مكلف.
+- **معالجة الاستثناءات (Exception handling)**: التقاط أخطاء التشغيل وتصحيحها.
+- **الأسماء البديلة (Aliasing)**: اسمين أو أكثر لنفس موقع الذاكرة. **ميزة خطرة**.
+- سهولة القراءة والكتابة: الحلول غير الطبيعية تقلل الموثوقية.
+
+### 4. التكلفة (Cost)
+تدريب المبرمجين، كتابة البرامج، تنفيذها، ضعف الموثوقية، والصيانة. **الصيانة تعتمد بشكل حاسم على سهولة القراءة**.
+
+### معايير أخرى
+- **قابلية النقل (Portability)**: أكثر شي يؤثر فيها هو **التوحيد القياسي (Standardization)**، وهو بطيء (C++ من 1989 إلى 1998).
+- **العمومية (Generality)**: تصلح لتطبيقات كثيرة.
+- **دقة التعريف (Well-definedness)**: اكتمال ودقة الوثيقة الرسمية للغة.
+
+## العوامل المؤثرة على تصميم اللغات (شرائح 13 إلى 17)
+### معمارية الحاسب: Von Neumann
+- البيانات والبرامج مخزنة في **نفس الذاكرة**، والذاكرة **منفصلة عن المعالج**.
+- هي أساس **اللغات الأمرية (Imperative)**:
+| في اللغة | يمثل في الجهاز |
+|---|---|
+| المتغيرات | خلايا الذاكرة |
+| الإسناد (Assignment) | نقل البيانات بين الذاكرة والمعالج |
+| التكرار (Iteration) | فعّال على هذي المعمارية |
+
+- **دورة الجلب والتنفيذ (Fetch-execute cycle)**: اجلب التعليمة ← زِد العداد ← فك الترميز ← نفّذ ← كرر.
+
+### منهجيات البرمجة
+| الفترة | التركيز |
+|---|---|
+| الخمسينات وبداية الستينات | تطبيقات بسيطة وكفاءة الآلة |
+| نهاية الستينات | كفاءة المبرمج: البرمجة الهيكلية والتصميم من الأعلى للأسفل |
+| نهاية السبعينات | من العمليات إلى البيانات: Data abstraction |
+| منتصف الثمانينات | OOP = تجريد + وراثة + تعدد أشكال |
+
+## تصنيفات اللغات (شريحة 18)
+- **أمرية (Imperative)**: متغيرات وإسناد وتكرار. تشمل OOP والسكربت واللغات المرئية. مثل C وJava وJavaScript وC++.
+- **دالّية (Functional)**: الحساب بتطبيق الدوال على المعطيات. مثل LISP وScheme وML وF#.
+- **منطقية (Logic)**: قواعد **بدون ترتيب محدد**. مثل Prolog.
+- **هجينة (Markup/programming hybrid)**: ترميز مع شي من البرمجة. مثل JSTL وXSLT.
+
+## المفاضلات في التصميم (شريحة 19)
+| المفاضلة | المثال |
+|---|---|
+| الموثوقية مقابل تكلفة التنفيذ | Java تفحص كل فهارس المصفوفات |
+| القراءة مقابل الكتابة | APL قوية ومختصرة لكن صعبة القراءة |
+| المرونة مقابل الموثوقية | مؤشرات C++ قوية لكن غير موثوقة |
+
+## طرق التنفيذ (شرائح 20 إلى 31)
+| الطريقة | الفكرة | السرعة | الاستخدام |
+|---|---|---|---|
+| الترجمة (Compilation) | تحويل كامل إلى لغة الآلة | ترجمة بطيئة، تنفيذ سريع | تطبيقات تجارية كبيرة |
+| التفسير الخالص (Pure interpretation) | بدون ترجمة | أبطأ 10 إلى 100 مرة | برامج صغيرة |
+| الهجين (Hybrid) | ترجمة إلى لغة وسيطة ثم تفسيرها | بينهما | أنظمة صغيرة ومتوسطة |
+
+### مراحل الترجمة بالترتيب
+1. **Lexical analysis**: الحروف إلى وحدات معجمية (Lexical units).
+2. **Syntax analysis**: الوحدات إلى أشجار إعراب (Parse trees).
+3. **Semantic analysis**: توليد الكود الوسيط.
+4. **Code generation**: توليد لغة الآلة.
+
+### مصطلحات مهمة
+- **Load module**: كود المستخدم مع كود النظام.
+- **Linking and loading**: جمع وحدات النظام وربطها ببرنامج المستخدم.
+- **عنق زجاجة Von Neumann**: سرعة الاتصال بين الذاكرة والمعالج أبطأ من تنفيذ التعليمات، وهو العامل الأساسي اللي يحد سرعة الحاسب.
+- **Bytecode**: الصيغة الوسيطة في Java. تعطي قابلية نقل لأي جهاز فيه **JVM**.
+- **JIT**: يحوّل إلى لغة وسيطة أولاً، ثم يترجم البرنامج الفرعي للغة الآلة **عند استدعائه** ويحتفظ بالنتيجة. يعني مترجم مؤجل. مستخدم في Java و.NET.
+- **Preprocessor**: يشتغل **قبل الترجمة مباشرة** ويوسّع `#include` و`#define`.
+
+## بيئات البرمجة (شريحة 32)
+مجموعة أدوات لتطوير البرامج: **UNIX**، و**Visual Studio .NET**، و**NetBeans** لتطبيقات Java.
+
+## نصائح للاختبار / Exam tips
+- Aliasing يضر الموثوقية، مو يحسنها.
+- الصيانة مرتبطة بسهولة **القراءة**، وكتابة البرامج مرتبطة بسهولة **الكتابة**.
+- لا تخلط بين Hybrid (يفسّر الكود الوسيط) وJIT (يترجمه عند الاستدعاء).
+- احفظ أمثلة المفاضلات الثلاث: Java وAPL ومؤشرات C++.
+@en
+# Preliminaries
+
+## Why study programming language concepts? (slides 3, 4)
+- Greater ability to **express ideas**, and better background for **choosing a language**.
+- Easier to **learn new languages**; language usage is wide and always shifting.
+- Understanding why **implementation** matters, and better use of languages you already know.
+- Overall advancement of computing.
+
+## Programming domains (slide 5)
+| Domain | Needs | Languages |
+|---|---|---|
+| Scientific | Many floating-point computations, arrays | Fortran |
+| Business | Reports, decimal numbers, characters | COBOL |
+| AI | Symbols rather than numbers, linked lists | LISP, Scheme, Prolog, Python |
+| Systems | Efficiency due to continuous use | C, C++ |
+| Web | Markup, scripting and general-purpose mix | HTML, PHP, Java |
+
+## Evaluation criteria (slides 6 to 12)
+The four main criteria: **readability, writability, reliability, cost**.
+
+### 1. Readability
+- **Overall simplicity**: manageable feature set, little feature multiplicity, little operator overloading.
+- **Orthogonality**: few primitives combined in few ways, with every combination legal. **ALGOL 68** is the most orthogonal.
+- **Data types**: adequate predefined types; `timeout = true` is clearer than `timeout = 1`.
+- **Syntax design**: identifier forms, special words, form suggesting meaning.
+
+### 2. Writability
+- Simplicity and orthogonality, **support for abstraction**, and **expressivity** (`counter++`).
+
+### 3. Reliability
+- **Type checking**: preferably at compile time, since run-time checking is expensive.
+- **Exception handling**: intercept run-time errors and take corrective action.
+- **Aliasing**: two or more names for one memory location; a **dangerous** feature.
+- Readability and writability also affect reliability.
+
+### 4. Cost
+Training, writing, executing, poor reliability and maintenance. **Readability is crucial for maintenance**.
+
+### Others
+- **Portability**: most strongly influenced by **standardization**, which is slow (C++: 1989 to 1998).
+- **Generality**: applicable to a wide range of applications.
+- **Well-definedness**: a complete and precise official definition.
+
+## Influences on language design (slides 13 to 17)
+### Von Neumann architecture
+- Data and programs share **one memory**, which is **separate from the CPU**.
+- Basis of **imperative languages**: variables model memory cells, assignment models piping, iteration is efficient.
+- **Fetch-execute cycle**: fetch, increment the counter, decode, execute, repeat.
+
+### Methodologies
+| Period | Focus |
+|---|---|
+| 1950s and early 1960s | Simple applications, machine efficiency |
+| Late 1960s | People efficiency: structured programming, top-down design |
+| Late 1970s | Process-oriented to data-oriented: data abstraction |
+| Mid 1980s | OOP = abstraction + inheritance + polymorphism |
+
+## Language categories (slide 18)
+- **Imperative**: variables, assignment, iteration. Includes OOP, scripting and visual languages (C, Java, JavaScript, C++).
+- **Functional**: applying functions to parameters (LISP, Scheme, ML, F#).
+- **Logic**: rules in **no particular order** (Prolog).
+- **Markup/programming hybrid**: JSTL, XSLT.
+
+## Design trade-offs (slide 19)
+| Trade-off | Example |
+|---|---|
+| Reliability vs. cost of execution | Java checks every array index |
+| Readability vs. writability | APL is compact but hard to read |
+| Flexibility vs. reliability | C++ pointers are powerful but unreliable |
+
+## Implementation methods (slides 20 to 31)
+| Method | Idea | Speed | Use |
+|---|---|---|---|
+| Compilation | Translate fully to machine code | Slow translation, fast execution | Large commercial applications |
+| Pure interpretation | No translation | 10 to 100 times slower | Small programs |
+| Hybrid | Translate to an intermediate language, then interpret | In between | Small and medium systems |
+
+### Compilation phases in order
+1. **Lexical analysis**: characters to lexical units.
+2. **Syntax analysis**: lexical units to parse trees.
+3. **Semantic analysis**: generates intermediate code.
+4. **Code generation**: generates machine code.
+
+### Key terms
+- **Load module**: user and system code together.
+- **Linking and loading**: collecting system units and linking them to the user program.
+- **Von Neumann bottleneck**: the memory-processor connection is slower than instruction execution; the primary limit on speed.
+- **Bytecode**: Java's intermediate form; portable to any machine with a **JVM**.
+- **JIT**: translates to an intermediate language, then compiles each subprogram **when it is called** and keeps the result. Used by Java and .NET.
+- **Preprocessor**: runs **immediately before compilation**; expands `#include` and `#define`.
+
+## Programming environments (slide 32)
+A collection of development tools: **UNIX**, **Visual Studio .NET**, and **NetBeans** for Java.
+
+## Exam tips
+- Aliasing hurts reliability.
+- Maintenance depends on **readability**; writing programs depends on **writability**.
+- Hybrid interprets intermediate code; JIT compiles it at call time.
+- Know the three trade-off examples: Java, APL, C++ pointers.
+@terms
+سهولة القراءة (Readability) ¦ Readability ¦ مدى سهولة قراءة البرامج وفهمها. ¦ The ease with which programs can be read and understood. ¦ 6,7
+سهولة الكتابة (Writability) ¦ Writability ¦ مدى سهولة استخدام اللغة لإنشاء البرامج. ¦ The ease with which a language can be used to create programs. ¦ 6,9
+الموثوقية (Reliability) ¦ Reliability ¦ أن يعمل البرنامج وفق مواصفاته. ¦ Conformance to specifications: the program performs as specified. ¦ 6,10
+التعامد (Orthogonality) ¦ Orthogonality ¦ مجموعة صغيرة من التراكيب الأساسية تُدمج بعدد قليل من الطرق، وكل دمج ممكن مسموح. ¦ A small set of primitive constructs combined in a small number of ways, with every combination legal. ¦ 7
+تعدد المزايا (Feature multiplicity) ¦ Feature multiplicity ¦ وجود أكثر من طريقة لتنفيذ نفس العملية في اللغة. ¦ Having more than one way to accomplish the same operation in a language. ¦ 7
+القدرة التعبيرية (Expressivity) ¦ Expressivity ¦ توفر طرق مريحة نسبياً لكتابة العمليات، مثل counter++. ¦ Relatively convenient ways of specifying operations, such as counter++. ¦ 9
+الأسماء البديلة (Aliasing) ¦ Aliasing ¦ وجود طريقتين مختلفتين أو أكثر للوصول إلى نفس موقع الذاكرة، وتعتبر ميزة خطرة. ¦ Two or more distinct referencing methods for the same memory location; considered dangerous. ¦ 10
+قابلية النقل (Portability) ¦ Portability ¦ سهولة نقل البرامج من تنفيذ إلى آخر، ويؤثر فيها التوحيد القياسي أكثر شي. ¦ The ease of moving programs from one implementation to another; driven mostly by standardization. ¦ 12
+عنق زجاجة Von Neumann ¦ Von Neumann bottleneck ¦ بطء الاتصال بين الذاكرة والمعالج مقارنة بسرعة تنفيذ التعليمات، وهو العامل الأساسي المحدد لسرعة الحاسب. ¦ The memory-processor connection is slower than instruction execution, making it the primary limit on computer speed. ¦ 25
+وحدة التحميل (Load module) ¦ Load module (executable image) ¦ كود المستخدم وكود النظام مجتمعين. ¦ The user and system code together. ¦ 24
+الكود الوسيط Bytecode ¦ Byte code ¦ الصيغة الوسيطة لبرامج Java، وتعمل على أي جهاز فيه JVM. ¦ Java's intermediate form, portable to any machine that has a JVM. ¦ 28
+الترجمة عند الطلب (JIT) ¦ Just-in-time (JIT) ¦ ترجمة الكود الوسيط للبرامج الفرعية إلى لغة الآلة عند استدعائها والاحتفاظ بالنتيجة. ¦ Compiling the intermediate code of subprograms into machine code when they are called, and keeping it for later calls. ¦ 30
+المعالج الأولي (Preprocessor) ¦ Preprocessor ¦ يعالج البرنامج قبل ترجمته مباشرة لتوسيع التعليمات المضمنة مثل #include. ¦ Processes a program immediately before compilation to expand embedded macros such as #include. ¦ 31
+@cards
+ما معايير تقييم اللغة الأربعة الأساسية؟ ¦ What are the four main language evaluation criteria? ¦ القراءة، والكتابة، والموثوقية، والتكلفة. ¦ Readability, writability, reliability and cost. ¦ 6
+ما مراحل الترجمة بالترتيب؟ ¦ What are the compilation phases in order? ¦ Lexical ثم Syntax ثم Semantic (كود وسيط) ثم Code generation. ¦ Lexical analysis, syntax analysis, semantic analysis (intermediate code), code generation. ¦ 22
+كيف تمثل اللغات الأمرية معمارية Von Neumann؟ ¦ How do imperative languages reflect the von Neumann architecture? ¦ المتغيرات = خلايا الذاكرة، والإسناد = نقل البيانات، والتكرار فعّال. ¦ Variables model memory cells, assignment models piping, and iteration is efficient. ¦ 14
+ما أمثلة المفاضلات الثلاث في التصميم؟ ¦ What are the three design trade-off examples? ¦ Java: موثوقية مقابل تكلفة التنفيذ. APL: قراءة مقابل كتابة. مؤشرات C++: مرونة مقابل موثوقية. ¦ Java: reliability vs. execution cost. APL: readability vs. writability. C++ pointers: flexibility vs. reliability. ¦ 19
+ما الفرق بين Hybrid وJIT؟ ¦ Hybrid vs. JIT? ¦ الهجين يفسّر الكود الوسيط، وJIT يترجمه إلى لغة الآلة عند الاستدعاء ويحتفظ به. ¦ Hybrid interprets the intermediate code; JIT compiles it to machine code at call time and keeps it. ¦ 28,30
+ما اللغة المرتبطة بكل مجال: علمي، تجاري، نظم؟ ¦ Which language fits each domain: scientific, business, systems? ¦ Fortran للعلمي، وCOBOL للتجاري، وC وC++ للنظم. ¦ Fortran for scientific, COBOL for business, C and C++ for systems. ¦ 5
+على ماذا تعتمد تكلفة الصيانة؟ ¦ What does maintenance cost depend on most? ¦ على سهولة القراءة (Readability). ¦ Readability. ¦ 11
+ما مكونات OOP الثلاثة حسب المحاضرة؟ ¦ What three ideas make up OOP in this lecture? ¦ تجريد البيانات + الوراثة + تعدد الأشكال. ¦ Data abstraction + inheritance + polymorphism. ¦ 17
+@questions
+mcq 1 [7]
+Q: أي لغة تعتبر الأكثر تعامداً (Orthogonal)؟ ¦ Which language is considered the most orthogonal?
++ ALGOL 68
+- COBOL ¦ COBOL ¦ COBOL مذكورة كلغة للتطبيقات التجارية. ¦ COBOL is cited as the business language.
+- APL ¦ APL ¦ APL مثال على المفاضلة بين القراءة والكتابة. ¦ APL is the readability vs. writability example.
+- Fortran ¦ Fortran ¦ Fortran مذكورة للتطبيقات العلمية. ¦ Fortran is cited for scientific applications.
+E: في ALGOL 68 كل دمج ممكن بين التراكيب مسموح. ¦ In ALGOL 68 every possible combination of primitives is legal.
+mcq 1 [5]
+Q: ما اللغة المرتبطة بالتطبيقات التجارية والتقارير والأرقام العشرية؟ ¦ Which language is associated with business applications, reports and decimal numbers?
+- LISP ¦ LISP ¦ LISP للذكاء الاصطناعي ومعالجة الرموز. ¦ LISP is for AI and symbol manipulation.
++ COBOL
+- C ¦ C ¦ C لبرمجة النظم. ¦ C is for systems programming.
+- Prolog ¦ Prolog ¦ Prolog لغة منطقية ضمن مجال الذكاء الاصطناعي. ¦ Prolog is a logic language listed under AI.
+E: COBOL صُممت للتطبيقات التجارية. ¦ COBOL was designed for business applications.
+mcq 2 [10]
+Q: أي ميزة تعتبر خطرة على موثوقية البرامج؟ ¦ Which feature is considered dangerous to program reliability?
+- فحص الأنواع ¦ Type checking ¦ فحص الأنواع يزيد الموثوقية. ¦ Type checking improves reliability.
+- معالجة الاستثناءات ¦ Exception handling ¦ تسمح بالتقاط الأخطاء وتصحيحها. ¦ It lets programs intercept and correct errors.
++ الأسماء البديلة ¦ Aliasing
+- التجريد ¦ Abstraction ¦ التجريد يدعم سهولة الكتابة. ¦ Abstraction supports writability.
+E: في Aliasing يتغير متغير من خلال اسم آخر، فيصعب تتبع البرنامج. ¦ With aliasing, a variable can change through another name, which makes programs hard to follow.
+mcq 2 [11]
+Q: أي معيار هو الأهم لتكلفة صيانة البرامج؟ ¦ Which criterion is most crucial to the cost of maintaining programs?
+- سهولة الكتابة ¦ Writability ¦ ترتبط بتكلفة كتابة البرامج لا صيانتها. ¦ It relates to the cost of writing programs.
++ سهولة القراءة ¦ Readability
+- العمومية ¦ Generality ¦ تعني صلاحية اللغة لتطبيقات كثيرة. ¦ It means applicability to many applications.
+- قابلية النقل ¦ Portability ¦ تعني سهولة نقل البرنامج بين التنفيذات. ¦ It concerns moving programs between implementations.
+E: من يصون البرنامج غالباً يقرأ كود غيره. ¦ Maintainers usually read code written by others.
+mcq 1 [12]
+Q: ما العامل الأقوى تأثيراً على قابلية النقل (Portability)؟ ¦ What most strongly influences portability?
+- سرعة التنفيذ ¦ Execution speed ¦ السرعة مرتبطة بالتكلفة. ¦ Speed relates to cost.
+- عدد المعاملات ¦ Number of operators ¦ يرتبط بالقدرة التعبيرية. ¦ That relates to expressivity.
+- حجم الذاكرة ¦ Memory size ¦ غير مذكور كعامل للنقل. ¦ It is not a factor of portability here.
++ درجة التوحيد القياسي للغة ¦ Degree of standardization of the language
+E: التوحيد القياسي يجعل التنفيذات المختلفة متوافقة. ¦ Standardization keeps different implementations consistent.
+mcq 2 [22]
+Q: أي مرحلة تحوّل الوحدات المعجمية إلى أشجار إعراب؟ ¦ Which phase transforms lexical units into parse trees?
+- Lexical analysis ¦ Lexical analysis ¦ هذي تحوّل الحروف إلى وحدات معجمية. ¦ It converts characters into lexical units.
+- Semantic analysis ¦ Semantic analysis ¦ هذي تولّد الكود الوسيط. ¦ It generates intermediate code.
++ Syntax analysis
+- Code generation ¦ Code generation ¦ هذي تولّد لغة الآلة. ¦ It generates machine code.
+E: شجرة الإعراب تمثل البنية النحوية للبرنامج. ¦ Parse trees represent the syntactic structure of the program.
+mcq 2 [19]
+Q: لغة APL مثال على أي مفاضلة؟ ¦ APL illustrates which design trade-off?
+- الموثوقية مقابل تكلفة التنفيذ ¦ Reliability vs. cost of execution ¦ مثالها فحص فهارس المصفوفات في Java. ¦ Its example is Java's array index checking.
++ سهولة القراءة مقابل سهولة الكتابة ¦ Readability vs. writability
+- المرونة مقابل الموثوقية ¦ Flexibility vs. reliability ¦ مثالها مؤشرات C++. ¦ Its example is C++ pointers.
+- النقل مقابل العمومية ¦ Portability vs. generality ¦ ليست من المفاضلات المذكورة. ¦ It is not one of the listed trade-offs.
+E: معاملاتها القوية تختصر الكود لكنها تصعّب قراءته. ¦ Its powerful operators make code compact but hard to read.
+mcq 2 [30]
+Q: متى يحوّل نظام JIT الكود الوسيط للبرنامج الفرعي إلى لغة الآلة؟ ¦ When does a JIT system compile a subprogram's intermediate code into machine code?
+- عند كتابة البرنامج ¦ When the program is written ¦ وقت الكتابة لا تحدث أي ترجمة. ¦ No translation happens while writing.
+- قبل معالجة الـ macros ¦ Before macros are expanded ¦ هذا عمل المعالج الأولي قبل الترجمة. ¦ Macro expansion is the preprocessor's job.
+- بعد انتهاء البرنامج ¦ After the program ends ¦ لا فائدة من الترجمة بعد التنفيذ. ¦ Compiling after execution is pointless.
++ عند استدعاء البرنامج الفرعي ¦ When the subprogram is called
+E: ثم تُحفظ نسخة لغة الآلة للاستدعاءات التالية، لذلك يسمى مترجماً مؤجلاً. ¦ The machine code is then kept for later calls, so JIT systems are delayed compilers.
+mcq 1 [18]
+Q: أي لغة تقوم على قواعد بدون ترتيب محدد؟ ¦ Which language is rule-based, with rules in no particular order?
++ Prolog
+- Scheme ¦ Scheme ¦ Scheme لغة دالّية. ¦ Scheme is functional.
+- Perl ¦ Perl ¦ Perl لغة أمرية. ¦ Perl is imperative.
+- XSLT ¦ XSLT ¦ XSLT هجينة بين الترميز والبرمجة. ¦ XSLT is a markup/programming hybrid.
+E: Prolog مثال اللغات المنطقية. ¦ Prolog is the example of logic languages.
+tf 1 [26] F
+Q: البرامج المفسَّرة تفسيراً خالصاً أسرع تنفيذاً من البرامج المترجمة. ¦ Purely interpreted programs execute faster than compiled programs.
+W: التفسير يعيد تحليل التعليمات أثناء التشغيل فيبطئ التنفيذ. ¦ Interpretation decodes statements at run time, which slows execution.
+E: هي أبطأ 10 إلى 100 مرة. ¦ They are 10 to 100 times slower.
+tf 1 [14] T
+Q: في معمارية Von Neumann تُخزَّن البيانات والبرامج في نفس الذاكرة. ¦ In the von Neumann architecture, data and programs are stored in the same memory.
+W: هذي من الخصائص الأساسية للمعمارية. ¦ This is a defining property of the architecture.
+E: والذاكرة منفصلة عن المعالج، لذلك تُنقل البيانات بينهما. ¦ Memory is separate from the CPU, so data is piped between them.
+tf 2 [31] F
+Q: المعالج الأولي (Preprocessor) يعمل بعد انتهاء الترجمة. ¦ A preprocessor runs after compilation finishes.
+W: لو عمل بعد الترجمة لما تعرّف المترجم على محتوى #include. ¦ If it ran afterwards, the compiler would never see the #include content.
+E: يعمل قبل الترجمة مباشرة. ¦ It runs immediately before compilation.
+fill 2 [25]
+Q: سرعة الاتصال بين الذاكرة والمعالج تسبب ما يسمى ____. ¦ The speed of the memory-processor connection causes the ____.
+- دورة الجلب والتنفيذ ¦ fetch-execute cycle ¦ هذي خطوات تنفيذ التعليمات. ¦ That is how instructions are executed.
++ عنق زجاجة Von Neumann ¦ von Neumann bottleneck
+- وحدة التحميل ¦ load module ¦ هي كود المستخدم مع كود النظام. ¦ That is user and system code together.
+- الترجمة عند الطلب ¦ just-in-time compilation ¦ هي طريقة تنفيذ للغات. ¦ That is an implementation method.
+E: هو العامل الأساسي المحدد لسرعة الحاسب. ¦ It is the primary limiting factor in computer speed.
+fill 1 [9]
+Q: كتابة counter++ بدل counter = counter + 1 مثال على ____. ¦ Writing counter++ instead of counter = counter + 1 is an example of ____.
+- التعامد ¦ orthogonality ¦ التعامد عن دمج التراكيب الأساسية. ¦ Orthogonality is about combining primitives.
+- الأسماء البديلة ¦ aliasing ¦ عن أكثر من اسم لنفس الموقع. ¦ Aliasing is multiple names for one location.
++ القدرة التعبيرية ¦ expressivity
+- قابلية النقل ¦ portability ¦ عن نقل البرامج بين التنفيذات. ¦ Portability is about moving programs.
+E: القدرة التعبيرية توفر طرقاً مريحة لكتابة العمليات. ¦ Expressivity means convenient ways of specifying operations.
+scenario 2 [20,28]
+Q: شركة تبي برنامجها يشتغل على أي جهاز بدون إعادة ترجمته لكل نوع، وبأداء أفضل من التفسير الخالص. وش الأنسب؟ ¦ A company wants its program to run on any machine without recompiling for each, and faster than pure interpretation. What fits best?
+- ترجمة كاملة للغة آلة واحدة ¦ Full compilation to one machine language ¦ لغة الآلة مرتبطة بنوع جهاز واحد. ¦ Machine code is tied to one machine type.
+- تفسير خالص ¦ Pure interpretation ¦ أبطأ من النظام الهجين. ¦ It is slower than a hybrid system.
+- معالج أولي ¦ A preprocessor ¦ يوسّع الـ macros فقط ولا ينفذ البرنامج. ¦ It only expands macros.
++ نظام هجين بكود وسيط مثل Bytecode ¦ A hybrid system with an intermediate form such as byte code
+E: الكود الوسيط يعمل على أي جهاز فيه مفسر ونظام تشغيل للغة مثل JVM. ¦ The intermediate form runs on any machine with an interpreter and run-time system such as the JVM.
+scenario 3 [10,19]
+Q: لغة تفحص كل وصول لعنصر مصفوفة وقت التشغيل. وش الأثر؟ ¦ A language checks every array element access at run time. What is the effect?
++ موثوقية أعلى وتكلفة تنفيذ أعلى ¦ Higher reliability and higher execution cost
+- موثوقية أقل وتنفيذ أسرع ¦ Lower reliability and faster execution ¦ هذا أثر إلغاء الفحص. ¦ That is the effect of removing the checks.
+- قراءة أصعب فقط ¦ Only lower readability ¦ الفحص لا يغير شكل الكود. ¦ Checking does not change how the code reads.
+- لا أثر ¦ No effect ¦ كل فحص إضافي يستهلك وقتاً. ¦ Every extra check takes time.
+E: هذا مثال Java في مفاضلة الموثوقية مقابل تكلفة التنفيذ. ¦ This is the Java example of reliability vs. cost of execution.

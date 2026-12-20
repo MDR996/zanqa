@@ -1,0 +1,355 @@
+@chapter web:ch04 ¦ Lecture 3 - CSS - part 1.pdf ¦ أساسيات CSS: الألوان والنصوص ¦ CSS Basics: Color and Text
+@ar
+# أساسيات CSS: الألوان والنصوص
+
+## وش هي CSS وليه؟ (شرائح 4 إلى 6)
+**Style sheet**: مجموعة قواعد تتحكم في شكل عناصر HTML. و **Cascading** يعني ممكن تنطبق أكثر من قاعدة على نفس العنصر، والمتصفح يمشي على ترتيب أولوية محدد.
+
+**المميزات:** تحكم أكبر بالنص والتخطيط، **فصل الشكل عن البنية**، ملفات أصغر، وصيانة أسهل (نغير ملفاً واحداً بدل كل الصفحات).
+
+## الأنواع (شرائح 7 إلى 9) ⭐
+| النوع | وين نكتبه | ينطبق على |
+|---|---|---|
+| **Inline** | خاصية `style` في الوسم نفسه | العنصر ذاك فقط |
+| **Embedded** (Internal) | عنصر `<style>` داخل `<head>` | الصفحة كلها |
+| **External** | ملف `.css` مع `<link>` في الـ head | كل الصفحات اللي تربط الملف |
+| **Imported** | توجيه `@import` | مثل External |
+
+```
+<h1 style="color:#cc0000; background-color:#cccccc">Inline</h1>
+
+<style>
+  body { background-color: #E6E6FA; color: #191970; }
+</style>
+
+<link rel="stylesheet" href="color.css">
+```
+ملف External يحتوي **قواعد فقط** بدون أي وسم HTML.
+
+## الصيغة (شرائح 10 إلى 12) ⭐
+```
+selector { property: value; property: value; }
+```
+مثال: `body { color: white; background-color: orchid; }`
+
+- **Selector**: وش نستهدف. **Declaration**: الخاصية وقيمتها.
+- `color` لون **النص**، و `background-color` لون **الخلفية**.
+- الفاصلة المنقوطة بعد **آخر** تصريح اختيارية، لكن بين التصاريح **إجبارية**.
+
+## الألوان (شرائح 17 إلى 21) ⭐
+كل لون خليط Red و Green و Blue، من 0 إلى 255، أو 00 إلى FF بالـ Hex.
+
+| الصيغة | مثال (أحمر) |
+|---|---|
+| اسم اللون | `red` |
+| Hex | `#FF0000` |
+| Hex مختصر | `#F00` |
+| RGB | `rgb(255,0,0)` |
+| HSL | `hsl(0, 100%, 50%)` |
+
+- **Web-safe**: ‏216 لوناً، كل زوج فيها من 00, 33, 66, 99, CC, FF.
+- لازم **تباين كافٍ** بين النص والخلفية.
+
+## خصائص النص (شرائح 13 إلى 16 و 33 إلى 40) ⭐
+| الخاصية | الوظيفة | مثال |
+|---|---|---|
+| `font-family` | نوع الخط | `Verdana, Arial, sans-serif` |
+| `font-size` | الحجم | `1.25em` |
+| `font-weight` | السماكة | `bold` |
+| `font-style` | الميلان | `italic` |
+| `line-height` | ارتفاع السطر | `200%` |
+| `text-align` | المحاذاة | `center` |
+| `text-indent` | إزاحة أول سطر | `5em` |
+| `text-decoration` | خط تحت النص | `none` |
+| `text-transform` | حالة الأحرف | `uppercase` |
+| `letter-spacing` | المسافة بين الأحرف | `3px` |
+| `word-spacing` | المسافة بين الكلمات | `2em` |
+
+- في `font-family` نكتب **قائمة** خطوط وآخرها عائلة عامة (serif، sans-serif، monospace، cursive، fantasy)، لأن الخط ممكن ما يكون موجوداً عند الزائر.
+- للحجم يفضل `em` أو النسبة المئوية عشان يقدر المستخدم يكبره.
+- `text-shadow: 3px 2px 5px #666;` الترتيب: أفقي، عمودي، Blur، اللون. الموجب يمين وتحت، والسالب يسار وفوق.
+
+## Selectors (شرائح 41 إلى 45) ⭐
+| النوع | الصيغة | يستهدف |
+|---|---|---|
+| Element | `p { }` | كل الفقرات |
+| Class | `.new { }` | كل عنصر فيه `class="new"`، ويتكرر |
+| Id | `#new { }` | عنصر **واحد** فيه `id="new"` |
+| Descendant | `div p { }` | كل `p` **داخل** `div` |
+
+الـ Descendant يسمى أيضاً Contextual، وفائدته تقليل عدد الـ classes والـ ids.
+
+## Span و توسيط الصفحة (شرائح 46 و 47 و 53)
+- `<span>`: قسم **inline** لتنسيق جزء من النص. أما `<div>` فهو **block**.
+- توسيط المحتوى:
+```
+#container { margin-left: auto; margin-right: auto; width: 80%; }
+```
+
+## الأولوية: The Cascade (شريحة 54) ⭐
+من الأضعف للأقوى:
+**Browser defaults ثم External ثم Embedded ثم Inline**
+
+الأقرب للعنصر يفوز. والقاعدة الخاصة بـ `h1` تغلب اللي يورثه من `body`.
+
+## ملاحظات على السلايدات
+- شريحة 11: النص يقول أزرق على أصفر، والكود **أبيض على orchid**.
+- شريحة 45: النص يقول أخضر داخل main، والكود `div p { color: blue; }`.
+- شريحة 16: تذكر spread distance مع `text-shadow`، وهي موجودة في `box-shadow` فقط.
+- شريحة 50: تقول ثلاث خصائص لـ link وتذكر اثنتين: `rel` و `href`.
+
+## أجوبة Checkpoints ⭐
+1. **ثلاثة أسباب لاستخدام CSS؟** تحكم أكبر بالنص والتخطيط، فصل الشكل عن البنية، وصيانة أسهل.
+2. **ليه نحدد لون النص والخلفية مع بعض؟** لأن إعدادات الزائر ممكن تغير واحداً منهم، فيصير التباين ضعيفاً والنص ما ينقرأ.
+3. **ميزة Embedded على Inline؟** قاعدة وحدة تنطبق على الصفحة كلها بدل تكرارها في كل وسم.
+4. **متى Embedded ووين؟** لتنسيق صفحة وحدة، داخل `<style>` في الـ head.
+5. **متى External ووين؟** لتنسيق مشترك بين صفحات، في ملف `.css`، وكل صفحة تربطه:
+```
+<link rel="stylesheet" href="mystyles.css">
+```
+
+## نصائح للاختبار / Exam tips
+- سؤال شبه أكيد: نفس الصفحة بالأنواع الثلاثة، أو **مين يفوز** عند التعارض.
+- النقطة `.` للـ class، والـ `#` للـ id.
+- تأكد من الأقواس والفواصل المنقوطة في أسئلة اكتشاف الخطأ.
+@en
+# CSS Basics: Color and Text
+
+## What is CSS and why? (slides 4 to 6)
+A **style sheet** is a collection of rules controlling how HTML elements look. **Cascading** means several rules may apply to one element, and the browser follows a defined order of precedence.
+
+**Advantages:** more typography and layout control, **style separate from structure**, smaller documents, easier maintenance (change one file, not every page).
+
+## Types (slides 7 to 9) ⭐
+| Type | Where | Applies to |
+|---|---|---|
+| **Inline** | The `style` attribute of a tag | That element only |
+| **Embedded** (internal) | A `<style>` element in `<head>` | The whole page |
+| **External** | A `.css` file, with `<link>` in the head | Every page linking to it |
+| **Imported** | The `@import` directive | Like external |
+
+```
+<h1 style="color:#cc0000; background-color:#cccccc">Inline</h1>
+
+<style>
+  body { background-color: #E6E6FA; color: #191970; }
+</style>
+
+<link rel="stylesheet" href="color.css">
+```
+An external file holds **rules only**, with no HTML tags.
+
+## Syntax (slides 10 to 12) ⭐
+```
+selector { property: value; property: value; }
+```
+Example: `body { color: white; background-color: orchid; }`
+
+- The **selector** says what to target; a **declaration** is a property and its value.
+- `color` is the **text** color, `background-color` the **background**.
+- The semicolon after the **last** declaration is optional; between declarations it is **required**.
+
+## Color (slides 17 to 21) ⭐
+Every color mixes red, green and blue from 0 to 255, or 00 to FF in hex.
+
+| Syntax | Example (red) |
+|---|---|
+| Color name | `red` |
+| Hex | `#FF0000` |
+| Short hex | `#F00` |
+| RGB | `rgb(255,0,0)` |
+| HSL | `hsl(0, 100%, 50%)` |
+
+- **Web-safe**: 216 colors whose pairs are 00, 33, 66, 99, CC, FF.
+- Text and background need **sufficient contrast**.
+
+## Text properties (slides 13 to 16, 33 to 40) ⭐
+| Property | Purpose | Example |
+|---|---|---|
+| `font-family` | Typeface | `Verdana, Arial, sans-serif` |
+| `font-size` | Size | `1.25em` |
+| `font-weight` | Boldness | `bold` |
+| `font-style` | Slant | `italic` |
+| `line-height` | Line height | `200%` |
+| `text-align` | Alignment | `center` |
+| `text-indent` | First-line indent | `5em` |
+| `text-decoration` | Underline | `none` |
+| `text-transform` | Capitalization | `uppercase` |
+| `letter-spacing` | Space between characters | `3px` |
+| `word-spacing` | Space between words | `2em` |
+
+- Give `font-family` a **list** ending in a generic family (serif, sans-serif, monospace, cursive, fantasy), since the visitor may lack the font.
+- Prefer `em` or percentages for size so users can enlarge text.
+- `text-shadow: 3px 2px 5px #666;` is horizontal, vertical, blur, color. Positive goes right and down, negative left and up.
+
+## Selectors (slides 41 to 45) ⭐
+| Type | Syntax | Targets |
+|---|---|---|
+| Element | `p { }` | All paragraphs |
+| Class | `.new { }` | Every element with `class="new"`; reusable |
+| Id | `#new { }` | The **single** element with `id="new"` |
+| Descendant | `div p { }` | Every `p` **inside** a `div` |
+
+A descendant selector, also called contextual, reduces how many classes and ids are needed.
+
+## Span and centering (slides 46, 47 and 53)
+- `<span>` is an **inline** section for styling part of the text; `<div>` is **block**.
+- Centering content:
+```
+#container { margin-left: auto; margin-right: auto; width: 80%; }
+```
+
+## The cascade (slide 54) ⭐
+From weakest to strongest:
+**browser defaults, external, embedded, inline**
+
+The closest to the element wins. A rule for `h1` overrides what it inherits from `body`.
+
+## Notes on the slides
+- Slide 11: the text says blue on yellow, but the code is **white on orchid**.
+- Slide 45: the text says green inside main, but the code is `div p { color: blue; }`.
+- Slide 16: it lists a spread distance for `text-shadow`; only `box-shadow` has one.
+- Slide 50: it says three attributes for link but lists two: `rel` and `href`.
+
+## Checkpoint answers ⭐
+1. **Three reasons to use CSS?** More typography and layout control, style separated from structure, and easier maintenance.
+2. **Why set both text and background color?** A visitor's defaults could change one of them, leaving poor contrast and unreadable text.
+3. **An advantage of embedded over inline?** One rule covers the whole page instead of being repeated in every tag.
+4. **When and where for embedded styles?** For styling one page, in `<style>` in the head.
+5. **When and where for external styles?** For styling shared by pages, in a `.css` file that each page links to:
+```
+<link rel="stylesheet" href="mystyles.css">
+```
+
+## Exam tips
+- Very likely: the same page in all three styles, or **which rule wins**.
+- A dot `.` is for classes and `#` for ids.
+- In find-the-error questions check braces and semicolons.
+@terms
+أوراق الأنماط المتتالية ¦ Cascading Style Sheets (CSS) ¦ قواعد تتحكم في شكل عناصر HTML ¦ Rules controlling the appearance of HTML elements ¦ 4
+تنسيق داخل الوسم ¦ Inline style ¦ يكتب في خاصية style وينطبق على عنصر واحد ¦ Coded in the style attribute; applies to one element ¦ 8
+تنسيق مضمّن ¦ Embedded style ¦ يكتب داخل style في الـ head وينطبق على الصفحة ¦ Defined in a style element in the head; applies to the page ¦ 8
+تنسيق خارجي ¦ External style ¦ ملف css مستقل تربطه عدة صفحات بـ link ¦ A separate css file linked by many pages ¦ 9
+المحدد ¦ Selector ¦ الجزء الذي يحدد العناصر المستهدفة ¦ The part identifying which elements are targeted ¦ 10
+التصريح ¦ Declaration ¦ خاصية CSS وقيمتها ¦ A CSS property and its value ¦ 10
+لون سداسي عشري ¦ Hexadecimal color ¦ ثلاثة أزواج تمثل الأحمر والأخضر والأزرق ¦ Three pairs describing red, green and blue ¦ 18
+ألوان آمنة للويب ¦ Web-safe palette ¦ ‏216 لوناً تظهر متشابهة على الأجهزة المختلفة ¦ 216 colors that look similar across platforms ¦ 19
+محدد الصنف ¦ Class selector ¦ يبدأ بنقطة ويطبق على عدة عناصر ¦ Starts with a dot and applies to several elements ¦ 42
+محدد المعرف ¦ Id selector ¦ يبدأ بـ # ويطبق على عنصر واحد ¦ Starts with # and applies to one element ¦ 44
+محدد السليل ¦ Descendant selector ¦ يستهدف عنصراً داخل حاوية معينة ¦ Targets an element within a container ¦ 45
+عنصر span ¦ Span element ¦ قسم inline لتنسيق جزء من النص ¦ An inline section for formatting part of the text ¦ 46
+عنصر link ¦ Link element ¦ عنصر فارغ في الـ head يربط ملف CSS ¦ A void head element that attaches a style sheet ¦ 50
+التتالي ¦ Cascade ¦ ترتيب أولوية القواعد عند التعارض ¦ The order of precedence when rules conflict ¦ 54
+@cards
+وش ترتيب أولوية الأنماط من الأضعف؟ ¦ What is the precedence order, weakest first? ¦ ‏Browser defaults ثم External ثم Embedded ثم Inline ¦ Browser defaults, external, embedded, inline ¦ 54
+متى نفضل External؟ ¦ When is external CSS best? ¦ لما يكون التنسيق مشتركاً بين عدة صفحات ¦ When several pages share the same styling ¦ 48
+وش الفرق بين class و id؟ ¦ Class versus id? ¦ ‏class يتكرر ويبدأ بنقطة، و id فريد ويبدأ بـ # ¦ A class is reusable and starts with a dot; an id is unique and starts with # ¦ 42,44
+وش يستهدف `div p`؟ ¦ What does `div p` target? ¦ كل p موجود داخل div ¦ Every p inside a div ¦ 45
+ليه نكتب أكثر من خط في font-family؟ ¦ Why list several fonts in font-family? ¦ الخط الأول ممكن ما يكون مثبتاً عند الزائر ¦ The first font may not be installed on the visitor's device ¦ 34
+وش الفرق بين span و div؟ ¦ Span versus div? ¦ ‏span ‏inline بدون مسافات، و div ‏block ¦ span is inline with no extra space; div is block ¦ 46
+كيف نوسط محتوى الصفحة؟ ¦ How is page content centered? ¦ ‏margin-left و margin-right بقيمة auto مع width ¦ margin-left and margin-right set to auto, with a width ¦ 53
+وش ترتيب قيم text-shadow؟ ¦ What is the order of text-shadow values? ¦ أفقي ثم عمودي ثم Blur ثم اللون ¦ Horizontal, vertical, blur, color ¦ 40
+كيف نشيل الخط تحت الرابط؟ ¦ How is a link's underline removed? ¦ ‏text-decoration: none ¦ text-decoration: none ¦ 39
+@questions
+mcq 1 [8]
+Q: وين نكتب Embedded styles؟ ¦ Where are embedded styles written?
+- في خاصية style ¦ In the style attribute ¦ هذا Inline. ¦ That is inline.
++ في عنصر `<style>` داخل الـ head ¦ In a `<style>` element in the head
+- في ملف css منفصل ¦ In a separate css file ¦ هذا External. ¦ That is external.
+- في `<footer>` ¦ In `<footer>` ¦ للمحتوى وليس التنسيق. ¦ That is for content, not styling.
+E: تنطبق على الصفحة كاملة. ¦ They apply to the whole page.
+mcq 1 [51]
+Q: أي كود يربط ملف `site.css`؟ ¦ Which code attaches `site.css`?
+- `<style src="site.css">` ¦ `<style src="site.css">` ¦ ‏style ما لها src. ¦ style has no src.
+- `<a href="site.css">` ¦ `<a href="site.css">` ¦ هذا رابط للزائر. ¦ That is a visitor link.
+- `<css>site.css</css>` ¦ `<css>site.css</css>` ¦ وسم غير موجود. ¦ No such tag exists.
++ `<link rel="stylesheet" href="site.css">`
+E: داخل الـ head. ¦ It goes in the head.
+scenario 2 [54]
+Q: ملف خارجي يخلي p أزرق، و `<style>` يخليها أخضر، والوسم نفسه فيه `style="color:red"`. وش اللون؟ ¦ An external file makes p blue, `<style>` makes it green, and the tag has `style="color:red"`. What color is it?
+- أزرق ¦ Blue ¦ ‏External الأضعف بينهم. ¦ External is the weakest of these.
+- أخضر ¦ Green ¦ ‏Inline أقوى من Embedded. ¦ Inline beats embedded.
++ أحمر ¦ Red
+- أسود ¦ Black ¦ هذا افتراضي المتصفح. ¦ That is the browser default.
+E: ‏Inline هو الأقرب للعنصر. ¦ Inline is closest to the element.
+mcq 1 [42,44]
+Q: كيف نستهدف كل العناصر اللي فيها `class="note"`؟ ¦ How do we target all elements with `class="note"`?
+- `#note` ¦ `#note` ¦ هذا id. ¦ That is an id.
++ `.note`
+- `note` ¦ `note` ¦ يبحث عن وسم اسمه note. ¦ That looks for a note tag.
+- `class.note()` ¦ `class.note()` ¦ صيغة غير صحيحة. ¦ That is not valid syntax.
+E: النقطة للـ class. ¦ A dot marks a class.
+mcq 2 [45]
+Q: ‏`#content p { color: green; }` ينطبق على: ¦ `#content p { color: green; }` applies to:
+- كل الفقرات ¦ All paragraphs ¦ فقط اللي داخل content. ¦ Only those inside content.
+- العنصر content نفسه ¦ The content element itself ¦ المستهدف هو p. ¦ The target is p.
+- فقرة لها id يساوي content ¦ A paragraph whose id is content ¦ هذي تنكتب `p#content`. ¦ That would be `p#content`.
++ الفقرات داخل العنصر اللي id له content ¦ Paragraphs inside the element whose id is content
+E: ‏Descendant selector. ¦ It is a descendant selector.
+mcq 2 [18,20]
+Q: وش اللون `#00FF00`؟ ¦ What color is `#00FF00`?
+- أحمر ¦ Red ¦ ‏#FF0000. ¦ That is #FF0000.
+- أزرق ¦ Blue ¦ ‏#0000FF. ¦ That is #0000FF.
++ أخضر ¦ Green
+- أبيض ¦ White ¦ ‏#FFFFFF. ¦ That is #FFFFFF.
+E: الترتيب Red ثم Green ثم Blue. ¦ The order is red, green, blue.
+mcq 2 [21]
+Q: وش المختصر الصحيح لـ `#3366CC`؟ ¦ What is the shorthand for `#3366CC`?
++ `#36C`
+- `#336` ¦ `#336` ¦ هذا يساوي #333366. ¦ That equals #333366.
+- `#3C6` ¦ `#3C6` ¦ الترتيب مختلف. ¦ The order differs.
+- `#63C` ¦ `#63C` ¦ هذا يساوي #6633CC. ¦ That equals #6633CC.
+E: نكتب حرفاً واحداً لكل زوج متطابق. ¦ One character stands for each repeated pair.
+mcq 1 [11]
+Q: أي خاصية تغير لون النص؟ ¦ Which property changes the text color?
+- text-color ¦ text-color ¦ ما فيه خاصية بهذا الاسم. ¦ No such property exists.
+- background-color ¦ background-color ¦ لون الخلفية. ¦ That is the background.
+- font-style ¦ font-style ¦ الميلان. ¦ That is the slant.
++ color
+E: ‏color هو لون المقدمة (Foreground). ¦ color is the foreground color.
+tf 2 [48] F
+Q: ملف External CSS لازم يحتوي على وسم `<style>`. ¦ An external CSS file must contain a `<style>` tag.
+W: الملف فيه قواعد CSS فقط بدون أي وسوم HTML. ¦ The file contains only style rules, with no HTML tags.
+E: ‏`<style>` يستخدم داخل صفحة HTML. ¦ `<style>` is used inside an HTML page.
+mcq 2 [39]
+Q: أي قاعدة تشيل الخط تحت الروابط؟ ¦ Which rule removes underlines from links?
+- `a { text-transform: none; }` ¦ `a { text-transform: none; }` ¦ لحالة الأحرف. ¦ That affects letter case.
++ `a { text-decoration: none; }`
+- `a { font-style: normal; }` ¦ `a { font-style: normal; }` ¦ للميلان. ¦ That affects slant.
+- `a { border: none; }` ¦ `a { border: none; }` ¦ الخط تحت الرابط مو border. ¦ The underline is not a border.
+E: ‏text-decoration تتحكم بالخطوط. ¦ text-decoration controls the lines.
+mcq 2 [46]
+Q: تبي تلون كلمة وحدة وسط فقرة. وش الأنسب؟ ¦ You want to color one word within a paragraph. What fits?
+- `<div>` ¦ `<div>` ¦ ‏block ويكسر السطر. ¦ It is block and breaks the line.
+- `<link>` ¦ `<link>` ¦ لربط الملفات. ¦ It attaches files.
++ `<span>`
+- `<body>` ¦ `<body>` ¦ الصفحة كلها. ¦ That is the whole page.
+E: ‏inline وبدون مسافات إضافية. ¦ It is inline with no extra space.
+mcq 2 [12]
+Q: وش الخطأ في `h1 { color: red background-color: white; }`؟ ¦ What is wrong with `h1 { color: red background-color: white; }`?
+- لازم نقطة قبل h1 ¦ h1 needs a leading dot ¦ النقطة للـ class فقط. ¦ Dots are only for classes.
+- الأقواس غلط ¦ The braces are wrong ¦ الأقواس صحيحة. ¦ The braces are correct.
+- اسم الخاصية غلط ¦ The property name is wrong ¦ الأسماء صحيحة. ¦ The names are correct.
++ ناقصة فاصلة منقوطة بعد red ¦ A semicolon is missing after red
+E: الفاصلة إجبارية بين التصاريح. ¦ It is required between declarations.
+mcq 2 [40]
+Q: ‏`text-shadow: -3px 2px 5px #666`. وين يطلع الظل؟ ¦ `text-shadow: -3px 2px 5px #666`. Where does the shadow fall?
+- يمين وتحت ¦ Right and below ¦ الأفقي سالب. ¦ The horizontal value is negative.
++ يسار وتحت ¦ Left and below
+- يسار وفوق ¦ Left and above ¦ العمودي موجب. ¦ The vertical value is positive.
+- يمين وفوق ¦ Right and above ¦ عكس الاتجاهين. ¦ Both directions are reversed.
+E: السالب أفقياً يسار، والموجب عمودياً تحت. ¦ Negative horizontal is left; positive vertical is below.
+scenario 2 [27]
+Q: ‏body فيها `color: teal`، وداخلها `<p>` بدون أي تنسيق. وش لون الفقرة؟ ¦ The body has `color: teal` and a `<p>` inside it has no styling. What color is the paragraph?
+- أسود ¦ Black ¦ ترث من body. ¦ It inherits from body.
+- بدون لون ¦ It has no color ¦ دائماً فيه قيمة. ¦ There is always a value.
++ Teal
+- لون عشوائي ¦ A random color ¦ الوراثة محددة. ¦ Inheritance is well defined.
+E: لون النص يورث للعناصر الداخلية. ¦ Text color is inherited by nested elements.
+mcq 1 [6]
+Q: وش أهم فائدة لـ External CSS في موقع من 50 صفحة؟ ¦ What is external CSS's main benefit for a 50-page site?
++ تغيير الشكل من ملف واحد ¦ Changing the look from one file
+- إلغاء الحاجة لـ HTML ¦ Removing the need for HTML ¦ ‏HTML هي البنية. ¦ HTML is the structure.
+- تشفير الصفحات ¦ Encrypting the pages ¦ ما له علاقة. ¦ It is unrelated.
+- إضافة قاعدة بيانات ¦ Adding a database ¦ ما له علاقة. ¦ It is unrelated.
+E: صيانة أسهل وملفات أصغر. ¦ Easier maintenance and smaller documents.

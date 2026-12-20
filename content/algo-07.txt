@@ -1,0 +1,291 @@
+@chapter algo:ch07 ¦ Lecture-07-Greedy-Algorithms.pdf ¦ الخوارزميات الجشعة ¦ Greedy Algorithms
+@ar
+# الخوارزميات الجشعة (Greedy Algorithms)
+
+## الفكرة (شرائح 4 إلى 10)
+**Greedy** تختار في كل خطوة **الأفضل محلياً** على أمل توصل للأفضل عالمياً. تلتزم بقرارها و**ما ترجع عنه أبداً**.
+
+**مثال الاجتماعات:** A ‏(9:00–12:00)، B ‏(9:30–10:30)، C ‏(10:30–11:30)، D ‏(11:30–12:30)، E ‏(11:15–11:45)، F ‏(12:30–13:30).
+
+| القاعدة | العدد | مثالية؟ |
+|---|---|---|
+| أبكر بداية | 2 (A, F) | لا |
+| أقصر مدة | 3 (E, B, F) | أحياناً |
+| **أبكر نهاية** | **4 (B, C, D, F)** | **دائماً** |
+
+الثلاث كلها Greedy، لكن وحدة فقط **صحيحة دائماً**.
+
+## الشرطان لنجاح Greedy (شرائح 10 إلى 13) ⭐
+1. **Greedy-Choice Property**: نقدر دائماً نوصل لحل مثالي عالمي باختيار محلي مثالي، بدون إعادة النظر في القرارات السابقة.
+2. **Optimal Substructure**: الحل المثالي للمسألة يحتوي حلولاً مثالية لمسائلها الفرعية.
+
+إذا فشل واحد منهم، قد يعطي Greedy حلاً غير مثالي، ونحتاج شيئاً ثانياً مثل DP.
+
+### متى يفشل: Coin Change (شريحة 9) ⭐
+| العملات | المبلغ | Greedy | المثالي |
+|---|---|---|---|
+| 1, 5, 10, 25 | 30 | 25 + 5 = **2** | 2 |
+| 1, 3, 4 | 6 | 4 + 1 + 1 = **3** | 3 + 3 = **2** |
+
+في النظام الثاني **فشلت Greedy-Choice فقط**، أما Optimal Substructure فموجودة.
+
+### إثبات الصحة (شريحة 14)
+- **Exchange Argument**: أي حل مثالي نقدر نعدله ليتبع خيار Greedy بدون خسارة.
+- **Inductive Proof**: إذا نجحت القاعدة للأصغر تنجح للأكبر.
+
+## الحالة 1: جدولة الفترات (شريحة 15)
+1. رتّب حسب وقت **النهاية**.
+2. خذ الأول.
+3. خذ التالي إذا كانت `start >= finish` لآخر واحد أخذته.
+
+الوقت: الترتيب O(n log n) + المرور O(n) = **O(n log n)**.
+
+## الحالة 2: Coin Change (شريحة 16)
+```
+for each coin c (descending):
+  count = remaining // c
+  remaining -= count * c
+```
+**O(n)** إذا كانت العملات مرتبة، و **O(n log n)** إذا لا. السرعة ما تفيد إذا كان الجواب غلط.
+
+## الحالة 3: Huffman Coding (شرائح 17 إلى 19) ⭐
+الرمز المتكرر كوده أقصر. الكود لازم يكون **Prefix-free**: ما فيه كود بداية لكود ثانٍ (A=0, B=10 صح، و A=0, B=01 غلط).
+
+**الخطوات:** ادمج **أصغر تكرارين** مرة بعد مرة إلى أن تبقى شجرة وحدة، ثم حط 0 لليسار و 1 لليمين.
+
+**مثال المحاضرة:** A 0.4، B 0.3، C 0.15، D 0.10، E 0.05
+1. E + D = 0.15
+2. مع C = 0.30
+3. مع B = 0.60
+4. مع A = 1.0
+
+الأطوال: A = 1، B = 2، C = 3، D و E = 4.
+المتوسط = 0.4×1 + 0.3×2 + 0.15×3 + 0.10×4 + 0.05×4 = **2.05 bit** بدل 3 (توفير حوالي 32%).
+
+الوقت: بناء heap بـ O(n) ثم n−1 دمج = **O(n log n)**.
+
+## الحالة 4: Fractional Knapsack (شرائح 20 إلى 22) ⭐
+خذ الأعلى في **value / weight**، ومسموح تاخذ **جزءاً** من العنصر. السعة 50:
+
+| العنصر | القيمة | الوزن | v/w | المأخوذ |
+|---|---|---|---|---|
+| A | 60 | 10 | 6 | كامل = 60 |
+| B | 100 | 20 | 5 | كامل = 100 |
+| C | 120 | 30 | 4 | 20 من 30 = 80 |
+
+المجموع **240**، والوقت **O(n log n)**.
+
+**يفشل مع 0/1 Knapsack:** نفس المثال بدون تجزئة، Greedy يعطي A + B = 160، والمثالي B + C = **220**.
+
+**تنبيه:** عمود v/w في الشرائح 20 و 21 مكتوب 0.6 و 0.5 و 0.4، والصحيح 6 و 5 و 4 مثل ما هو مكتوب في نص الشريحة 20.
+
+## نصائح للاختبار / Exam tips
+- سؤال "هل ينجح Greedy؟" جاوب بالشرطين، ولو تبي تثبت الفشل يكفي **مثال مضاد واحد**.
+- في جدولة الفترات الترتيب بالنهاية، **مو** بالبداية ولا المدة.
+- في Huffman أقل رمزين تكراراً يكونون **أعمق** شي في الشجرة.
+@en
+# Greedy Algorithms
+
+## The idea (slides 4 to 10)
+A **greedy** algorithm makes the **locally optimal** choice at each step, hoping to reach a global optimum. It commits early and **never backtracks**.
+
+**Meetings example:** A (9:00–12:00), B (9:30–10:30), C (10:30–11:30), D (11:30–12:30), E (11:15–11:45), F (12:30–13:30).
+
+| Rule | Count | Optimal? |
+|---|---|---|
+| Earliest start | 2 (A, F) | No |
+| Shortest duration | 3 (E, B, F) | Sometimes |
+| **Earliest finish** | **4 (B, C, D, F)** | **Always** |
+
+All three are greedy, but only one is **always correct**.
+
+## The two conditions (slides 10 to 13) ⭐
+1. **Greedy-choice property**: a global optimum can always be reached by a locally optimal choice, without reconsidering earlier decisions.
+2. **Optimal substructure**: an optimal solution contains optimal solutions to its subproblems.
+
+If either fails, greedy may be suboptimal and another approach such as DP is needed.
+
+### When it fails: coin change (slide 9) ⭐
+| Coins | Amount | Greedy | Optimal |
+|---|---|---|---|
+| 1, 5, 10, 25 | 30 | 25 + 5 = **2** | 2 |
+| 1, 3, 4 | 6 | 4 + 1 + 1 = **3** | 3 + 3 = **2** |
+
+In the second system **only the greedy-choice property fails**; optimal substructure still holds.
+
+### Proving correctness (slide 14)
+- **Exchange argument**: any optimal solution can be modified to follow the greedy choice without loss.
+- **Inductive proof**: if the rule works for smaller instances, it works for larger ones.
+
+## Case 1: interval scheduling (slide 15)
+1. Sort by **finish** time.
+2. Take the first.
+3. Take the next one if its `start >= finish` of the last selected.
+
+Time: sorting O(n log n) + scan O(n) = **O(n log n)**.
+
+## Case 2: coin change (slide 16)
+```
+for each coin c (descending):
+  count = remaining // c
+  remaining -= count * c
+```
+**O(n)** if the coins are sorted, otherwise **O(n log n)**. Speed does not help if the answer is wrong.
+
+## Case 3: Huffman coding (slides 17 to 19) ⭐
+Frequent symbols get shorter codes. The code must be **prefix-free**: no code is a prefix of another (A=0, B=10 is fine; A=0, B=01 is not).
+
+**Steps:** repeatedly merge the **two smallest frequencies** until one tree remains, then label left edges 0 and right edges 1.
+
+**Lecture example:** A 0.4, B 0.3, C 0.15, D 0.10, E 0.05
+1. E + D = 0.15
+2. with C = 0.30
+3. with B = 0.60
+4. with A = 1.0
+
+Lengths: A = 1, B = 2, C = 3, D and E = 4.
+Average = 0.4×1 + 0.3×2 + 0.15×3 + 0.10×4 + 0.05×4 = **2.05 bits** instead of 3 (about 32% less).
+
+Time: O(n) heap build, then n−1 merges = **O(n log n)**.
+
+## Case 4: fractional knapsack (slides 20 to 22) ⭐
+Take the highest **value / weight** first; **fractions** are allowed. Capacity 50:
+
+| Item | Value | Weight | v/w | Taken |
+|---|---|---|---|---|
+| A | 60 | 10 | 6 | All = 60 |
+| B | 100 | 20 | 5 | All = 100 |
+| C | 120 | 30 | 4 | 20 of 30 = 80 |
+
+Total **240**, time **O(n log n)**.
+
+**It fails for 0/1 knapsack:** with no fractions, greedy gives A + B = 160, while the optimum is B + C = **220**.
+
+**Note:** the v/w column on slides 20 and 21 shows 0.6, 0.5 and 0.4; the correct values are 6, 5 and 4, as the text on slide 20 says.
+
+## Exam tips
+- For "does greedy work?", argue from the two properties; to show failure **one counterexample** is enough.
+- Interval scheduling sorts by finish, **not** start or duration.
+- In Huffman the two least frequent symbols are the **deepest** leaves.
+@terms
+الخوارزمية الجشعة ¦ Greedy algorithm ¦ تختار الأفضل محلياً في كل خطوة بدون رجوع ¦ Makes the locally optimal choice at each step and never backtracks ¦ 10
+خاصية الاختيار الجشع ¦ Greedy-choice property ¦ الوصول لحل مثالي عالمي ممكن دائماً باختيارات محلية مثالية ¦ A global optimum can always be reached through locally optimal choices ¦ 11
+البنية الفرعية المثالية ¦ Optimal substructure ¦ الحل المثالي يحتوي حلولاً مثالية لمسائله الفرعية ¦ An optimal solution contains optimal solutions to its subproblems ¦ 12
+حجة التبديل ¦ Exchange argument ¦ إثبات أن أي حل مثالي يمكن تعديله ليتبع خيار Greedy بدون خسارة ¦ Showing any optimal solution can be changed to follow the greedy choice at no loss ¦ 14
+جدولة الفترات ¦ Interval scheduling ¦ اختيار أكبر عدد فترات بدون تداخل ¦ Choosing the maximum number of non-overlapping intervals ¦ 13,15
+أبكر نهاية ¦ Earliest finishing time ¦ القاعدة الصحيحة لجدولة الفترات لأنها تترك أكبر وقت للباقي ¦ The correct interval-scheduling rule; it leaves the most room for the rest ¦ 7
+صرف العملات ¦ Coin change ¦ تكوين مبلغ بأقل عدد عملات ¦ Making an amount with the fewest coins ¦ 9
+نظام عملات قانوني ¦ Canonical coin system ¦ نظام ينجح معه Greedy دائماً مثل 1, 5, 10, 25 ¦ A system for which greedy is always optimal, such as 1, 5, 10, 25 ¦ 13
+ترميز هوفمان ¦ Huffman coding ¦ ضغط يعطي الرموز المتكررة أكواداً أقصر ¦ Compression giving frequent symbols shorter codes ¦ 17
+كود خالٍ من البادئات ¦ Prefix-free code ¦ ما فيه كود يكون بداية لكود ثانٍ ¦ No code is a prefix of another code ¦ 17
+الحقيبة الكسرية ¦ Fractional knapsack ¦ تعظيم القيمة ضمن السعة مع السماح بأخذ جزء من العنصر ¦ Maximising value within capacity when fractions of items are allowed ¦ 20
+نسبة القيمة للوزن ¦ Value-to-weight ratio ¦ معيار الاختيار في الحقيبة الكسرية ¦ The selection criterion for fractional knapsack ¦ 20
+@cards
+وش شرطا نجاح Greedy؟ ¦ What two properties must hold for greedy to be correct? ¦ ‏Greedy-Choice Property و Optimal Substructure ¦ Greedy-choice property and optimal substructure ¦ 10
+وش القاعدة الصحيحة لجدولة أكبر عدد اجتماعات؟ ¦ What is the correct rule for scheduling the most meetings? ¦ اختيار الاجتماع اللي ينتهي أبكر ومتوافق مع السابق ¦ Pick the compatible meeting that finishes earliest ¦ 7
+ليه تفشل Greedy مع عملات 1, 3, 4 والمبلغ 6؟ ¦ Why does greedy fail for coins 1, 3, 4 and amount 6? ¦ أخذ 4 أولاً يمنع الحل المثالي 3 + 3، فتعطي 3 عملات بدل 2 ¦ Taking 4 first blocks 3 + 3, giving 3 coins instead of 2 ¦ 9,11
+كيف تُبنى شجرة Huffman؟ ¦ How is a Huffman tree built? ¦ دمج أصغر تكرارين بشكل متكرر حتى تبقى عقدة وحدة ¦ Repeatedly merge the two smallest frequencies until one node remains ¦ 18
+وش معنى Prefix-free ووش فائدته؟ ¦ What does prefix-free mean and why is it useful? ¦ ما فيه كود بداية لآخر، فنفك الترميز من اليسار لليمين بدون لبس ¦ No code is a prefix of another, so decoding left to right is unambiguous ¦ 17
+وش تعقيد Huffman؟ ¦ What is Huffman's time complexity? ¦ ‏O(n log n): بناء heap بـ O(n) ثم n−1 عملية دمج ¦ O(n log n): an O(n) heap build, then n−1 merges ¦ 19
+على أي أساس نختار في Fractional Knapsack؟ ¦ How does fractional knapsack choose items? ¦ أعلى نسبة value / weight أولاً ¦ Highest value/weight ratio first ¦ 20
+هل Greedy ينفع لـ 0/1 Knapsack؟ ¦ Does greedy work for 0/1 knapsack? ¦ لا، لأن منع التجزئة قد يترك سعة فارغة. نستخدم DP ¦ No; without fractions it can waste capacity. Use DP ¦ 22
+@questions
+mcq 1 [10]
+Q: وش يميز الخوارزمية الجشعة؟ ¦ What characterises a greedy algorithm?
+- تجرب كل الحلول ¦ It tries all solutions ¦ هذا Brute Force. ¦ That is brute force.
+- تخزن نتائج المسائل الفرعية ¦ It stores subproblem results ¦ هذا DP. ¦ That is DP.
++ تختار الأفضل محلياً وما تتراجع ¦ It takes the local best and never goes back
+- تقسم المسألة وتدمج ¦ It splits and merges ¦ هذا Divide and Conquer. ¦ That is divide and conquer.
+E: تلتزم بالقرار من أول مرة. ¦ It commits to each decision immediately.
+mcq 1 [7,8]
+Q: أي قاعدة تعطي دائماً أكبر عدد اجتماعات بدون تداخل؟ ¦ Which rule always gives the most non-overlapping meetings?
+- أبكر بداية ¦ Earliest start ¦ اجتماع طويل يبدأ بدري يمنع الباقي. ¦ A long early meeting can block the rest.
+- أقصر مدة ¦ Shortest duration ¦ القصير قد يقطع اثنين متوافقين. ¦ A short one can overlap two compatible meetings.
++ أبكر نهاية ¦ Earliest finish
+- أطول مدة ¦ Longest duration ¦ تشغل أكبر وقت ممكن. ¦ It uses up the most time.
+E: تترك أكبر وقت ممكن للباقي. ¦ It leaves the most time for the others.
+scenario 3 [7,15]
+Q: الأنشطة (بداية، نهاية): P(1,4)، Q(3,5)، R(0,6)، S(5,7)، T(6,9)، U(8,10). كم نشاطاً يختار Earliest Finish؟ ¦ Activities (start, finish): P(1,4), Q(3,5), R(0,6), S(5,7), T(6,9), U(8,10). How many does earliest finish select?
+- 2 ¦ 2 ¦ بعد S يبقى U متوافقاً. ¦ U is still compatible after S.
++ 3
+- 4 ¦ 4 ¦ ‏T يتداخل مع S. ¦ T overlaps S.
+- 5 ¦ 5 ¦ فيه تداخلات كثيرة. ¦ There are many overlaps.
+E: ‏P ينتهي 4، ثم S يبدأ 5 وينتهي 7، ثم U يبدأ 8. ¦ P ends at 4, S runs 5 to 7, then U starts at 8.
+mcq 2 [9]
+Q: العملات 1, 3, 4 والمبلغ 6. كم عملة يعطي Greedy وكم المثالي؟ ¦ Coins 1, 3, 4 and amount 6. How many coins does greedy use, and how many are optimal?
+- 2 و 2 ¦ 2 and 2 ¦ ‏Greedy ياخذ 4 أولاً. ¦ Greedy takes 4 first.
++ 3 و 2 ¦ 3 and 2
+- 3 و 3 ¦ 3 and 3 ¦ ‏3 + 3 تكفي. ¦ 3 + 3 is enough.
+- 4 و 2 ¦ 4 and 2 ¦ ‏4 + 1 + 1 ثلاث عملات. ¦ 4 + 1 + 1 is three coins.
+E: ‏4 + 1 + 1 مقابل 3 + 3. ¦ 4 + 1 + 1 versus 3 + 3.
+mcq 2 [11,13]
+Q: أي خاصية تفشل في Coin Change بالعملات 1, 3, 4؟ ¦ Which property fails for coin change with 1, 3, 4?
++ Greedy-Choice Property ¦ Greedy-choice property
+- Optimal Substructure ¦ Optimal substructure ¦ المبلغ الباقي لا يزال مسألة أصغر من نفس النوع. ¦ The remainder is still a smaller problem of the same type.
+- الاثنتان ¦ Both ¦ ‏Optimal Substructure متحققة. ¦ Optimal substructure holds.
+- ولا وحدة ¦ Neither ¦ لو تحققتا كان Greedy مثالياً. ¦ If both held, greedy would be optimal.
+E: اختيار 4 محلياً يمنع الحل المثالي عالمياً. ¦ Choosing 4 locally blocks the global optimum.
+tf 1 [8] F
+Q: كل استراتيجية Greedy تعطي حلاً مثالياً. ¦ Every greedy strategy gives an optimal solution.
+W: أبكر بداية Greedy وأعطت اجتماعين بدل أربعة. ¦ Earliest start is greedy and gave two meetings instead of four.
+E: لازم تتحقق الخاصيتان. ¦ Both required properties must hold.
+mcq 2 [17]
+Q: أي مجموعة أكواد Prefix-free؟ ¦ Which set of codes is prefix-free?
+- 0, 01, 11 ¦ 0, 01, 11 ¦ ‏0 بداية 01. ¦ 0 is a prefix of 01.
+- 1, 10, 00 ¦ 1, 10, 00 ¦ ‏1 بداية 10. ¦ 1 is a prefix of 10.
++ 0, 10, 110, 111
+- 00, 001, 1 ¦ 00, 001, 1 ¦ ‏00 بداية 001. ¦ 00 is a prefix of 001.
+E: ما فيه كود منها بداية لآخر. ¦ None of them begins another.
+mcq 3 [18]
+Q: التكرارات: A=5, B=9, C=12, D=13. وش ناتج ثاني عملية دمج في Huffman؟ ¦ Frequencies: A=5, B=9, C=12, D=13. What is the result of the second Huffman merge?
+- 14 ¦ 14 ¦ هذا ناتج الدمج الأول. ¦ That is the first merge.
+- 26 ¦ 26 ¦ ‏12 و 13 أصغر من 14. ¦ 12 and 13 are both smaller than 14.
++ 25
+- 39 ¦ 39 ¦ هذا الجذر بعد الدمج الثالث. ¦ That is the root, after the third merge.
+E: ‏5 + 9 = 14، ثم أصغر اثنين 12 و 13 = 25. ¦ 5 + 9 = 14, then the two smallest are 12 and 13 = 25.
+mcq 2 [17]
+Q: الأطوال A=1, B=2, C=3, D=3 والتكرارات 0.5, 0.25, 0.125, 0.125. كم متوسط الطول؟ ¦ Code lengths A=1, B=2, C=3, D=3 with frequencies 0.5, 0.25, 0.125, 0.125. What is the average length?
++ 1.75
+- 2 ¦ 2 ¦ هذا الطول الثابت لأربعة رموز. ¦ That is the fixed length for four symbols.
+- 2.25 ¦ 2.25 ¦ هذا المتوسط بدون أوزان. ¦ That is the unweighted average.
+- 1.5 ¦ 1.5 ¦ ‏C و D يضيفون 0.75 مع بعض. ¦ C and D contribute 0.75 together.
+E: ‏0.5 + 0.5 + 0.375 + 0.375 = 1.75. ¦ 0.5 + 0.5 + 0.375 + 0.375 = 1.75.
+scenario 3 [20,21]
+Q: ‏Fractional Knapsack بسعة 10: X ‏(قيمة 40، وزن 4)، Y ‏(30، 6)، Z ‏(20، 5). وش أعلى قيمة؟ ¦ Fractional knapsack, capacity 10: X (value 40, weight 4), Y (30, 6), Z (20, 5). What is the best value?
+- 60 ¦ 60 ¦ ‏X مع Z أقل من X مع Y. ¦ X with Z is worse than X with Y.
++ 70
+- 74 ¦ 74 ¦ ما تبقى سعة لـ Z. ¦ No capacity is left for Z.
+- 90 ¦ 90 ¦ الأوزان مجموعها 15. ¦ The weights total 15.
+E: النسب 10 و 5 و 4. ‏X كامل (4) ثم Y كامل (6) = 70. ¦ Ratios are 10, 5 and 4. All of X (4) and all of Y (6) give 70.
+mcq 2 [21]
+Q: في مثال المحاضرة (سعة 50)، كم أُخذ من C ووزنه 30 وقيمته 120؟ ¦ In the lecture example (capacity 50), how much of C (weight 30, value 120) is taken?
+- كله بقيمة 120 ¦ All of it, worth 120 ¦ الباقي من السعة 20 فقط. ¦ Only 20 of capacity remains.
+- ولا شي ¦ None ¦ مسموح ناخذ جزءاً. ¦ Fractions are allowed.
+- 10 كجم بقيمة 40 ¦ 10 kg worth 40 ¦ الباقي بعد A و B هو 20. ¦ 20 kg remains after A and B.
++ 20 كجم بقيمة 80 ¦ 20 kg worth 80
+E: ‏(20 / 30) × 120 = 80. ¦ (20 / 30) × 120 = 80.
+mcq 2 [15,21]
+Q: وش مصدر O(n log n) في جدولة الفترات و Fractional Knapsack؟ ¦ Where does O(n log n) come from in interval scheduling and fractional knapsack?
+- الاختيار ¦ The selection pass ¦ المرور O(n) فقط. ¦ The pass is only O(n).
++ الترتيب ¦ Sorting
+- Recursion ¦ Recursion ¦ ما فيها Recursion. ¦ They use none.
+- التراجع ¦ Backtracking ¦ ‏Greedy ما يتراجع. ¦ Greedy never backtracks.
+E: بعد الترتيب يكفي مرور واحد. ¦ After sorting, a single pass is enough.
+tf 2 [16] T
+Q: إذا كانت العملات مرتبة، ‏Greedy Coin Change ياخذ O(n) حيث n عدد أنواع العملات. ¦ With sorted coins, greedy coin change takes O(n), where n is the number of coin types.
+W: القسمة الصحيحة تحسب عدد كل عملة بخطوة وحدة. ¦ Integer division gives each coin's count in one step.
+E: خطوة ثابتة لكل نوع عملة. ¦ Constant work per coin type.
+mcq 2 [14]
+Q: وش اسم الإثبات اللي يعدل أي حل مثالي ليتبع خيار Greedy بدون خسارة؟ ¦ Which proof modifies any optimal solution to follow the greedy choice without loss?
+- Memoization ¦ Memoization ¦ تقنية تخزين وليست إثباتاً. ¦ A caching technique, not a proof.
+- Counterexample ¦ Counterexample ¦ يثبت الخطأ وليس الصحة. ¦ It disproves rather than proves.
++ Exchange argument
+- Pruning ¦ Pruning ¦ تقنية في Backtracking. ¦ A backtracking technique.
+E: نبدل جزءاً من الحل المثالي بخيار Greedy ويبقى مثالياً. ¦ We swap in the greedy choice and the solution stays optimal.
+mcq 2 [22]
+Q: بنفس عناصر المحاضرة A(60,10) B(100,20) C(120,30) وسعة 50 لكن بدون تجزئة، وش أفضل قيمة؟ ¦ With the lecture items A(60,10) B(100,20) C(120,30), capacity 50 and no fractions, what is the best value?
+- 160 ¦ 160 ¦ هذا ناتج Greedy: ‏A + B. ¦ That is greedy's A + B.
+- 180 ¦ 180 ¦ ‏A + C وفيه أفضل. ¦ That is A + C; better exists.
++ 220
+- 240 ¦ 240 ¦ هذا مع السماح بالتجزئة. ¦ That needs fractions.
+E: ‏B + C وزنهم 50 بالضبط. لهذا يفشل Greedy مع 0/1. ¦ B + C weigh exactly 50. This is why greedy fails for 0/1.

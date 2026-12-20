@@ -1,0 +1,302 @@
+@chapter web:ch01 ¦ Lecture 1 - introduction to internet and HTML.pdf ¦ مقدمة الإنترنت والويب ¦ Introduction to the Internet and the Web
+@ar
+# مقدمة الإنترنت والويب
+
+## الإنترنت مو هو الويب (شرائح 5 إلى 9) ⭐
+| | Internet | World Wide Web |
+|---|---|---|
+| وش هو | شبكة عالمية من الشبكات المترابطة | واجهة رسومية لمعلومات مخزنة على Web servers |
+| يشتغل على | TCP/IP | HTTP فوق الإنترنت |
+| الأصل | ARPANET | Tim Berners-Lee، ‏1990 |
+
+- الإنترنت اليوم يعتمد على Data centers و **IXPs** ‏(Internet Exchange Points).
+- **ARPANET**: الشبكة اللي سبقت الإنترنت، مشروع ARPA التابع لوزارة الدفاع الأمريكية.
+
+**أسباب النمو في التسعينات:** ظهور الويب، انتشار البريد الإلكتروني، وبداية التجارة الإلكترونية (Amazon و eBay).
+
+## الجهات والمعايير (شرائح 10 إلى 12 و 15) ⭐
+| الجهة | الدور |
+|---|---|
+| **IETF** | تطوير مواصفات بروتوكولات الإنترنت |
+| **RFC** | **وثائق** (مو جهة) تُبنى عليها المعايير |
+| **IAB** | توجيه IETF، ومسؤولة عن نشر RFCs |
+| **ICANN** | غير ربحية، تنسق Domain names و IP addresses و Port numbers |
+| **W3C** | معايير الويب: HTML و CSS و Accessibility، وتسميها **Recommendations** |
+
+## Intranet و Extranet (شريحة 13) ⭐
+- **Intranet**: شبكة خاصة **داخل** المؤسسة للموظفين.
+- **Extranet**: شبكة خاصة تشارك جزءاً من المعلومات مع **شركاء خارجيين**.
+
+## Accessibility (شرائح 16 إلى 18) ⭐
+- **WAI**: مبادرة W3C للوصول. **WCAG**: إرشادات تقييم المحتوى.
+- **ADA**: قانون يمنع التمييز ضد ذوي الإعاقة. **Section 508**: يلزم الجهات الحكومية بإتاحة تقنياتها لهم.
+- **Universal Design**: تصميم يناسب كل الناس قدر الإمكان **بدون تعديل خاص**.
+
+**تقييم مصدر على الويب:** هل الجهة موثوقة؟ هل المعلومة حديثة؟ هل فيه روابط لمصادر ثانية؟ هل هو Wikipedia؟
+
+## الشبكات و Client/Server (شرائح 23 إلى 30) ⭐
+- **LAN**: مبنى أو مجموعة مبانٍ. **WAN**: مناطق جغرافية متباعدة.
+
+| Web Client | Web Server |
+|---|---|
+| متصل عند الحاجة | متصل **دائماً** |
+| برنامج المتصفح | Apache أو IIS |
+| **يطلب** الصفحات | يرد بـ Status code والصفحة وملفاتها |
+
+الاثنان يستخدمان **HTTP**.
+
+## البروتوكولات (شرائح 32 إلى 40) ⭐
+| البروتوكول | الوظيفة |
+|---|---|
+| **HTTP** | تبادل صفحات الويب وملفاتها |
+| **FTP** | نقل الملفات، ومنه رفع الموقع للخادم |
+| **SMTP** | **إرسال** البريد |
+| **POP3 و IMAP** | **استقبال** البريد |
+| **MIME** | إرفاق الصور والصوت والفيديو بالبريد |
+| **TCP** | سلامة الاتصال، وتقسيم البيانات إلى **Packets** |
+| **IP** | **توجيه** الـ Packet للعنوان الصحيح |
+
+**FTP أو HTTP؟** ‏HTTP أسرع غالباً للملفات الصغيرة. FTP للدفعات الكبيرة أو إذا كان استكمال النقل مهماً.
+
+## العناوين (شرائح 41 إلى 48) ⭐
+- **IP address**: أربع مجموعات أرقام (Octets) مثل `216.58.194.46`.
+- **DNS**: يربط Domain name بالـ IP.
+- **URI** يعرّف المورد، و **URL** نوع من URI يحدد **مكانه** على الشبكة.
+- **TLD**: آخر جزء على اليمين. العام (gTLD) مثل `.com` و `.org`، والدولي (ccTLD) حرفان مثل `.sa`.
+
+## لغات الترميز (شرائح 50 إلى 54) ⭐
+| اللغة | الفكرة |
+|---|---|
+| **SGML** | معيار لتعريف لغات الترميز نفسها |
+| **HTML** | رموز تعرض الصفحة في المتصفح |
+| **XML** | وصف البيانات وتبادلها، **يفصل البيانات عن العرض** وما يستبدل HTML |
+| **XHTML** | إعادة صياغة HTML 4.0 كتطبيق على XML |
+| **HTML5** | الإصدار التالي لـ HTML4 و XHTML |
+
+**ملاحظة:** شريحة 36 تكتب IMAP ‏"Internet Mail Access Protocol"، والاسم الرسمي Internet **Message** Access Protocol.
+
+## أجوبة Checkpoints ⭐
+1. **الإنترنت والويب؟** الإنترنت شبكة الشبكات (البنية)، والويب واجهة رسومية لمعلومات على خوادم تستخدم HTTP فوقها.
+2. **ثلاثة أسباب للنمو؟** ظهور الويب، انتشار البريد الإلكتروني، وبداية التجارة الإلكترونية.
+3. **هل Universal design مهم للمطور؟** نعم، يوصل الموقع لأكبر عدد من الناس، وتحسينات مثل الترجمة والتباين تفيد الجميع، وممكن يكون مطلوباً قانونياً.
+4. **مكونات Client/Server؟** عميل (متصفح) يطلب، وخادم متصل دائماً يرد، وبينهم HTTP.
+5. **بروتوكولان بدون الويب؟** ‏FTP و SMTP.
+6. **‏URL و Domain name؟** كلاهما يحدد مكاناً على الإنترنت. Domain name يحدد الجهة فقط، و URL عنوان كامل لمورد ويحتوي الـ Domain name والبروتوكول والمسار.
+
+## نصائح للاختبار / Exam tips
+- سؤال متكرر: الفرق بين الإنترنت والويب، وبين URI و URL و Domain name.
+- احفظ SMTP للإرسال (S = Send)، و POP و IMAP للاستقبال.
+- بروتوكولان يستخدمان الإنترنت بدون الويب (Checkpoint 1.2): ‏FTP و SMTP.
+@en
+# Introduction to the Internet and the Web
+
+## The Internet is not the Web (slides 5 to 9) ⭐
+| | Internet | World Wide Web |
+|---|---|---|
+| What it is | A global system of interconnected networks | A graphical interface to information on web servers |
+| Runs on | TCP/IP | HTTP over the Internet |
+| Origin | ARPANET | Tim Berners-Lee, 1990 |
+
+- Today's Internet relies on data centers and **IXPs** (Internet Exchange Points).
+- **ARPANET** was the precursor network, led by ARPA of the US Department of Defense.
+
+**Reasons for 1990s growth:** the Web, widespread e-mail, and early e-commerce (Amazon and eBay).
+
+## Bodies and standards (slides 10 to 12, 15) ⭐
+| Body | Role |
+|---|---|
+| **IETF** | Develops Internet protocol specifications |
+| **RFC** | **Documents** (not a body) underlying the standards |
+| **IAB** | Guides the IETF; responsible for publishing RFCs |
+| **ICANN** | Non-profit; coordinates domain names, IP addresses and port numbers |
+| **W3C** | Web standards: HTML, CSS, accessibility; calls them **Recommendations** |
+
+## Intranet and extranet (slide 13) ⭐
+- **Intranet**: a private network **inside** an organization for coworkers.
+- **Extranet**: a private network sharing part of the information with **external partners**.
+
+## Accessibility (slides 16 to 18) ⭐
+- **WAI**: the W3C's accessibility initiative. **WCAG**: guidelines for evaluating content.
+- **ADA**: prohibits discrimination against people with disabilities. **Section 508**: requires government agencies to give them comparable access.
+- **Universal design**: usable by everyone as far as possible, **without special adaptation**.
+
+**Judging a web source:** Is the organization credible? Is it recent? Are there links to other resources? Is it Wikipedia?
+
+## Networks and client/server (slides 23 to 30) ⭐
+- **LAN**: one building or a group of buildings. **WAN**: widely dispersed areas.
+
+| Web client | Web server |
+|---|---|
+| Connected when needed | **Continually** connected |
+| Runs a browser | Runs Apache or IIS |
+| **Requests** pages | Responds with a status code, the page and its files |
+
+Both use **HTTP**.
+
+## Protocols (slides 32 to 40) ⭐
+| Protocol | Job |
+|---|---|
+| **HTTP** | Exchanges web pages and their files |
+| **FTP** | Transfers files, including uploading a site |
+| **SMTP** | **Sends** e-mail |
+| **POP3 and IMAP** | **Receive** e-mail |
+| **MIME** | Lets e-mail carry images, audio and video |
+| **TCP** | Ensures integrity; breaks data into **packets** |
+| **IP** | **Routes** each packet to the right address |
+
+**FTP or HTTP?** HTTP is generally faster for small files. FTP suits large batches or when resuming matters.
+
+## Addresses (slides 41 to 48) ⭐
+- **IP address**: four groups of numbers (octets), such as `216.58.194.46`.
+- **DNS**: associates domain names with IP addresses.
+- A **URI** identifies a resource; a **URL** is a URI that gives its network **location**.
+- **TLD**: the right-most part. Generic (gTLD) such as `.com`, `.org`; country code (ccTLD) has two letters, such as `.sa`.
+
+## Markup languages (slides 50 to 54) ⭐
+| Language | Idea |
+|---|---|
+| **SGML** | A standard for specifying markup languages |
+| **HTML** | Symbols that display a page in a browser |
+| **XML** | Describes and exchanges data; **separates data from presentation**, does not replace HTML |
+| **XHTML** | HTML 4.0 reformulated as an XML application |
+| **HTML5** | The successor to HTML4 and XHTML |
+
+**Note:** slide 36 expands IMAP as "Internet Mail Access Protocol"; the official name is Internet **Message** Access Protocol.
+
+## Checkpoint answers ⭐
+1. **Internet vs. Web?** The Internet is the network of networks; the Web is a graphical interface to information on servers using HTTP on top of it.
+2. **Three events behind the growth?** The Web, widespread e-mail, and early e-commerce.
+3. **Is universal design important to developers?** Yes: it reaches the most people, features such as captions and contrast help everyone, and it may be legally required.
+4. **Client/server components?** A client (browser) that requests, an always-connected server that responds, and HTTP between them.
+5. **Two protocols that do not use the Web?** FTP and SMTP.
+6. **URL vs. domain name?** Both locate something on the Internet. A domain name locates the organization; a URL is a resource's full address, containing the protocol, domain name and path.
+
+## Exam tips
+- Common question: Internet vs. Web, and URI vs. URL vs. domain name.
+- SMTP sends (S = send); POP and IMAP receive.
+- Two protocols that use the Internet but not the Web (Checkpoint 1.2): FTP and SMTP.
+@terms
+الإنترنت ¦ Internet ¦ نظام عالمي من الشبكات المترابطة ¦ A global system of interconnected networks ¦ 5
+الشبكة العنكبوتية ¦ World Wide Web ¦ واجهة رسومية لمعلومات مخزنة على خوادم ويب متصلة بالإنترنت ¦ The graphical interface to information on web servers connected to the Internet ¦ 9
+الشبكة الداخلية ¦ Intranet ¦ شبكة خاصة داخل مؤسسة لمشاركة الموارد بين الموظفين ¦ A private network within an organization for sharing among coworkers ¦ 13
+الشبكة الخارجية الخاصة ¦ Extranet ¦ شبكة خاصة تشارك جزءاً من المعلومات بأمان مع شركاء خارجيين ¦ A private network securely sharing some information with external partners ¦ 13
+اتحاد الويب ¦ W3C ¦ يطور معايير الويب ويسميها Recommendations ¦ Develops web standards, called Recommendations ¦ 15
+إرشادات الوصول ¦ WCAG ¦ إرشادات لتقييم سهولة وصول ذوي الإعاقة للمحتوى ¦ Guidelines for evaluating how accessible content is ¦ 16
+التصميم الشامل ¦ Universal design ¦ تصميم يستخدمه كل الناس قدر الإمكان بدون تعديل خاص ¦ Design usable by all people as far as possible without adaptation ¦ 18
+نموذج العميل والخادم ¦ Client/server model ¦ العميل يطلب خدمة والخادم ينفذها ويرسل النتيجة ¦ The client requests a service; the server fulfils it and returns the result ¦ 27
+بروتوكول ¦ Protocol ¦ قواعد تواصل العميل والخادم عبر الشبكة ¦ Rules for how clients and servers communicate over a network ¦ 32
+بروتوكول TCP ¦ TCP ¦ يضمن سلامة الاتصال ويقسم البيانات إلى Packets ¦ Ensures integrity of communication and breaks data into packets ¦ 39
+بروتوكول IP ¦ IP ¦ يوجه كل Packet للعنوان الصحيح ¦ Routes each packet to the correct address ¦ 40
+نظام أسماء النطاقات ¦ DNS ¦ يربط أسماء النطاقات بعناوين IP ¦ Associates domain names with IP addresses ¦ 43
+معرّف الموارد ¦ URI ¦ يعرّف مورداً على الإنترنت، و URL نوع منه يحدد المكان ¦ Identifies an Internet resource; a URL is a kind of URI giving its location ¦ 45
+نطاق المستوى الأعلى ¦ TLD ¦ الجزء الأخير على اليمين من اسم النطاق ¦ The right-most part of a domain name ¦ 46
+لغة ترميز ¦ Markup language ¦ تعليمات تخبر المتصفح كيف يعرض المستند ¦ Directions telling the browser how to display a document ¦ 50
+@cards
+وش الفرق بين الإنترنت والويب؟ ¦ How do the Internet and the Web differ? ¦ الإنترنت شبكة الشبكات، والويب خدمة تشتغل فوقها عبر HTTP ¦ The Internet is the network of networks; the Web is a service on top of it using HTTP ¦ 5,9
+وش الفرق بين Intranet و Extranet؟ ¦ Intranet versus extranet? ¦ الأول للموظفين داخلياً، والثاني يفتح جزءاً لشركاء خارجيين ¦ An intranet is internal; an extranet opens part of it to external partners ¦ 13
+وش دور كل من TCP و IP؟ ¦ What do TCP and IP each do? ¦ ‏TCP يقسم البيانات ويضمن سلامتها، و IP يوجهها للعنوان ¦ TCP splits data and ensures integrity; IP routes it to the address ¦ 39,40
+أي بروتوكول يرسل البريد وأيها يستقبله؟ ¦ Which protocols send and receive e-mail? ¦ ‏SMTP يرسل، و POP3 و IMAP يستقبلان ¦ SMTP sends; POP3 and IMAP receive ¦ 36
+وش الفرق بين URL و Domain name؟ ¦ URL versus domain name? ¦ ‏Domain name يحدد الجهة، و URL العنوان الكامل لمورد معين ¦ A domain name locates an organization; a URL is the full address of one resource ¦ 42,45
+وش هدف XML؟ ¦ What is XML for? ¦ وصف البيانات وتبادلها مع فصلها عن طريقة العرض ¦ Describing and exchanging data, kept separate from presentation ¦ 52
+وش وظيفة ICANN؟ ¦ What does ICANN do? ¦ تنسق أسماء النطاقات وعناوين IP وأرقام المنافذ ¦ Coordinates domain names, IP addresses and port numbers ¦ 12
+وش يرجع Web server للمتصفح؟ ¦ What does a web server return? ¦ ‏Status code والصفحة والملفات المرتبطة بها ¦ A status code, the page and its associated files ¦ 30
+@questions
+mcq 1 [5,9]
+Q: أي عبارة صحيحة؟ ¦ Which statement is correct?
+- الويب والإنترنت نفس الشي ¦ The Web and the Internet are the same ¦ الويب خدمة فوق الإنترنت. ¦ The Web is a service on the Internet.
++ الإنترنت شبكة الشبكات والويب يشتغل فوقها ¦ The Internet is the network of networks and the Web runs on top of it
+- الويب أقدم من الإنترنت ¦ The Web is older than the Internet ¦ ‏ARPANET سبقته بسنوات. ¦ ARPANET came years earlier.
+- الإنترنت يشتغل فوق الويب ¦ The Internet runs on top of the Web ¦ العكس. ¦ It is the other way round.
+E: نقدر نستخدم الإنترنت بدون الويب، مثل FTP. ¦ The Internet can be used without the Web, as with FTP.
+mcq 1 [13]
+Q: جامعة تتيح لمورّديها الخارجيين الدخول لجزء من نظامها الخاص. وش نوع الشبكة؟ ¦ A university lets outside suppliers access part of its private system. What is this?
+- Intranet ¦ Intranet ¦ هذي للموظفين فقط. ¦ That is for insiders only.
+- LAN ¦ LAN ¦ تصف المساحة الجغرافية. ¦ It describes geographic span.
++ Extranet
+- WAN ¦ WAN ¦ تصف المساحة الجغرافية. ¦ It describes geographic span.
+E: مشاركة آمنة لجزء من المعلومات مع شركاء خارجيين. ¦ Securely sharing part of the information with external partners.
+mcq 1 [12]
+Q: مين ينسق توزيع أسماء النطاقات وعناوين IP؟ ¦ Who coordinates domain names and IP addresses?
+- W3C ¦ W3C ¦ معايير الويب مثل HTML. ¦ It handles web standards such as HTML.
++ ICANN
+- IETF ¦ IETF ¦ تطوير البروتوكولات. ¦ It develops protocols.
+- WAI ¦ WAI ¦ سهولة الوصول. ¦ It handles accessibility.
+E: منظمة غير ربحية. ¦ It is a non-profit organization.
+mcq 1 [15]
+Q: وش تسمى المواصفات اللي ينشرها W3C؟ ¦ What are the W3C's specifications called?
+- RFCs ¦ RFCs ¦ هذي وثائق IETF. ¦ Those are IETF documents.
+- Laws ¦ Laws ¦ ‏W3C ما يصدر قوانين. ¦ The W3C does not make laws.
++ Recommendations
+- Protocols ¦ Protocols ¦ البروتوكول قواعد اتصال. ¦ A protocol is a set of communication rules.
+E: ‏Recommendations هدفها توحيد تقنيات الويب. ¦ Recommendations aim to standardize web technologies.
+mcq 1 [36]
+Q: أي بروتوكول يستخدم لإرسال البريد؟ ¦ Which protocol sends e-mail?
+- POP3 ¦ POP3 ¦ للاستقبال. ¦ It receives.
+- IMAP ¦ IMAP ¦ للاستقبال. ¦ It receives.
+- FTP ¦ FTP ¦ لنقل الملفات. ¦ It transfers files.
++ SMTP
+E: ‏Simple Mail Transfer Protocol. ¦ Simple Mail Transfer Protocol.
+mcq 2 [39,40]
+Q: مين المسؤول عن تقسيم الرسالة إلى Packets وضمان سلامتها؟ ¦ What breaks a message into packets and ensures integrity?
++ TCP
+- IP ¦ IP ¦ يوجه الـ Packets فقط. ¦ It only routes packets.
+- DNS ¦ DNS ¦ يترجم الأسماء لعناوين. ¦ It maps names to addresses.
+- HTTP ¦ HTTP ¦ يتبادل ملفات الويب. ¦ It exchanges web files.
+E: ‏TCP و IP يتعاونان، وكل واحد له دور. ¦ TCP and IP cooperate with different roles.
+mcq 2 [42,43]
+Q: كتبت `google.com` في المتصفح. وش اللي يحوله لعنوان IP؟ ¦ You type `google.com`. What maps it to an IP address?
+- FTP ¦ FTP ¦ ينقل الملفات. ¦ It transfers files.
+- MIME ¦ MIME ¦ يوسع صيغة البريد. ¦ It extends the e-mail format.
++ DNS
+- W3C ¦ W3C ¦ جهة معايير. ¦ It is a standards body.
+E: ‏Domain Name System يربط الاسم بالعنوان. ¦ The Domain Name System associates names with addresses.
+tf 2 [45] T
+Q: كل URL يعتبر URI. ¦ Every URL is a URI.
+W: ‏URL نوع من URI يحدد مكان المورد. ¦ A URL is the kind of URI that gives a location.
+E: العكس مو صحيح دائماً. ¦ The converse is not always true.
+mcq 1 [46,48]
+Q: في `www.uqu.edu.sa`، وش الـ ccTLD؟ ¦ In `www.uqu.edu.sa`, what is the ccTLD?
+- www ¦ www ¦ اسم المضيف. ¦ That is the host name.
+- uqu ¦ uqu ¦ اسم الجهة. ¦ That is the organization's name.
+- edu ¦ edu ¦ مو آخر جزء هنا. ¦ It is not the last part here.
++ sa
+E: حرفان في أقصى اليمين يدلان على الدولة. ¦ Two right-most letters indicating the country.
+mcq 2 [52]
+Q: وش الهدف من XML؟ ¦ What is the purpose of XML?
+- استبدال HTML ¦ To replace HTML ¦ المحاضرة تنص على العكس. ¦ The lecture says it does not.
++ وصف البيانات وفصلها عن العرض ¦ To describe data, separate from presentation
+- تنسيق الألوان والخطوط ¦ To style colors and fonts ¦ هذا CSS. ¦ That is CSS.
+- برمجة الخادم ¦ To program the server ¦ ليست لغة برمجة. ¦ It is not a programming language.
+E: لغة نصية لوصف المعلومات المنظمة وتبادلها. ¦ A text-based language for structured information.
+mcq 1 [53]
+Q: إعادة صياغة HTML 4.0 كتطبيق على XML تسمى: ¦ HTML 4.0 reformulated as an XML application is:
+- SGML ¦ SGML ¦ معيار تعريف لغات الترميز. ¦ A standard for defining markup languages.
+- HTML5 ¦ HTML5 ¦ الإصدار التالي لـ HTML4 و XHTML. ¦ The successor to HTML4 and XHTML.
++ XHTML
+- MIME ¦ MIME ¦ خاص بالبريد. ¦ It concerns e-mail.
+E: ‏eXtensible Hypertext Markup Language. ¦ eXtensible Hypertext Markup Language.
+tf 1 [29,30] F
+Q: ‏Web client لازم يكون متصلاً بالإنترنت طول الوقت. ¦ A web client must be connected to the Internet at all times.
+W: العميل يتصل عند الحاجة، والخادم هو المتصل دائماً. ¦ The client connects when needed; the server is always connected.
+E: الخادم ينتظر الطلبات في أي وقت. ¦ The server waits for requests at any time.
+mcq 2 [17]
+Q: أي قانون يلزم الجهات الحكومية الأمريكية بإتاحة تقنية المعلومات لذوي الإعاقة؟ ¦ Which law requires US government agencies to make information technology accessible?
+- WCAG ¦ WCAG ¦ إرشادات وليست قانوناً. ¦ Guidelines, not a law.
+- Creative Commons ¦ Creative Commons ¦ خاص بحقوق النشر. ¦ It concerns copyright.
++ Section 508
+- RFC ¦ RFC ¦ وثائق بروتوكولات. ¦ Protocol documents.
+E: من قانون Rehabilitation Act. ¦ It is part of the Rehabilitation Act.
+scenario 2 [33,35]
+Q: تبي ترفع دفعة كبيرة من ملفات الموقع للخادم، ومهم تكمل من حيث وقفت لو انقطع الاتصال. وش تختار حسب المحاضرة؟ ¦ You must upload a large batch of site files and resume if interrupted. What does the lecture suggest?
+- SMTP ¦ SMTP ¦ للبريد. ¦ It is for e-mail.
++ FTP
+- DNS ¦ DNS ¦ ما ينقل ملفات. ¦ It does not move files.
+- HTTP ¦ HTTP ¦ أنسب للملفات الصغيرة ومحتوى الويب. ¦ It suits web content and smaller files.
+E: ‏FTP يدعم استكمال النقل بشكل أصلي. ¦ FTP resumes transfers natively.
+mcq 1 [18]
+Q: وش معنى Universal Design؟ ¦ What is universal design?
+- تصميم خاص لذوي الإعاقة فقط ¦ Design only for people with disabilities ¦ يستفيد منه الجميع. ¦ It benefits everyone.
+- نفس التصميم لكل المواقع ¦ The same design for all sites ¦ ما له علاقة بتوحيد الشكل. ¦ It is not about uniform looks.
+- تصميم بكل اللغات ¦ Design in all languages ¦ ما يتعلق بالترجمة. ¦ It is not about translation.
++ تصميم يستخدمه الكل بدون تعديل خاص ¦ Design usable by everyone without special adaptation
+E: قدر الإمكان ولكل الناس. ¦ For all people, to the greatest extent possible.

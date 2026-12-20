@@ -1,0 +1,315 @@
+@chapter pl:ch03 ¦ Lecture03-Data-Types-Part-2.pdf ¦ أنواع البيانات 2: المصفوفات والسجلات ¦ Data Types 2: Arrays and Records
+@ar
+# أنواع البيانات 2: المصفوفات والسجلات
+
+## المصفوفات (Arrays) (شرائح 3 إلى 6)
+- **المصفوفة**: مجموعة عناصر **متجانسة (Homogeneous)**، ويُحدَّد العنصر بـ**موقعه بالنسبة للعنصر الأول**.
+- **الفهرسة (Indexing)**: ربط الفهارس بالعناصر: `array_name(index_list) → element`.
+- الأقواس: Fortran و Ada تستخدم `()`، وأغلب اللغات `[]`. ‏Ada اختارت `()` عمداً لأن المصفوفة والدالة كلاهما ربط (Mapping).
+
+### أسئلة التصميم
+أنواع الفهارس المسموحة، فحص المدى، متى يُربط مدى الفهارس، متى تُحجز الذاكرة، مصفوفات Ragged أو Rectangular، أقصى عدد للفهارس، التهيئة، ودعم الـ Slices.
+
+### فحص مدى الفهرس (Range checking)
+| تفحص | لا تفحص |
+|---|---|
+| Java, ML, C# | C, C++, Perl, Fortran |
+
+## أصناف المصفوفات الأربعة (شرائح 7 إلى 10) ⭐
+| الصنف | مدى الفهارس | حجز الذاكرة | الميزة |
+|---|---|---|---|
+| Static | ثابت | قبل التشغيل | الكفاءة: لا حجز وقت التشغيل |
+| Fixed stack-dynamic | ثابت | عند التصريح، من الـ stack | توفير المساحة |
+| Fixed heap-dynamic | ديناميكي ثم **يثبت** بعد الحجز | عند الطلب، من الـ heap | الحجم يناسب المشكلة |
+| Heap-dynamic | ديناميكي ويتغير **أي عدد من المرات** | من الـ heap | المرونة: تكبر وتصغر |
+
+- في C و C++: مع `static` تكون Static، وبدونها Fixed stack-dynamic، وباستخدام `new` أو `malloc` تكون Fixed heap-dynamic.
+- Perl و JavaScript و Python و Ruby تدعم Heap-dynamic.
+
+## التهيئة والعمليات (شرائح 11 إلى 14)
+```
+int list[] = {4, 5, 7, 83};          // C
+String[] names = {"Bob", "Jake"};    // Java
+```
+**List comprehension في Python:**
+```
+[x ** 2 for x in range(12) if x % 3 == 0]
+```
+الناتج `[0, 9, 36, 81]`: الأعداد 0 و3 و6 و9 فقط، ثم تربيعها.
+
+- **المصفوفة غير المتجانسة (Heterogeneous)**: عناصرها من أنواع مختلفة. تدعمها Perl و Python و JavaScript و Ruby.
+- **APL** عندها أقوى عمليات على المصفوفات.
+- إسناد المصفوفات في Python **يغيّر المرجع فقط** ولا ينسخ العناصر.
+
+## Rectangular و Jagged (شريحة 15)
+- **Rectangular**: كل الصفوف بنفس الطول.
+- **Jagged**: صفوف بأطوال مختلفة، وتكون ممكنة لما تكون المصفوفة **مصفوفة مصفوفات**.
+- C و C++ و Java تدعم Jagged. أما **C# و F# فتدعم النوعين**.
+
+## القطع (Slices) (شرائح 16، 17)
+- الـ **Slice** جزء من المصفوفة، وهو **طريقة إشارة (Referencing mechanism)** فقط.
+- في Python: `vector[3:6]` تعطي 3 عناصر (الفهارس 3 و4 و5)، و`mat[0][0:2]` تعطي أول عنصرين من الصف الأول.
+- في Ruby: `list.slice(2, 2)` تعطي العنصرين الثالث والرابع.
+- **تنبيه:** الشريحة كاتبة `vector(3:6)` بأقواس دائرية، والصياغة الصحيحة في Python بأقواس مربعة.
+
+## حساب العناوين (شرائح 18 إلى 21) ⭐
+**بعد واحد:**
+```
+address(list[k]) = address(list[lower_bound])
+                 + (k - lower_bound) * element_size
+```
+**بعدين، ترتيب صفوف (Row major)، و n = عدد الأعمدة:**
+```
+location(a[i,j]) = address(a[row_lb, col_lb])
+                 + ((i - row_lb) * n + (j - col_lb)) * element_size
+```
+**مثال محلول:** العنوان الأساسي 1000، وحجم العنصر 4، والفهارس من 0، و n = 5. عنوان `a[2,3]`:
+1. ‏(2 × 5) + 3 = 13
+2. ‏13 × 4 = 52
+3. ‏1000 + 52 = **1052**
+
+- **Row major**: في أغلب اللغات. **Column major**: في **Fortran**.
+
+## المصفوفات الترابطية (Associative arrays) (شرائح 22، 23)
+- مجموعة **غير مرتبة**، كل عنصر يُفهرس بـ**مفتاح (Key)**، والمفاتيح **لازم تُخزَّن**.
+- مدمجة في Perl و Python و Ruby و Swift.
+```
+%hi_temps = ("Mon" => 77, "Tue" => 79);
+$hi_temps{"Wed"} = 83;
+delete $hi_temps{"Tue"};
+```
+في Perl: الاسم الكامل يبدأ بـ `%`، والعنصر بـ `$` مع أقواس `{}`.
+
+## السجلات (Records) (شرائح 24 إلى 28)
+- مجموعة قد تكون **غير متجانسة**، وعناصرها تُحدَّد **بالأسماء**.
+- **COBOL**: أرقام مستويات للتداخل، والإشارة بـ `OF`. باقي اللغات: النقطة `a.b.c`.
+- **Fully qualified**: تذكر كل أسماء السجلات. **Elliptical**: تحذف بعضها بشرط عدم الالتباس.
+- التنفيذ: لكل حقل **إزاحة (Offset)** ثابتة من بداية السجل.
+
+| | مصفوفة | سجل |
+|---|---|---|
+| العناصر | متجانسة | قد تكون مختلفة |
+| الوصول | بالفهرس (ديناميكي) | بالاسم (ثابت) |
+| السرعة | أبطأ | أسرع |
+
+## نصائح للاختبار / Exam tips
+- الفرق بين Fixed heap-dynamic و Heap-dynamic: الأول **يثبت حجمه بعد الحجز**.
+- في مسائل العناوين انتبه للـ lower bound، وهل الترتيب Row أو Column.
+- استخدام فهارس ديناميكية مع السجلات **يمنع فحص الأنواع** ويبطئ الوصول.
+@en
+# Data Types 2: Arrays and Records
+
+## Arrays (slides 3 to 6)
+- An **array** is a **homogeneous** aggregate; an element is identified by its **position relative to the first element**.
+- **Indexing** maps indices to elements: `array_name(index_list) → element`.
+- Fortran and Ada use `()`; most languages use `[]`. Ada chose parentheses because array references and function calls are both mappings.
+
+### Design issues
+Legal subscript types, range checking, when ranges are bound, when allocation happens, ragged or rectangular, maximum subscripts, initialization, slices.
+
+### Index range checking
+| Specify checking | Do not |
+|---|---|
+| Java, ML, C# | C, C++, Perl, Fortran |
+
+## The four array categories (slides 7 to 10)
+| Category | Subscript ranges | Storage | Advantage |
+|---|---|---|---|
+| Static | Static | Before run time | Efficiency: no dynamic allocation |
+| Fixed stack-dynamic | Static | At declaration, from the stack | Space efficiency |
+| Fixed heap-dynamic | Dynamic, then **fixed** after allocation | On request, from the heap | Size fits the problem |
+| Heap-dynamic | Dynamic, may change **any number of times** | From the heap | Flexibility: grows and shrinks |
+
+- C and C++: with `static` they are static; without it, fixed stack-dynamic; with `new` or `malloc`, fixed heap-dynamic.
+- Perl, JavaScript, Python and Ruby support heap-dynamic arrays.
+
+## Initialization and operations (slides 11 to 14)
+```
+int list[] = {4, 5, 7, 83};          // C
+String[] names = {"Bob", "Jake"};    // Java
+```
+**Python list comprehension:**
+```
+[x ** 2 for x in range(12) if x % 3 == 0]
+```
+gives `[0, 9, 36, 81]`: only 0, 3, 6 and 9 pass, then they are squared.
+
+- **Heterogeneous arrays** hold elements of different types: Perl, Python, JavaScript, Ruby.
+- **APL** has the most powerful array operations.
+- Python array assignment is **only a reference change**.
+
+## Rectangular and jagged (slide 15)
+- **Rectangular**: all rows have the same length. **Jagged**: rows of varying length, possible with arrays of arrays.
+- C, C++ and Java support jagged. **C# and F# support both**.
+
+## Slices (slides 16, 17)
+- A **slice** is a substructure of an array; only a **referencing mechanism**.
+- Python: `vector[3:6]` gives three elements (indices 3, 4, 5); `mat[0][0:2]` gives the first two elements of row one.
+- Ruby: `list.slice(2, 2)` gives the third and fourth elements.
+- **Note:** the slide writes `vector(3:6)` with parentheses; real Python uses square brackets.
+
+## Address computation (slides 18 to 21)
+**One dimension:**
+```
+address(list[k]) = address(list[lower_bound])
+                 + (k - lower_bound) * element_size
+```
+**Two dimensions, row major, n = number of columns:**
+```
+location(a[i,j]) = address(a[row_lb, col_lb])
+                 + ((i - row_lb) * n + (j - col_lb)) * element_size
+```
+**Worked example:** base 1000, element size 4, indices from 0, n = 5. Address of `a[2,3]`:
+1. (2 × 5) + 3 = 13
+2. 13 × 4 = 52
+3. 1000 + 52 = **1052**
+
+- **Row major** is used in most languages; **column major** in **Fortran**.
+
+## Associative arrays (slides 22, 23)
+- An **unordered** collection indexed by **keys**, which **must be stored**.
+- Built in to Perl, Python, Ruby and Swift.
+```
+%hi_temps = ("Mon" => 77, "Tue" => 79);
+$hi_temps{"Wed"} = 83;
+delete $hi_temps{"Tue"};
+```
+In Perl the whole structure starts with `%`; an element uses `$` and braces.
+
+## Records (slides 24 to 28)
+- A possibly **heterogeneous** aggregate whose elements are identified **by name**.
+- **COBOL** uses level numbers and `OF`; others use dot notation.
+- **Fully qualified** references include all record names; **elliptical** ones omit some if unambiguous.
+- Implementation: each field has a fixed **offset** from the start of the record.
+
+| | Array | Record |
+|---|---|---|
+| Elements | Homogeneous | Possibly heterogeneous |
+| Access | Subscript (dynamic) | Field name (static) |
+| Speed | Slower | Faster |
+
+## Exam tips
+- A fixed heap-dynamic array **keeps its size after allocation**; a heap-dynamic array does not.
+- In address problems, check the lower bounds and the row or column order.
+- Dynamic subscripts on records would **disallow type checking** and be slower.
+@terms
+المصفوفة (Array) ¦ Array ¦ مجموعة متجانسة يُحدَّد فيها العنصر بموقعه بالنسبة للعنصر الأول. ¦ A homogeneous aggregate in which an element is identified by its position relative to the first. ¦ 3
+الفهرسة (Indexing) ¦ Indexing (subscripting) ¦ ربط الفهارس بالعناصر. ¦ A mapping from indices to elements. ¦ 5
+المصفوفة الثابتة (Static) ¦ Static array ¦ مدى الفهارس ثابت والذاكرة محجوزة قبل التشغيل. ¦ Subscript ranges are statically bound and storage is allocated before run time. ¦ 7
+Fixed stack-dynamic ¦ Fixed stack-dynamic array ¦ مدى الفهارس ثابت والحجز يتم عند التصريح. ¦ Subscript ranges are statically bound; allocation is done at declaration time. ¦ 7
+Fixed heap-dynamic ¦ Fixed heap-dynamic array ¦ الحجز من الـ heap عند الطلب، ثم يثبت الحجم. ¦ Storage is allocated from the heap on request and is fixed afterwards. ¦ 8
+Heap-dynamic ¦ Heap-dynamic array ¦ مدى الفهارس والذاكرة ديناميكيان ويتغيران أي عدد من المرات. ¦ Subscript ranges and storage are dynamic and can change any number of times. ¦ 9
+المصفوفة غير المتجانسة ¦ Heterogeneous array ¦ مصفوفة لا يلزم أن تكون عناصرها من نفس النوع. ¦ An array whose elements need not be of the same type. ¦ 13
+المصفوفة المتعرجة (Jagged) ¦ Jagged array ¦ مصفوفة صفوفها بأعداد مختلفة من العناصر. ¦ An array with rows of varying numbers of elements. ¦ 15
+القطعة (Slice) ¦ Slice ¦ جزء من المصفوفة، وهو طريقة إشارة فقط. ¦ A substructure of an array; nothing more than a referencing mechanism. ¦ 16
+ترتيب الصفوف (Row major) ¦ Row major order ¦ تخزين المصفوفة متعددة الأبعاد صفاً بعد صف، وهو المستخدم في أغلب اللغات. ¦ Storing a multidimensional array row by row; used in most languages. ¦ 19
+ترتيب الأعمدة (Column major) ¦ Column major order ¦ تخزين المصفوفة عموداً بعد عمود، كما في Fortran. ¦ Storing an array column by column, as in Fortran. ¦ 19
+المصفوفة الترابطية ¦ Associative array ¦ مجموعة غير مرتبة من العناصر مفهرسة بمفاتيح. ¦ An unordered collection of elements indexed by keys. ¦ 22
+السجل (Record) ¦ Record ¦ مجموعة قد تكون غير متجانسة وتُحدَّد عناصرها بالأسماء. ¦ A possibly heterogeneous aggregate whose elements are identified by names. ¦ 24
+الإشارة المختصرة (Elliptical) ¦ Elliptical reference ¦ حذف بعض أسماء السجلات بشرط ألا يحدث التباس. ¦ Leaving out record names as long as the reference is unambiguous. ¦ 26
+@cards
+ما أصناف المصفوفات الأربعة؟ ¦ What are the four array categories? ¦ Static، و Fixed stack-dynamic، و Fixed heap-dynamic، و Heap-dynamic. ¦ Static, fixed stack-dynamic, fixed heap-dynamic and heap-dynamic. ¦ 7,8,9
+اكتب معادلة عنوان list[k]. ¦ Give the address formula for list[k]. ¦ address(list[lb]) + (k - lb) × element_size ¦ address(list[lb]) + (k - lb) × element_size ¦ 18
+اكتب معادلة موقع a[i,j] بترتيب الصفوف. ¦ Give the row-major location formula for a[i,j]. ¦ base + ((i - row_lb) × n + (j - col_lb)) × element_size ¦ base + ((i - row_lb) × n + (j - col_lb)) × element_size ¦ 20
+أي لغة تستخدم Column major؟ ¦ Which language uses column major order? ¦ Fortran. ¦ Fortran. ¦ 19
+ليش الوصول لحقول السجل أسرع من عناصر المصفوفة؟ ¦ Why is record field access faster than array access? ¦ لأن أسماء الحقول ثابتة وإزاحتها معروفة، أما الفهارس فديناميكية. ¦ Field names are static with known offsets, while subscripts are dynamic. ¦ 27
+أي لغات تفحص مدى الفهرس؟ ¦ Which languages check index ranges? ¦ Java و ML و C#. ¦ Java, ML and C#. ¦ 6
+ما اللغات اللي تدعم Rectangular و Jagged معاً؟ ¦ Which languages support both rectangular and jagged arrays? ¦ F# و C#. ¦ F# and C#. ¦ 15
+وش يصير عند إسناد مصفوفة لأخرى في Python؟ ¦ What happens when one array is assigned to another in Python? ¦ يتغير المرجع فقط، ولا تُنسخ العناصر. ¦ Only the reference changes; elements are not copied. ¦ 14
+@questions
+mcq 1 [9]
+Q: أي صنف يسمح للمصفوفة أن تكبر وتصغر أثناء التشغيل؟ ¦ Which category lets an array grow and shrink during execution?
+- Static ¦ Static ¦ كل شيء فيه ثابت قبل التشغيل. ¦ Everything is fixed before run time.
+- Fixed stack-dynamic ¦ Fixed stack-dynamic ¦ مدى الفهارس فيه ثابت. ¦ Its subscript ranges are static.
++ Heap-dynamic
+- Fixed heap-dynamic ¦ Fixed heap-dynamic ¦ يثبت حجمه بعد الحجز. ¦ Its size is fixed after allocation.
+E: المرونة هي ميزته الأساسية. ¦ Flexibility is its advantage.
+mcq 2 [10]
+Q: في C، مصفوفة محلية معرّفة بدون static من أي صنف؟ ¦ In C, what category is a local array declared without static?
++ Fixed stack-dynamic
+- Static ¦ Static ¦ تحتاج كلمة static. ¦ That requires the static modifier.
+- Heap-dynamic ¦ Heap-dynamic ¦ ما يتغير حجمها بعد التعريف. ¦ Its size does not change.
+- Associative ¦ Associative ¦ هذي مجموعة مفهرسة بمفاتيح. ¦ That is a key-indexed collection.
+E: الحجز يتم من الـ stack عند التصريح. ¦ Storage is taken from the stack at declaration time.
+mcq 2 [6]
+Q: أي لغة تحدد فحص مدى الفهارس؟ ¦ Which language specifies index range checking?
+- C ¦ C ¦ C لا تفحص المدى. ¦ C does not specify range checking.
+- Perl ¦ Perl ¦ Perl لا تفحص المدى. ¦ Perl does not specify it.
+- Fortran ¦ Fortran ¦ Fortran لا تفحص المدى. ¦ Fortran does not specify it.
++ Java
+E: ومعها ML و C#. ¦ ML and C# do as well.
+code 2 [20]
+Q: مصفوفة a بترتيب الصفوف، العنوان الأساسي 2000، وحجم العنصر 4، و6 أعمدة، والفهارس من 0. ما عنوان a[3,2]؟ ¦ Array a is row major, base 2000, element size 4, 6 columns, indices from 0. What is the address of a[3,2]?
+- 2020 ¦ 2020 ¦ هذا ناتج جمع 3+2 ثم الضرب في 4 بدون عدد الأعمدة. ¦ This adds 3+2 and multiplies by 4, ignoring the columns.
++ 2080
+- 2060 ¦ 2060 ¦ هذا ناتج تبديل i و j: (2×6+3)×4. ¦ This swaps i and j: (2×6+3)×4.
+- 2072 ¦ 2072 ¦ هذا ناتج نسيان إضافة j. ¦ This forgets to add j.
+E: (3×6+2) = 20، ثم 20×4 = 80، ثم 2000+80 = 2080. ¦ (3×6+2) = 20, 20×4 = 80, and 2000+80 = 2080.
+code 2 [18]
+Q: مصفوفة يبدأ فهرسها من 1، وعنوان list[1] هو 500، وحجم العنصر 8. ما عنوان list[6]؟ ¦ An array starts at index 1, list[1] is at 500, and element size is 8. What is the address of list[6]?
+- 548 ¦ 548 ¦ هذا 500+6×8 بدون طرح الحد الأدنى. ¦ This is 500+6×8 without subtracting the lower bound.
+- 506 ¦ 506 ¦ نسيان الضرب في حجم العنصر. ¦ This ignores the element size.
++ 540
+- 508 ¦ 508 ¦ هذا عنوان list[2]. ¦ This is the address of list[2].
+E: 500 + (6-1)×8 = 540. ¦ 500 + (6-1)×8 = 540.
+code 2 [12]
+Q: ما ناتج الكود؟\n```\n[x ** 2 for x in range(10) if x % 4 == 0]\n``` ¦ What does this produce?\n```\n[x ** 2 for x in range(10) if x % 4 == 0]\n```
+- [0, 4, 8] ¦ [0, 4, 8] ¦ هذي القيم قبل التربيع. ¦ These are the values before squaring.
+- [16, 64] ¦ [16, 64] ¦ الصفر يحقق الشرط لأن 0 % 4 = 0. ¦ 0 also passes because 0 % 4 = 0.
+- [0, 16, 64, 144] ¦ [0, 16, 64, 144] ¦ الرقم 12 خارج range(10). ¦ 12 is outside range(10).
++ [0, 16, 64]
+E: تمر الأعداد 0 و4 و8 ثم تُربَّع. ¦ 0, 4 and 8 pass, then they are squared.
+code 1 [17]
+Q: في Python إذا كان v = [2, 4, 6, 8, 10, 12]، فما ناتج v[2:5]؟ ¦ In Python, if v = [2, 4, 6, 8, 10, 12], what is v[2:5]?
++ [6, 8, 10]
+- [4, 6, 8, 10] ¦ [4, 6, 8, 10] ¦ الفهرس يبدأ من 0، فالفهرس 2 هو 6. ¦ Indexing starts at 0, so index 2 is 6.
+- [6, 8, 10, 12] ¦ [6, 8, 10, 12] ¦ النهاية 5 غير مشمولة. ¦ The end index 5 is excluded.
+- [4, 6, 8] ¦ [4, 6, 8] ¦ هذا ناتج v[1:4]. ¦ That is v[1:4].
+E: تشمل الفهارس 2 و3 و4. ¦ It includes indices 2, 3 and 4.
+mcq 1 [22]
+Q: بماذا تُفهرس عناصر المصفوفة الترابطية؟ ¦ How are the elements of an associative array indexed?
+- بالموقع من العنصر الأول ¦ By position from the first element ¦ هذا تعريف المصفوفة العادية. ¦ That defines an ordinary array.
+- بأسماء حقول ثابتة ¦ By static field names ¦ هذا في السجلات. ¦ That is how records work.
++ بالمفاتيح ¦ By keys
+- بعناوين الذاكرة ¦ By memory addresses ¦ هذا ما تحمله المؤشرات. ¦ Addresses are what pointers hold.
+E: والمفاتيح لازم تُخزَّن مع العناصر. ¦ The keys must be stored with the elements.
+mcq 2 [27]
+Q: لماذا الوصول لحقول السجل أسرع من عناصر المصفوفة؟ ¦ Why is record field access faster than array element access?
+- لأن السجلات أصغر ¦ Records are smaller ¦ الحجم ليس السبب. ¦ Size is not the reason.
++ لأن أسماء الحقول ثابتة والفهارس ديناميكية ¦ Field names are static while subscripts are dynamic
+- لأن السجلات متجانسة ¦ Records are homogeneous ¦ السجلات قد تكون غير متجانسة. ¦ Records may be heterogeneous.
+- لأن المصفوفات تُخزَّن في القرص ¦ Arrays are stored on disk ¦ كلاهما في الذاكرة. ¦ Both are in memory.
+E: إزاحة الحقل معروفة وقت الترجمة. ¦ The field offset is known at compile time.
+tf 1 [19] F
+Q: لغة Fortran تخزن المصفوفات بترتيب الصفوف (Row major). ¦ Fortran stores arrays in row major order.
+W: أغلب اللغات كذلك، لكن Fortran هي الاستثناء. ¦ Most languages do, but Fortran is the exception.
+E: Fortran تستخدم Column major. ¦ Fortran uses column major order.
+tf 2 [14] T
+Q: إسناد مصفوفة لمتغير آخر في Python لا ينسخ العناصر. ¦ Assigning an array to another variable in Python does not copy its elements.
+W: المتغيران يشيران لنفس المصفوفة. ¦ Both variables refer to the same array.
+E: هو تغيير في المرجع فقط. ¦ It is only a reference change.
+tf 2 [15] F
+Q: في المصفوفة المتعرجة (Jagged) كل الصفوف بنفس الطول. ¦ In a jagged array all rows have the same length.
+W: هذا وصف Rectangular. ¦ That describes a rectangular array.
+E: صفوف Jagged تختلف في عدد عناصرها. ¦ Jagged rows have varying numbers of elements.
+fill 2 [26]
+Q: حذف أسماء بعض السجلات من الإشارة بشرط عدم الالتباس يسمى ____. ¦ Omitting some record names when the reference is unambiguous is called ____.
+- إشارة كاملة ¦ a fully qualified reference ¦ الكاملة تذكر كل الأسماء. ¦ That includes all record names.
+- قطعة ¦ a slice ¦ القطعة جزء من مصفوفة. ¦ A slice is part of an array.
+- فهرسة ¦ indexing ¦ الفهرسة للمصفوفات. ¦ Indexing is for arrays.
++ إشارة مختصرة (Elliptical) ¦ an elliptical reference
+E: موجودة في COBOL مثلاً. ¦ COBOL allows this, for example.
+scenario 2 [8,9]
+Q: برنامج يقرأ عدد الطلاب من المستخدم مرة وحدة ثم يحجز مصفوفة بهذا الحجم وما يتغير بعدها. وش الصنف المناسب؟ ¦ A program reads the number of students once, then allocates an array of that size that never changes. Which category fits?
+- Static ¦ Static ¦ يحتاج معرفة الحجم قبل التشغيل. ¦ It needs the size before run time.
++ Fixed heap-dynamic
+- Fixed stack-dynamic ¦ Fixed stack-dynamic ¦ مدى الفهارس فيه يُربط بشكل ثابت. ¦ Its subscript ranges are statically bound.
+- Heap-dynamic ¦ Heap-dynamic ¦ يعطي مرونة تغيير لا نحتاجها هنا. ¦ It offers resizing that is not needed here.
+E: الحجم يتحدد وقت التشغيل ثم يثبت. ¦ The size is chosen at run time and then fixed.
+scenario 2 [22,24]
+Q: تبي تخزن درجات الطلاب وتوصل للدرجة مباشرة بالرقم الجامعي، والطلاب يُضافون ويُحذفون. وش الأنسب؟ ¦ You need to look up grades directly by student ID, with students added and removed. What fits best?
+- سجل ¦ A record ¦ حقوله ثابتة الأسماء ولا تُضاف وقت التشغيل. ¦ Its field names are static.
+- مصفوفة ثابتة ¦ A static array ¦ الرقم الجامعي لا يصلح كموقع، والحجم ثابت. ¦ IDs are not positions, and the size is fixed.
++ مصفوفة ترابطية ¦ An associative array
+- مصفوفة مستطيلة ¦ A rectangular array ¦ هذي شكل لمصفوفة ثنائية الأبعاد. ¦ That is a two-dimensional shape.
+E: الرقم الجامعي هو المفتاح والدرجة هي القيمة. ¦ The ID is the key and the grade is the value.

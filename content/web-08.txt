@@ -1,0 +1,373 @@
+@chapter web:ch08 ¦ Lecture 5- Javascript - part2.pdf ¦ واجهات API و REST ¦ APIs and REST
+@ar
+# واجهات API و REST (تكملة JavaScript)
+
+## ملف خارجي أو داخل الصفحة (شرائح 3 إلى 5) ⭐
+```
+<script src="script.js"></script>
+```
+- نحطه غالباً **قبل `</body>` مباشرة**، عشان تكون العناصر جاهزة والصفحة تظهر أسرع.
+- الملف الخارجي يفصل الكود عن HTML ونعيد استخدامه في أكثر من صفحة.
+- التعليقات: `//` لسطر، و `/* */` لعدة أسطر.
+
+## المتغيرات (شريحة 6) ⭐
+| الكلمة | إعادة الإسناد | النطاق |
+|---|---|---|
+| `var` | نعم | الدالة |
+| `let` | نعم | الـ Block |
+| `const` | **لا** | الـ Block |
+
+اللغة **Dynamically typed**: النوع يتحدد من القيمة وقت التنفيذ.
+
+## الحلقات و switch (شرائح 7 و 8) ⭐
+| الحلقة | متى تفحص الشرط | أقل عدد تنفيذ |
+|---|---|---|
+| `while` | قبل | 0 |
+| `do...while` | **بعد** | **1** |
+| `for` | قبل | 0 |
+
+```
+for (let i = 1; i < 5; i++) { console.log(i); }   // 1 2 3 4
+```
+في `switch` نحتاج `break` بعد كل case، وإلا يكمل على اللي بعدها. و `default` إذا ما تطابق شي.
+
+## النوافذ الحوارية (شرائح 9 و 10) ⭐
+| الدالة | ترجع |
+|---|---|
+| `alert()` | ولا شي |
+| `confirm()` | ‏`true` أو `false` |
+| `prompt()` | نص (String) |
+
+كلها **Blocking**: توقف الصفحة لين يرد المستخدم، وتعرض نصاً عادياً فقط.
+
+## الوصول للعناصر (شرائح 11 إلى 13) ⭐
+| الدالة | ترجع |
+|---|---|
+| `getElementById("x")` | عنصر **واحد** |
+| `getElementsByClassName("x")` | **مجموعة** |
+| `getElementsByTagName("p")` | **مجموعة** |
+| `querySelector(".x")` | **أول** عنصر يطابق CSS selector |
+| `querySelectorAll(".x")` | **كل** العناصر المطابقة |
+
+## وش هو API؟ (شرائح 14 إلى 16) ⭐
+**Application Programming Interface**: مثل **عقد** بين برنامجين، يحدد كيف تطلب وكيف يجيك الرد.
+- **Browser APIs**: جاهزة في المتصفح (DOM و Geolocation و Canvas و Web Storage).
+- **Third-party APIs**: من خدمات خارجية (YouTube و Twitter و Facebook).
+
+## أمثلة Browser APIs (شرائح 17 إلى 22) ⭐
+```
+navigator.geolocation.getCurrentPosition(showPosition);
+```
+**Geolocation**: موقع المستخدم **بعد موافقته**.
+
+| | localStorage | sessionStorage | Cookies |
+|---|---|---|---|
+| المدة | بدون انتهاء | إلى إغلاق الجلسة | حسب تاريخ الانتهاء |
+| ترسل للخادم؟ | لا | لا | **نعم** مع كل طلب |
+| الحجم | حوالي 5MB | حوالي 5MB | صغير |
+
+```
+localStorage.setItem("lastname", "Smith");
+localStorage.getItem("lastname");
+```
+- **Service Worker**: كود بين الصفحة والشبكة يخلي الموقع يشتغل بدون إنترنت.
+- **Canvas**: ‏HTML يعطي المساحة، و JavaScript هي اللي **ترسم**.
+
+## REST (شرائح 25 إلى 32) ⭐
+**REpresentational State Transfer**: أسلوب معماري لتصميم الخدمات فوق HTTP. الرد غالباً **JSON**.
+- **Resource**: أي شيء له اسم (طالب، صورة). **URI** يعرّفه.
+- **Representation**: الشكل اللي ينرسل فيه المورد.
+```
+scheme://host:port/path?query
+http://www.state.edu:9150/se/faculty?id=310
+```
+
+| الطلب (Request) | الرد (Response) |
+|---|---|
+| Method و URI (إجباري) | Status code (إجباري) |
+| Headers (اختياري) | Headers |
+| Body (مع POST و PUT) | Body |
+
+## Status codes (شريحة 33) ⭐
+| الكود | المعنى |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 400 | Bad Request |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 500 | Internal Server Error |
+| 501 | Not Implemented |
+
+القاعدة: 2xx نجاح، 4xx خطأ من **العميل**، 5xx خطأ من **الخادم**.
+
+## JSON (شريحة 34) ⭐
+```
+{ "name": "Sara", "age": 21, "courses": ["CS3810", "CS2107"] }
+```
+البيانات أزواج name : value، بينها فاصلة، الأقواس `{ }` للكائن و `[ ]` للمصفوفة، والأسماء بين علامات **مزدوجة**.
+
+## خصائص REST الست (شرائح 35 إلى 41) ⭐
+1. **Client-server**: العميل يسحب (Pull) المعلومة.
+2. **Stateless**: كل طلب فيه كل ما يحتاجه، والخادم ما يحفظ حالة العميل. عشان كذا نرسل Token مع كل طلب.
+3. **Cacheable**: الردود ممكن تنحفظ لتحسين الأداء.
+4. **Uniform interface**: نفس المورد بعمليات HTTP، مثل `GET /students/101` و `DELETE /students/101`.
+5. **Named resources**: كل مورد له URI.
+6. **Interconnected representations**: الردود فيها روابط لموارد ثانية.
+
+## ملاحظات على السلايدات
+- شريحة 14 تعرّف API بأنه مكتبة تبسط JavaScript، وهذا وصف jQuery. التعريف الأدق في شريحة 15 (العقد).
+- شريحة 29 فيها رقما عميل مختلفان (323421 و 32341) لنفس المثال.
+
+## نصائح للاختبار / Exam tips
+- احفظ الفروق: localStorage و sessionStorage، و querySelector و querySelectorAll، و alert و confirm و prompt.
+- سؤال متكرر: وش معنى **Stateless**؟ وفسر Status code معين.
+@en
+# APIs and REST (JavaScript continued)
+
+## External or embedded (slides 3 to 5) ⭐
+```
+<script src="script.js"></script>
+```
+- Usually placed **just before `</body>`**, so elements are ready and the page shows sooner.
+- An external file separates code from HTML and can be reused across pages.
+- Comments: `//` for one line, `/* */` for several.
+
+## Variables (slide 6) ⭐
+| Keyword | Reassignable | Scope |
+|---|---|---|
+| `var` | Yes | Function |
+| `let` | Yes | Block |
+| `const` | **No** | Block |
+
+The language is **dynamically typed**: the type comes from the value at run time.
+
+## Loops and switch (slides 7 and 8) ⭐
+| Loop | Condition checked | Minimum runs |
+|---|---|---|
+| `while` | Before | 0 |
+| `do...while` | **After** | **1** |
+| `for` | Before | 0 |
+
+```
+for (let i = 1; i < 5; i++) { console.log(i); }   // 1 2 3 4
+```
+In `switch`, each case needs `break` or execution falls into the next. `default` runs when nothing matches.
+
+## Dialog boxes (slides 9 and 10) ⭐
+| Function | Returns |
+|---|---|
+| `alert()` | Nothing |
+| `confirm()` | `true` or `false` |
+| `prompt()` | A string |
+
+All are **blocking**: the page waits for the user. They show plain text only.
+
+## Selecting elements (slides 11 to 13) ⭐
+| Function | Returns |
+|---|---|
+| `getElementById("x")` | **One** element |
+| `getElementsByClassName("x")` | A **collection** |
+| `getElementsByTagName("p")` | A **collection** |
+| `querySelector(".x")` | The **first** match for a CSS selector |
+| `querySelectorAll(".x")` | **All** matches |
+
+## What is an API? (slides 14 to 16) ⭐
+An **Application Programming Interface** is like a **contract** between two programs: how to ask and how the answer comes back.
+- **Browser APIs** are built in (DOM, Geolocation, Canvas, Web Storage).
+- **Third-party APIs** come from outside services (YouTube, Twitter, Facebook).
+
+## Browser API examples (slides 17 to 22) ⭐
+```
+navigator.geolocation.getCurrentPosition(showPosition);
+```
+**Geolocation** gives the user's position **after they consent**.
+
+| | localStorage | sessionStorage | Cookies |
+|---|---|---|---|
+| Lifetime | No expiry | Until the session closes | Until the expiry date |
+| Sent to server? | No | No | **Yes**, with each request |
+| Size | About 5MB | About 5MB | Small |
+
+```
+localStorage.setItem("lastname", "Smith");
+localStorage.getItem("lastname");
+```
+- A **service worker** sits between the page and the network so a site can work offline.
+- **Canvas**: HTML provides the area; JavaScript does the **drawing**.
+
+## REST (slides 25 to 32) ⭐
+**REpresentational State Transfer** is an architectural style for services over HTTP. Responses are often **JSON**.
+- A **resource** is anything that can be named (a student, an image). A **URI** identifies it.
+- A **representation** is the form in which the resource is sent.
+```
+scheme://host:port/path?query
+http://www.state.edu:9150/se/faculty?id=310
+```
+
+| Request | Response |
+|---|---|
+| Method and URI (required) | Status code (required) |
+| Headers (optional) | Headers |
+| Body (with POST and PUT) | Body |
+
+## Status codes (slide 33) ⭐
+| Code | Meaning |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 400 | Bad Request |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 500 | Internal Server Error |
+| 501 | Not Implemented |
+
+Rule: 2xx success, 4xx **client** error, 5xx **server** error.
+
+## JSON (slide 34) ⭐
+```
+{ "name": "Sara", "age": 21, "courses": ["CS3810", "CS2107"] }
+```
+Data is name : value pairs separated by commas; `{ }` holds an object, `[ ]` an array, and names take **double** quotes.
+
+## Six REST characteristics (slides 35 to 41) ⭐
+1. **Client-server**: the client pulls the information.
+2. **Stateless**: each request carries all it needs; the server keeps no client state. That is why a token is sent each time.
+3. **Cacheable**: responses may be stored to improve performance.
+4. **Uniform interface**: the same resource with HTTP operations, such as `GET /students/101` and `DELETE /students/101`.
+5. **Named resources**: every resource has a URI.
+6. **Interconnected representations**: responses link to other resources.
+
+## Notes on the slides
+- Slide 14 defines an API as a library that simplifies JavaScript, which describes jQuery. Slide 15's contract definition is the accurate one.
+- Slide 29 shows two different customer numbers (323421 and 32341) for one example.
+
+## Exam tips
+- Know the pairs: localStorage vs. sessionStorage, querySelector vs. querySelectorAll, and alert vs. confirm vs. prompt.
+- Common question: what does **stateless** mean? And interpret a given status code.
+@terms
+سكربت خارجي ¦ External script ¦ ملف js مستقل يُربط بالخاصية src ¦ A separate js file linked through src ¦ 3,4
+كتابة ديناميكية للأنواع ¦ Dynamically typed ¦ نوع المتغير يتحدد من قيمته وقت التنفيذ ¦ A variable's type comes from its value at run time ¦ 6
+دالة confirm ¦ confirm() ¦ نافذة بزرين ترجع true أو false ¦ A two-button dialog returning true or false ¦ 9
+دالة querySelector ¦ querySelector() ¦ ترجع أول عنصر يطابق CSS selector ¦ Returns the first element matching a CSS selector ¦ 13
+واجهة برمجة التطبيقات ¦ API ¦ عقد يحدد كيف يتواصل برنامجان ¦ A contract defining how two applications communicate ¦ 15
+التخزين المحلي ¦ localStorage ¦ تخزين في المتصفح بدون تاريخ انتهاء ¦ Browser storage with no expiry ¦ 19
+تخزين الجلسة ¦ sessionStorage ¦ تخزين لجلسة واحدة ينمسح بإغلاقها ¦ Storage for one session, lost when it closes ¦ 19
+عامل الخدمة ¦ Service worker ¦ كود بين الصفحة والشبكة يسمح بالعمل بدون إنترنت ¦ Code between page and network enabling offline use ¦ 21
+لوحة الرسم ¦ Canvas ¦ عنصر HTML يعطي مساحة ترسم فيها JavaScript ¦ An HTML element providing an area on which JavaScript draws ¦ 22
+نقل الحالة التمثيلية ¦ REST ¦ أسلوب معماري للخدمات فوق HTTP ¦ An architectural style for services over HTTP ¦ 25
+مورد ¦ Resource ¦ أي شيء يمكن تسميته وله URI ¦ Anything that can be named and has a URI ¦ 28
+تمثيل ¦ Representation ¦ الشكل اللي ينرسل فيه المورد مثل JSON ¦ The form in which a resource is sent, such as JSON ¦ 30
+رمز الحالة ¦ Status code ¦ رقم في الرد يوضح نتيجة الطلب ¦ A number in the response stating the request's outcome ¦ 32,33
+صيغة JSON ¦ JSON ¦ صيغة نصية لأزواج name : value ¦ A text format of name : value pairs ¦ 34
+بدون حالة ¦ Stateless ¦ كل طلب فيه كل المعلومات والخادم ما يحفظ حالة العميل ¦ Each request carries everything; the server keeps no client state ¦ 36
+@cards
+وش الفرق بين localStorage و sessionStorage؟ ¦ localStorage versus sessionStorage? ¦ الأول بدون انتهاء، والثاني ينمسح بانتهاء الجلسة ¦ The first has no expiry; the second is cleared when the session ends ¦ 19
+وش ترجع alert و confirm و prompt؟ ¦ What do alert, confirm and prompt return? ¦ ولا شي، ثم Boolean، ثم نص ¦ Nothing, a Boolean, and a string ¦ 9
+وش معنى Stateless؟ ¦ What does stateless mean? ¦ الخادم ما يحفظ حالة العميل وكل طلب مكتمل بنفسه ¦ The server keeps no client state; each request is self-contained ¦ 36
+وش الفرق بين querySelector و querySelectorAll؟ ¦ querySelector versus querySelectorAll? ¦ أول عنصر مطابق، أو كل المطابقات ¦ The first match, or all matches ¦ 13
+وش الفرق بين while و do...while؟ ¦ while versus do...while? ¦ الثانية تنفذ مرة على الأقل لأن الشرط في الآخر ¦ The second runs at least once because the test comes last ¦ 7
+وش معنى 4xx و 5xx؟ ¦ What do 4xx and 5xx mean? ¦ خطأ من العميل، وخطأ من الخادم ¦ A client error, and a server error ¦ 33
+ليه نحط script قبل نهاية body؟ ¦ Why place script just before the end of body? ¦ العناصر تكون محملة والصفحة تظهر أسرع ¦ The elements are loaded and the page shows sooner ¦ 4
+وش الفرق بين Resource و Representation؟ ¦ Resource versus representation? ¦ المورد هو الشيء نفسه، والتمثيل شكله المرسل ¦ The resource is the thing; the representation is the form sent ¦ 28,30
+وش الفرق بين Web Storage و Cookies؟ ¦ Web storage versus cookies? ¦ ‏Web Storage أكبر وما ينرسل للخادم مع كل طلب ¦ Web storage is larger and is not sent to the server with each request ¦ 20
+@questions
+mcq 1 [4]
+Q: كيف نربط ملف `app.js`؟ ¦ How is `app.js` linked?
+- `<script href="app.js"></script>` ¦ `<script href="app.js"></script>` ¦ الخاصية src. ¦ The attribute is src.
+- `<link src="app.js">` ¦ `<link src="app.js">` ¦ ‏link لملفات CSS. ¦ link is for CSS files.
++ `<script src="app.js"></script>`
+- `<js file="app.js">` ¦ `<js file="app.js">` ¦ وسم غير موجود. ¦ No such tag exists.
+E: لازم وسم الإغلاق حتى لو كان فارغاً. ¦ The closing tag is needed even when empty.
+mcq 2 [6]
+Q: وش يصير في هذا الكود؟\n```\nconst x = 5;\nx = 7;\n``` ¦ What happens here?\n```\nconst x = 5;\nx = 7;\n```
+- ‏x تصير 7 ¦ x becomes 7 ¦ هذا مع let أو var. ¦ That is with let or var.
++ خطأ لأن const ما يعاد إسنادها ¦ An error, since const cannot be reassigned
+- ‏x تصير 12 ¦ x becomes 12 ¦ ما فيه جمع. ¦ There is no addition.
+- يتجاهل السطر بصمت ¦ The line is silently ignored ¦ يطلع TypeError. ¦ A TypeError is thrown.
+E: استخدم let إذا القيمة بتتغير. ¦ Use let if the value will change.
+scenario 2 [7]
+Q: كم مرة يتنفذ جسم الحلقة؟\n```\nlet i = 10;\ndo { i++; } while (i < 5);\n``` ¦ How many times does the loop body run?\n```\nlet i = 10;\ndo { i++; } while (i < 5);\n```
+- 0 ¦ 0 ¦ هذا مع while. ¦ That would be while.
+- 5 ¦ 5 ¦ الشرط خاطئ من أول فحص. ¦ The test fails the first time.
+- ما يتوقف ¦ It never stops ¦ الشرط false فيتوقف. ¦ The test is false, so it stops.
++ 1
+E: ‏do...while تنفذ قبل ما تفحص. ¦ do...while runs before testing.
+mcq 1 [9]
+Q: أي دالة ترجع true أو false؟ ¦ Which function returns true or false?
++ confirm()
+- alert() ¦ alert() ¦ ما ترجع قيمة. ¦ It returns no value.
+- prompt() ¦ prompt() ¦ ترجع نصاً. ¦ It returns a string.
+- getItem() ¦ getItem() ¦ ترجع قيمة مخزنة. ¦ It returns a stored value.
+E: ‏OK تعطي true و Cancel تعطي false. ¦ OK gives true and Cancel gives false.
+mcq 2 [13]
+Q: عندك 4 عناصر class لها `card`. وش ترجع `document.querySelector(".card")`؟ ¦ Four elements have class `card`. What does `document.querySelector(".card")` return?
+- كل الأربعة ¦ All four ¦ هذي querySelectorAll. ¦ That is querySelectorAll.
+- آخر عنصر ¦ The last one ¦ ترجع الأول. ¦ It returns the first.
++ أول عنصر فقط ¦ Only the first
+- العدد 4 ¦ The number 4 ¦ ترجع عنصراً وليس عدداً. ¦ It returns an element, not a count.
+E: أول مطابقة في ترتيب الصفحة. ¦ The first match in document order.
+mcq 2 [19]
+Q: تبي تحفظ اختيار الوضع الليلي حتى بعد إغلاق المتصفح. وش تستخدم؟ ¦ You want to keep a dark-mode choice after the browser closes. What do you use?
+- sessionStorage ¦ sessionStorage ¦ ينمسح بإغلاق الجلسة. ¦ It is cleared when the session closes.
+- متغير let ¦ A let variable ¦ يختفي مع إعادة التحميل. ¦ It is lost on reload.
+- alert ¦ alert ¦ ما تخزن. ¦ It stores nothing.
++ localStorage
+E: ما له تاريخ انتهاء. ¦ It has no expiry date.
+tf 2 [20] F
+Q: بيانات localStorage تنرسل للخادم مع كل طلب HTTP. ¦ localStorage data is sent to the server with every HTTP request.
+W: هذا سلوك Cookies. ¦ That is how cookies behave.
+E: ‏Web Storage يبقى في المتصفح. ¦ Web storage stays in the browser.
+mcq 1 [33]
+Q: طلبت صفحة غير موجودة. وش الـ Status code المتوقع؟ ¦ You request a page that does not exist. Which status code do you expect?
+- 200 ¦ 200 ¦ نجاح. ¦ That is success.
++ 404
+- 500 ¦ 500 ¦ خطأ داخلي في الخادم. ¦ That is an internal server error.
+- 201 ¦ 201 ¦ تم الإنشاء. ¦ That is created.
+E: ‏Not Found. ¦ Not Found.
+mcq 2 [36]
+Q: ليه نرسل Token مع كل طلب في REST؟ ¦ Why is a token sent with each REST request?
+- لأن الرد JSON ¦ Because the response is JSON ¦ الصيغة ما لها علاقة. ¦ The format is unrelated.
+- لتسريع التحميل ¦ To speed up loading ¦ هذا دور Caching. ¦ That is the role of caching.
++ لأن الخادم ما يحفظ حالة العميل ¦ Because the server keeps no client state
+- لأن URI ما يكفي لتحديد المورد ¦ Because a URI cannot identify a resource ¦ ‏URI هو اللي يحدد المورد. ¦ The URI is what identifies it.
+E: خاصية Stateless. ¦ It follows from statelessness.
+mcq 2 [38]
+Q: أي طلب يحذف الطالب 101 بأسلوب REST؟ ¦ Which request deletes student 101 in REST style?
+- `GET /deleteStudent?id=101` ¦ `GET /deleteStudent?id=101` ¦ ‏GET للقراءة والفعل يكون في الـ method. ¦ GET reads; the action belongs in the method.
+- `POST /students/101/get` ¦ `POST /students/101/get` ¦ ما يعبر عن الحذف. ¦ It does not express deletion.
+- `DELETE /students` ¦ `DELETE /students` ¦ ما حدد الطالب. ¦ It does not name the student.
++ `DELETE /students/101`
+E: نفس الـ URI والـ method يحدد العملية. ¦ The URI stays the same; the method sets the operation.
+mcq 2 [34]
+Q: أي نص JSON صحيح؟ ¦ Which is valid JSON?
++ `{"name": "Ali", "age": 20}`
+- `{name: "Ali", age: 20}` ¦ `{name: "Ali", age: 20}` ¦ الأسماء لازم بين علامات مزدوجة. ¦ Names need double quotes.
+- `{'name': 'Ali'}` ¦ `{'name': 'Ali'}` ¦ علامات مفردة غير مقبولة. ¦ Single quotes are not allowed.
+- `["name" = "Ali"]` ¦ `["name" = "Ali"]` ¦ نستخدم : داخل { }. ¦ Use : inside { }.
+E: الأرقام بدون علامات اقتباس. ¦ Numbers take no quotes.
+mcq 2 [28,29]
+Q: في `http://www.state.edu:9150/se/faculty?id=310`، وش هو `9150`؟ ¦ In `http://www.state.edu:9150/se/faculty?id=310`, what is `9150`?
+- Path ¦ Path ¦ هو /se/faculty. ¦ That is /se/faculty.
+- Query ¦ Query ¦ هو id=310. ¦ That is id=310.
++ Port
+- Scheme ¦ Scheme ¦ هو http. ¦ That is http.
+E: يجي بعد المضيف وعلامة :. ¦ It follows the host and a colon.
+mcq 1 [15]
+Q: وش أقرب وصف للـ API؟ ¦ What best describes an API?
+- قاعدة بيانات ¦ A database ¦ ممكن يوصلك لها لكنه ليس هي. ¦ It may expose one but is not one.
+- لغة برمجة ¦ A programming language ¦ تستخدمه من أي لغة. ¦ It can be used from any language.
+- متصفح ¦ A browser ¦ المتصفح يوفر بعض APIs. ¦ A browser offers some APIs.
++ عقد يحدد كيف يتواصل برنامجان ¦ A contract for how two programs communicate
+E: يحدد الطلب والرد. ¦ It defines requests and responses.
+tf 1 [22] F
+Q: عنصر canvas يرسم الأشكال لحاله بدون JavaScript. ¦ The canvas element draws shapes on its own, without JavaScript.
+W: ‏canvas مساحة فارغة والرسم بالكود. ¦ canvas is an empty area; code does the drawing.
+E: ‏HTML للمساحة و JavaScript للرسم. ¦ HTML for the area, JavaScript for the drawing.
+scenario 3 [8]
+Q: وش يطبع الكود؟\n```\nlet d = 1;\nswitch (d) {\n  case 1: console.log("A");\n  case 2: console.log("B"); break;\n  default: console.log("C");\n}\n``` ¦ What is printed?\n```\nlet d = 1;\nswitch (d) {\n  case 1: console.log("A");\n  case 2: console.log("B"); break;\n  default: console.log("C");\n}\n```
+- ‏A فقط ¦ Only A ¦ ناقصة break بعدها. ¦ There is no break after it.
++ ‏A ثم B ¦ A then B
+- ‏A ثم B ثم C ¦ A, B, then C ¦ ‏break بعد B توقفها. ¦ The break after B stops it.
+- ‏C فقط ¦ Only C ¦ ‏d تطابق case 1. ¦ d matches case 1.
+E: بدون break يكمل للحالة التالية. ¦ Without break, execution falls through.

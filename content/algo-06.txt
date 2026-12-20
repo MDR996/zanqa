@@ -1,0 +1,252 @@
+@chapter algo:ch06 ¦ Lecture06-Backtracking.pdf ¦ التراجع ¦ Backtracking
+@ar
+# التراجع (Backtracking)
+
+## الفكرة (شرائح 4 و 5)
+**Backtracking** يبني الحل **خطوة خطوة**: يجرب خياراً، وإذا وصل لطريق مسدود **يتراجع عنه** لآخر نقطة قرار ويجرب غيره، إلى أن يلقى حلاً أو تخلص الاحتمالات.
+
+**متى نستخدمه؟** لما يكون للمسألة حلول ممكنة كثيرة، وتنقسم لمسائل أصغر.
+
+**تطبيقات:** Sudoku والكلمات المتقاطعة، المتاهة، الجدولة، توزيع الموارد، وتوليد Permutations و Combinations و Subsets.
+
+## Brute Force مقابل Backtracking (شرائح 6 و 7) ⭐
+| | Brute Force | Backtracking |
+|---|---|---|
+| متى يفحص القيود | بعد بناء الحل **كامل** | **أثناء** البناء |
+| الفروع الغلط | يكملها للنهاية | يقصها فوراً |
+| 4-Queens | C(16,4) = **1820** توزيع | يكمل الفروع الصالحة فقط |
+
+**مثال 1 و 2 و 3 بشرط ألا يتجاور 1 و 2:**
+- كل الترتيبات: 3! = 6.
+- الصالح منها: `1 3 2` و `2 3 1` فقط.
+- الفرع اللي يبدأ بـ `1 2` ينقص من البداية بدون ما نكمله.
+
+## N-Queens (شرائح 8 و 9)
+نحط n ملكات على لوحة n × n بحيث ما تشترك ملكتان في **صف أو عمود أو قطر**.
+
+حل 4-Queens المرسوم في الشريحة (الأعمدة من الصف الأول للرابع): **3, 1, 4, 2**. والحل الثاني انعكاسه: **2, 4, 1, 3**.
+
+**فحص القطر:** ملكتان على نفس القطر إذا كان فرق الصفوف = فرق الأعمدة.
+
+## القالب العام (شريحة 10) ⭐
+```
+ALG Backtrack(state):
+  if state is a solution:
+    record solution
+  else:
+    for choice in possible_choices(state):
+      if choice is valid:
+        make choice
+        Backtrack(new_state)
+        undo choice
+```
+الترتيب: **Choice ثم Constraint check ثم Recursion ثم Undo**. القيود إما محلية (صف أو عمود أو قطر) أو عامة.
+
+## المقارنة مع Recursion و DFS (شريحة 11)
+- كل Backtracking هو Recursive، لكن **مو كل Recursion يعتبر Backtracking** (مثل factorial، ما فيه فروع ولا قص).
+- **Backtracking = DFS + Pruning**.
+
+## كم نوفر؟ (شرائح 12 و 15) ⭐
+| الطريقة | الحجم | n = 4 | n = 8 |
+|---|---|---|---|
+| Blind | n^n | 256 | حوالي 16.7 مليون |
+| ملكة لكل صف وعمود مختلف | n! | 24 | 40320 |
+| مع Pruning | أقل بكثير | 27 مساراً جزئياً حسب الشريحة | بضعة آلاف استدعاء |
+
+- أسوأ حالة تبقى **أسية**، تقريباً O(n!).
+- التحسن في **الوقت العملي**، مو في Big-O.
+
+## قواعد القص (شرائح 13 و 14) ⭐
+1. **Constraint Violations (Hard Pruning)**: الحل الجزئي خالف قيداً، فنتركه.
+2. **Symmetry Elimination (Soft Pruning)**: ما نستكشف حالات متطابقة بالانعكاس أو الدوران. مثل حصر الملكة الأولى في **نصف** اللوحة، ويقلل البحث بمعامل مثل 2 أو 4.
+
+## نصائح للاختبار / Exam tips
+- لو سألك "هل يغير الـ Pruning تعقيد أسوأ حالة؟" الجواب **لا**.
+- لا تنس خطوة **undo choice** في الكود، هي جوهر الخوارزمية.
+- فرّق بين n^n و n! و C(n²,n): كل واحد يفترض قيداً مختلفاً أثناء العد.
+- Backtracking يقدر يلقى **كل** الحلول، مو حلاً واحداً فقط.
+@en
+# Backtracking
+
+## The idea (slides 4 and 5)
+**Backtracking** builds a solution **incrementally**: it tries an option and, at a dead end, **undoes it**, returns to the previous decision point and tries another, until a solution is found or all possibilities are exhausted.
+
+**When to use it:** there are many possible solutions and the problem breaks into smaller subproblems.
+
+**Applications:** Sudoku and crosswords, mazes, scheduling, resource allocation, and generating permutations, combinations and subsets.
+
+## Brute force vs. backtracking (slides 6 and 7) ⭐
+| | Brute force | Backtracking |
+|---|---|---|
+| Constraints tested | After a **complete** candidate is built | **While** building |
+| Bad branches | Finished anyway | Cut immediately |
+| 4-Queens | C(16,4) = **1820** placements | Only feasible prefixes continue |
+
+**Example: arrange 1, 2, 3 so that 1 and 2 are not adjacent:**
+- All orders: 3! = 6.
+- Valid ones: only `1 3 2` and `2 3 1`.
+- The branch starting `1 2` is cut at once.
+
+## N-Queens (slides 8 and 9)
+Place n queens on an n × n board so that no two share a **row, column or diagonal**.
+
+The 4-Queens solution drawn on the slide (columns for rows 1 to 4) is **3, 1, 4, 2**. Its mirror image is the second one: **2, 4, 1, 3**.
+
+**Diagonal test:** two queens share a diagonal when the row difference equals the column difference.
+
+## General framework (slide 10) ⭐
+```
+ALG Backtrack(state):
+  if state is a solution:
+    record solution
+  else:
+    for choice in possible_choices(state):
+      if choice is valid:
+        make choice
+        Backtrack(new_state)
+        undo choice
+```
+The order is **choice, constraint check, recursion, undo**. Constraints are local (row, column, diagonal) or global.
+
+## Compared with recursion and DFS (slide 11)
+- Backtracking is always recursive, but **not all recursion is backtracking** (factorial has no branches or pruning).
+- **Backtracking = DFS + pruning**.
+
+## How much is saved? (slides 12 and 15) ⭐
+| Method | Size | n = 4 | n = 8 |
+|---|---|---|---|
+| Blind | n^n | 256 | about 16.7 million |
+| One queen per row, distinct columns | n! | 24 | 40320 |
+| With pruning | Far smaller | 27 partial paths per the slide | A few thousand calls |
+
+- The worst case stays **exponential**, roughly O(n!).
+- The gain is in **practical running time**, not in Big-O.
+
+## Pruning rules (slides 13 and 14) ⭐
+1. **Constraint violations (hard pruning)**: drop a partial solution as soon as it breaks a constraint.
+2. **Symmetry elimination (soft pruning)**: skip states equal up to mirroring or rotation, for example by restricting the first queen to **half** the board. This cuts the search by a factor such as 2 or 4.
+
+## Exam tips
+- Does pruning change the worst-case complexity? **No**.
+- Do not forget **undo choice** in the code; it is the heart of the method.
+- n^n, n! and C(n²,n) each assume a different constraint while counting.
+- Backtracking can find **all** solutions, not just one.
+@terms
+التراجع ¦ Backtracking ¦ بناء الحل خطوة خطوة مع التراجع عن الخيار إذا وصل لطريق مسدود ¦ Building a solution incrementally and undoing choices that lead to a dead end ¦ 4
+البحث الشامل الأعمى ¦ Brute force ¦ توليد كل الحلول الممكنة ثم فحص القيود على كل واحد ¦ Generating every possible solution and then testing the constraints ¦ 6
+طريق مسدود ¦ Dead end ¦ حالة ما يمكن إكمالها لحل صالح ¦ A state that cannot be extended to a valid solution ¦ 4
+القص ¦ Pruning ¦ ترك فرع من شجرة البحث لأنه ما يوصل لحل صالح أو جديد ¦ Abandoning a branch that cannot give a valid or new solution ¦ 12,13
+القص الصارم ¦ Hard pruning ¦ ترك الفرع فور مخالفة قيد من قيود المسألة ¦ Discarding a branch as soon as it violates a problem constraint ¦ 14
+القص بالتماثل ¦ Symmetry elimination ¦ تجنب استكشاف حالات متطابقة بالانعكاس أو الدوران ¦ Not exploring states that are the same up to mirroring or rotation ¦ 14
+شجرة فضاء الحالات ¦ State space tree ¦ شجرة تمثل كل الخيارات المتتالية في المسألة ¦ A tree representing all sequences of choices ¦ 9
+مسألة الملكات ¦ N-Queens problem ¦ وضع n ملكات على لوحة n × n بدون صف أو عمود أو قطر مشترك ¦ Placing n queens on an n × n board with no shared row, column or diagonal ¦ 8
+الحل الجزئي الصالح ¦ Feasible prefix ¦ بداية حل ما خالفت أي قيد حتى الآن ¦ A partial solution that violates no constraint so far ¦ 15
+التراجع عن الخيار ¦ Undo choice ¦ إرجاع الحالة كما كانت قبل الخيار عشان نجرب المرشح التالي ¦ Restoring the state before trying the next candidate ¦ 10
+البحث بالعمق أولاً ¦ Depth-First Search (DFS) ¦ استكشاف الفرع للنهاية ثم الرجوع، والتراجع هو DFS مع قص ¦ Exploring a branch to the end before returning; backtracking is DFS with pruning ¦ 11
+البحث الشامل الذكي ¦ Intelligent exhaustive search ¦ وصف المحاضرة لـ Backtracking مع Pruning ¦ The lecture's description of backtracking plus pruning ¦ 15
+@cards
+وش الفرق بين Brute Force و Backtracking؟ ¦ How do brute force and backtracking differ? ¦ الأول يفحص القيود بعد بناء الحل كامل، والثاني يفحصها أثناء البناء ويقص الفروع المخالفة ¦ Brute force tests complete candidates; backtracking tests while building and cuts invalid branches ¦ 6
+وش خطوات قالب Backtracking؟ ¦ What are the steps of the backtracking framework? ¦ اختر، افحص القيد، نفّذ واستدعِ Recursion، ثم تراجع عن الخيار ¦ Choose, check the constraint, make the choice and recurse, then undo it ¦ 10
+هل كل Recursion يعتبر Backtracking؟ ¦ Is all recursion backtracking? ¦ لا. ‏factorial مثلاً حساب مباشر بدون فروع ولا قص ¦ No. Factorial is a straight computation with no branches or pruning ¦ 11
+وش علاقة Backtracking بـ DFS؟ ¦ How is backtracking related to DFS? ¦ هو DFS مع قواعد قص مبنية على القيود ¦ It is DFS with constraint-based pruning ¦ 11
+ليه القص مهم مع أن أسوأ حالة ما تتغير؟ ¦ Why does pruning matter if the worst case is unchanged? ¦ لأن أغلب الحلول الجزئية فاشلة من بدري، فيصغر الجزء المستكشف فعلياً ¦ Most partial solutions are doomed early, so the explored tree shrinks drastically ¦ 13
+كم توزيع نفحص لـ 4 ملكات على 16 خانة بدون قيود؟ ¦ How many unconstrained placements of 4 queens on 16 cells? ¦ ‏C(16,4) = 1820 ¦ C(16,4) = 1820 ¦ 6
+كيف نستفيد من التماثل في N-Queens؟ ¦ How is symmetry used in N-Queens? ¦ نحصر الملكة الأولى في نصف اللوحة لأن الحلول المعكوسة متكافئة ¦ Restrict the first queen to half the board, since mirrored solutions are equivalent ¦ 14
+كيف تعرف أن ملكتين على نفس القطر؟ ¦ How do you detect two queens on one diagonal? ¦ إذا كان فرق الصفوف يساوي فرق الأعمدة بالقيمة المطلقة ¦ The absolute row difference equals the absolute column difference ¦ 8
+@questions
+mcq 1 [4]
+Q: وش يسوي Backtracking لما يوصل لطريق مسدود؟ ¦ What does backtracking do at a dead end?
+- يبدأ البحث من الصفر ¦ Restarts the search from scratch ¦ يرجع لآخر قرار فقط. ¦ It returns only to the last decision.
++ يرجع لآخر نقطة قرار ويجرب خياراً ثانياً ¦ Returns to the previous decision point and tries another option
+- يوقف ويعلن ما فيه حل ¦ Stops and reports no solution ¦ هذا بعد استنفاد كل الاحتمالات. ¦ That happens only after all options are exhausted.
+- يكمل الفرع حتى النهاية ¦ Completes the branch anyway ¦ هذا سلوك Brute Force. ¦ That is brute-force behaviour.
+E: التراجع عن آخر خيار هو أساس الخوارزمية. ¦ Undoing the latest choice is the core of the method.
+mcq 1 [6]
+Q: متى يفحص Brute Force القيود؟ ¦ When does brute force test the constraints?
+- قبل أول خيار ¦ Before the first choice ¦ ما فيه شي يُفحص وقتها. ¦ There is nothing to test yet.
+- بعد كل خطوة ¦ After each step ¦ هذا Backtracking. ¦ That is backtracking.
++ بعد توليد الحل كامل ¦ After generating a complete candidate
+- ما يفحصها أبداً ¦ Never ¦ يفحصها لكن متأخراً. ¦ It does test them, but late.
+E: يولّد كل الاحتمالات ثم يختبر كل واحد. ¦ It generates everything, then tests each candidate.
+mcq 2 [6]
+Q: كم توزيعاً لـ 4 ملكات على 16 خانة إذا تجاهلنا كل القيود؟ ¦ How many ways can 4 queens be placed on 16 cells ignoring all constraints?
+- 24 ¦ 24 ¦ هذا 4! مع ملكة لكل صف وعمود. ¦ That is 4!, one queen per row and column.
+- 256 ¦ 256 ¦ هذا 4^4 مع ملكة لكل صف. ¦ That is 4^4, one queen per row.
++ 1820
+- 43680 ¦ 43680 ¦ هذا عدد الترتيبات، والملكات متطابقة. ¦ That counts orderings, but queens are identical.
+E: ‏C(16,4) = 16! / (4! × 12!) = 1820. ¦ C(16,4) = 16! / (4! × 12!) = 1820.
+tf 1 [11] F
+Q: كل خوارزمية Recursive تعتبر Backtracking. ¦ Every recursive algorithm is backtracking.
+W: الـ factorial يستدعي نفسه بدون فروع ولا قص. ¦ Factorial recurses with no branching or pruning.
+E: العكس هو الصحيح: Backtracking دائماً Recursive. ¦ The converse is true: backtracking is always recursive.
+mcq 2 [10]
+Q: في القالب التالي، وش الجملة الناقصة؟\n```\nmake choice\nBacktrack(new_state)\n????\n``` ¦ Which statement is missing?\n```\nmake choice\nBacktrack(new_state)\n????\n```
+- record solution ¦ record solution ¦ هذي في شرط الحل المكتمل. ¦ That belongs in the solution case.
++ undo choice
+- return false ¦ return false ¦ توقف تجربة باقي الخيارات. ¦ It would stop trying the remaining choices.
+- make next choice ¦ make next choice ¦ الحلقة تسويها، لكن بعد إلغاء الخيار الحالي. ¦ The loop does that, but only after undoing the current one.
+E: لازم ترجع الحالة كما كانت قبل المرشح التالي. ¦ The state must be restored before the next candidate.
+mcq 2 [11]
+Q: أي وصف أدق لـ Backtracking؟ ¦ Which describes backtracking best?
+- BFS مع Queue ¦ BFS with a queue ¦ التراجع يمشي بالعمق وليس بالمستويات. ¦ It goes depth-first, not level by level.
+- Greedy بدون رجوع ¦ Greedy without reconsidering ¦ ‏Greedy ما يتراجع أبداً. ¦ Greedy never goes back.
++ DFS مع Pruning ¦ DFS with pruning
+- Divide and Conquer ¦ Divide and conquer ¦ ما يقسم المسألة لأجزاء مستقلة ويدمجها. ¦ It does not split into independent parts and merge.
+E: يستكشف بالعمق ويقص الفروع المخالفة للقيود. ¦ It explores depth-first and cuts branches that break constraints.
+tf 2 [12,13] F
+Q: إضافة Pruning لـ N-Queens تحوّل تعقيد أسوأ حالة إلى Polynomial. ¦ Adding pruning to N-Queens makes the worst case polynomial.
+W: أسوأ حالة تبقى أسية. ¦ The worst case remains exponential.
+E: القص يحسن الوقت العملي ويصغر الشجرة فقط. ¦ Pruning only shrinks the explored tree in practice.
+mcq 2 [12]
+Q: لـ n = 4، كم حالة إذا اخترنا أي عمود لكل صف، ثم إذا منعنا تكرار العمود؟ ¦ For n = 4, how many placements with any column per row, then with distinct columns?
+- 16 ثم 4 ¦ 16 then 4 ¦ هذي عدد الخانات والصفوف. ¦ Those are the cell and row counts.
+- 1820 ثم 256 ¦ 1820 then 256 ¦ ‏1820 بدون أي قيد على الصفوف. ¦ 1820 has no row constraint.
++ 256 ثم 24 ¦ 256 then 24
+- 24 ثم 2 ¦ 24 then 2 ¦ ‏2 هو عدد الحلول النهائية. ¦ 2 is the number of final solutions.
+E: ‏4^4 = 256 و 4! = 24. ¦ 4^4 = 256 and 4! = 24.
+mcq 2 [14]
+Q: حصر الملكة الأولى في نصف اللوحة مثال على أي قاعدة؟ ¦ Restricting the first queen to half the board is an example of which rule?
+- Hard Pruning ¦ Hard pruning ¦ ما فيه قيد انخالف هنا. ¦ No constraint is violated here.
++ Symmetry Elimination ¦ Symmetry elimination
+- Memoization ¦ Memoization ¦ ما نخزن نتائج مسائل فرعية. ¦ No subproblem results are stored.
+- Greedy choice ¦ Greedy choice ¦ ما نلتزم بخيار محلي واحد. ¦ We do not commit to one local choice.
+E: الحلول المعكوسة متكافئة فما نكررها. ¦ Mirrored solutions are equivalent and need not be repeated.
+mcq 2 [7]
+Q: كم ترتيباً للأرقام 1 و 2 و 3 يحقق شرط عدم تجاور 1 و 2؟ ¦ How many orders of 1, 2, 3 keep 1 and 2 non-adjacent?
+- 1 ¦ 1 ¦ فيه حل ثانٍ معكوس. ¦ There is a second, mirrored one.
++ 2
+- 4 ¦ 4 ¦ هذا عدد الترتيبات المخالفة. ¦ That is the number of invalid orders.
+- 6 ¦ 6 ¦ هذا كل الترتيبات. ¦ That is all orders.
+E: لازم 3 يكون في الوسط: 1 3 2 و 2 3 1. ¦ 3 must be in the middle: 1 3 2 and 2 3 1.
+scenario 3 [8,9]
+Q: في 4-Queens حطينا ملكة في (صف 1، عمود 3) وملكة في (صف 2، عمود 1). أي عمود صالح للصف 3؟ ¦ In 4-Queens, queens are at (row 1, col 3) and (row 2, col 1). Which column works in row 3?
+- 1 ¦ 1 ¦ نفس عمود الملكة الثانية. ¦ Same column as the second queen.
+- 2 ¦ 2 ¦ على قطر الملكة الثانية: فرق صف 1 وعمود 1. ¦ Diagonal to the second queen: differences 1 and 1.
+- 3 ¦ 3 ¦ نفس عمود الملكة الأولى. ¦ Same column as the first queen.
++ 4
+E: ‏(3,4): مع الأولى فرق الصف 2 والعمود 1، ومع الثانية 1 و 3، فلا قطر مشترك. ¦ (3,4) differs from the first by 2 and 1 and from the second by 1 and 3, so no shared diagonal.
+mcq 2 [8]
+Q: أي ملكتين على نفس القطر؟ ¦ Which two queens share a diagonal?
++ (1,2) و (3,4) ¦ (1,2) and (3,4)
+- (1,1) و (2,3) ¦ (1,1) and (2,3) ¦ الفروق 1 و 2. ¦ Differences are 1 and 2.
+- (2,1) و (3,4) ¦ (2,1) and (3,4) ¦ الفروق 1 و 3. ¦ Differences are 1 and 3.
+- (1,3) و (4,2) ¦ (1,3) and (4,2) ¦ الفروق 3 و 1. ¦ Differences are 3 and 1.
+E: فرق الصفوف 2 وفرق الأعمدة 2. ¦ Row and column differences are both 2.
+mcq 1 [5]
+Q: أي مسألة أنسب لـ Backtracking؟ ¦ Which problem suits backtracking best?
+- جمع عناصر مصفوفة ¦ Summing an array ¦ مرور واحد يكفي. ¦ One pass is enough.
+- البحث في مصفوفة مرتبة ¦ Searching a sorted array ¦ ‏Binary Search أنسب. ¦ Binary search fits.
++ حل Sudoku ¦ Solving Sudoku
+- حساب factorial ¦ Computing a factorial ¦ ما فيه خيارات متعددة. ¦ There are no alternative choices.
+E: فيها خيارات كثيرة وقيود تُفحص أثناء التعبئة. ¦ It has many choices and constraints testable while filling.
+tf 2 [15] T
+Q: ‏Backtracking مع Pruning يكمل فقط على البدايات الصالحة (Feasible prefixes). ¦ Backtracking with pruning continues only along feasible prefixes.
+W: أي بداية تخالف قيداً تُترك فوراً. ¦ Any prefix that breaks a constraint is dropped at once.
+E: هذا سبب تسميته بحثاً شاملاً ذكياً. ¦ That is why it is called intelligent exhaustive search.
+mcq 3 [15]
+Q: لـ n = 8، وش أقرب عدد للاحتمالات في البحث الأعمى بملكة لكل صف؟ ¦ For n = 8, about how many possibilities does blind search with one queen per row have?
+- 40 ألف ¦ 40 thousand ¦ هذا 8! بعد منع تكرار الأعمدة. ¦ That is 8!, with distinct columns.
+- بضعة آلاف ¦ A few thousand ¦ هذا مع القص والتماثل. ¦ That is with pruning and symmetry.
++ 16 مليون ¦ 16 million
+- 64 ¦ 64 ¦ هذا عدد الخانات. ¦ That is the number of cells.
+E: ‏8^8 = 16,777,216. ¦ 8^8 = 16,777,216.

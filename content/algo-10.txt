@@ -1,0 +1,334 @@
+@chapter algo:ch10 ¦ Lecture10-Greedy-Graph-Algorithms.pdf ¦ خوارزميات الرسوم الجشعة ¦ Greedy Graph Algorithms
+@ar
+# خوارزميات الرسوم الجشعة: Dijkstra و Prim و Kruskal
+
+## ليه ننتقل من DP إلى Greedy؟ (شرائح 4 و 5)
+Bellman–Ford و Floyd–Warshall يفحصون كل شي لأن حافة سالبة قد تغير النتيجة لاحقاً.
+
+إذا كانت كل الأوزان **غير سالبة**، المسار ما يقصر إذا طوّلناه. فأقرب رأس حالياً **مسافته نهائية** ونقدر نثبتها مباشرة.
+
+## Dijkstra (شرائح 6 إلى 8) ⭐
+```
+dist[s] = 0, others = ∞
+Q = all V in a min-priority queue keyed by dist
+while Q not empty:
+  u = EXTRACT-MIN(Q)
+  for each neighbor v of u:
+    if dist[u] + w(u,v) < dist[v]:
+      dist[v] = dist[u] + w(u,v); parent[v] = u
+      DECREASE-KEY(Q, v, dist[v])
+```
+- **S**: رؤوس مسافتها نهائية. **Q**: الباقي.
+- نفس Relaxation في Bellman–Ford، لكن على حواف الرأس المختار فقط.
+
+**مثال المحاضرة** (من A): ‏A→B 4، A→D 2، D→C 1، B→C 3، C→B 1
+
+| الخطوة | المختار | A | B | C | D |
+|---|---|---|---|---|---|
+| 1 | A | 0 | 4 | ∞ | 2 |
+| 2 | D | 0 | 4 | 3 | 2 |
+| 3 | C | 0 | 4 | 3 | 2 |
+| 4 | B | 0 | 4 | 3 | 2 |
+
+في الخطوة 3: عبر C تكلفة B = 3 + 1 = 4، وهي **مو أقل** من 4، فما نحدث.
+
+**التعقيد:** O(E log V) مع heap، والمساحة O(V).
+
+**تمرين شريحة 9** (Undirected): ‏A–B 1، A–C 4، B–C 2، B–D 6، C–D 3. الترتيب **A, B, C, D** والمسافات **0, 1, 3, 6**.
+
+### ليه يفشل مع السالب؟ (شريحة 10) ⭐
+مثال: ‏A→B 2، A→C 3، C→B −2. يثبت B بمسافة 2، لكن الصحيح عبر C هو **1**. ‏Dijkstra ما يرجع لرأس ثبته.
+
+## مقارنة أقصر المسارات (شريحة 11) ⭐
+| | Bellman–Ford | Floyd–Warshall | Dijkstra |
+|---|---|---|---|
+| المسألة | SSSP | APSP | SSSP |
+| الأسلوب | DP | DP | Greedy |
+| أوزان سالبة | نعم | نعم | **لا** |
+| كشف دورة سالبة | نعم | نعم | لا |
+| الوقت | O(VE) | O(V³) | O(E log V) |
+
+## Minimum Spanning Tree (شرائح 12 إلى 14) ⭐
+**Spanning tree**: يربط **كل** الرؤوس بدون دورات، وفيه بالضبط **V − 1** حافة.
+**MST**: الـ Spanning tree بأقل مجموع أوزان.
+
+- يشتغل على رسم **Connected و Undirected و Weighted**.
+- إذا كل الأوزان مختلفة فالـ MST **وحيد**.
+- **MST مو أقصر مسار!** يقلل تكلفة ربط الجميع، مو المسافة بين رأسين.
+
+## Prim (شرائح 15 إلى 17) ⭐
+يبدأ من رأس ويكبّر **شجرة وحدة**: كل مرة يضيف أرخص حافة تربط الشجرة برأس جديد.
+
+**مثال المحاضرة:** ‏A–B 2، A–C 3، B–C 1، B–D 4، C–D 5، C–E 6، D–E 7
+
+| الخطوة | الحافة | المجموع |
+|---|---|---|
+| 1 | البداية A | 0 |
+| 2 | A–B 2 | 2 |
+| 3 | B–C 1 | 3 |
+| 4 | B–D 4 | 7 |
+| 5 | C–E 6 | **13** |
+
+الوقت: **O(V²)** بمصفوفة، أو **O(E log V)** مع heap.
+
+**الفرق عن Dijkstra في الكود:** ‏`key[v] = w(u,v)` فقط، أما Dijkstra ‏`dist[v] = dist[u] + w(u,v)`.
+
+## Kruskal (شرائح 19 إلى 22) ⭐
+1. رتّب **كل الحواف** تصاعدياً.
+2. كل رأس Component لحاله.
+3. خذ الحافة إذا كانت تربط Component مختلفين، واتركها إذا نفس الـ Component (لأنها تسوي دورة).
+4. وقف بعد V − 1 حافة.
+
+```
+for each edge (u,v) in sorted E:
+  if FIND(u) != FIND(v):
+    add (u,v) to MST
+    UNION(u, v)
+```
+على نفس المثال: B–C ✓، A–B ✓، A–C ✗، B–D ✓، C–D ✗، C–E ✓. المجموع **13**.
+
+الوقت: **O(E log E)** بسبب الترتيب.
+
+**تمرين شريحة 22:** ‏B–D 2 ✓، A–B 3 ✓، C–E 4 ✓، A–C 5 ✓، D–E 5 ✗، B–C 6 ✗، E–F 6 ✓. المجموع **20**.
+
+## Prim مقابل Kruskal (شريحة 23) ⭐
+| | Prim | Kruskal |
+|---|---|---|
+| ينمو من | رأس واحد | أصغر الحواف في الرسم كله |
+| البنية | Min-heap | Union–Find |
+| الأنسب | Dense | Sparse |
+| أثناء التنفيذ | شجرة وحدة | عدة أشجار تندمج |
+
+كلهم يعطون **نفس المجموع**، وقد تختلف الحواف إذا تساوت أوزان.
+
+## نصائح للاختبار / Exam tips
+- في جدول Dijkstra اكتب رأس كل خطوة وكل المسافات، حتى اللي ما تغيرت.
+- Kruskal: اذكر الحواف **المرفوضة** وسبب الرفض.
+- الأوزان السالبة **ما تخرب** Prim و Kruskal، تخرب Dijkstra فقط.
+@en
+# Greedy Graph Algorithms: Dijkstra, Prim and Kruskal
+
+## Why move from DP to greedy? (slides 4 and 5)
+Bellman–Ford and Floyd–Warshall check everything, because a later negative edge could change the result.
+
+If all weights are **non-negative**, extending a path never shortens it. So the closest vertex is **final** and can be fixed at once.
+
+## Dijkstra (slides 6 to 8) ⭐
+```
+dist[s] = 0, others = ∞
+Q = all V in a min-priority queue keyed by dist
+while Q not empty:
+  u = EXTRACT-MIN(Q)
+  for each neighbor v of u:
+    if dist[u] + w(u,v) < dist[v]:
+      dist[v] = dist[u] + w(u,v); parent[v] = u
+      DECREASE-KEY(Q, v, dist[v])
+```
+- **S**: vertices with final distances. **Q**: the rest.
+- The relaxation is the same as Bellman–Ford's, but only for the chosen vertex's edges.
+
+**Lecture example** (from A): A→B 4, A→D 2, D→C 1, B→C 3, C→B 1
+
+| Step | Chosen | A | B | C | D |
+|---|---|---|---|---|---|
+| 1 | A | 0 | 4 | ∞ | 2 |
+| 2 | D | 0 | 4 | 3 | 2 |
+| 3 | C | 0 | 4 | 3 | 2 |
+| 4 | B | 0 | 4 | 3 | 2 |
+
+At step 3, reaching B through C costs 3 + 1 = 4, which is **not less** than 4, so nothing changes.
+
+**Complexity:** O(E log V) with a heap, O(V) space.
+
+**Slide 9 practice** (undirected): A–B 1, A–C 4, B–C 2, B–D 6, C–D 3. Order **A, B, C, D**, distances **0, 1, 3, 6**.
+
+### Why does it fail with negatives? (slide 10) ⭐
+Example: A→B 2, A→C 3, C→B −2. B is fixed at 2, but the true distance through C is **1**. Dijkstra never revisits a finalised vertex.
+
+## Shortest-path comparison (slide 11) ⭐
+| | Bellman–Ford | Floyd–Warshall | Dijkstra |
+|---|---|---|---|
+| Problem | SSSP | APSP | SSSP |
+| Paradigm | DP | DP | Greedy |
+| Negative weights | Yes | Yes | **No** |
+| Detects negative cycles | Yes | Yes | No |
+| Time | O(VE) | O(V³) | O(E log V) |
+
+## Minimum spanning tree (slides 12 to 14) ⭐
+A **spanning tree** connects **all** vertices with no cycles, using exactly **V − 1** edges.
+An **MST** is the spanning tree with the smallest total weight.
+
+- It needs a **connected, undirected, weighted** graph.
+- If all weights are distinct, the MST is **unique**.
+- **An MST is not a shortest path.** It minimises the cost of connecting everyone, not the distance between two vertices.
+
+## Prim (slides 15 to 17) ⭐
+Starts at one vertex and grows **a single tree**, each time adding the cheapest edge to a new vertex.
+
+**Lecture example:** A–B 2, A–C 3, B–C 1, B–D 4, C–D 5, C–E 6, D–E 7
+
+| Step | Edge | Total |
+|---|---|---|
+| 1 | Start at A | 0 |
+| 2 | A–B 2 | 2 |
+| 3 | B–C 1 | 3 |
+| 4 | B–D 4 | 7 |
+| 5 | C–E 6 | **13** |
+
+Time: **O(V²)** with an array, or **O(E log V)** with a heap.
+
+**Code difference from Dijkstra:** Prim uses `key[v] = w(u,v)`, while Dijkstra uses `dist[v] = dist[u] + w(u,v)`.
+
+## Kruskal (slides 19 to 22) ⭐
+1. Sort **all edges** in ascending order.
+2. Each vertex is its own component.
+3. Take an edge if it joins two different components; skip it if both ends are in the same one, since it would form a cycle.
+4. Stop after V − 1 edges.
+
+```
+for each edge (u,v) in sorted E:
+  if FIND(u) != FIND(v):
+    add (u,v) to MST
+    UNION(u, v)
+```
+On the same example: B–C ✓, A–B ✓, A–C ✗, B–D ✓, C–D ✗, C–E ✓. Total **13**.
+
+Time: **O(E log E)**, from sorting.
+
+**Slide 22 practice:** B–D 2 ✓, A–B 3 ✓, C–E 4 ✓, A–C 5 ✓, D–E 5 ✗, B–C 6 ✗, E–F 6 ✓. Total **20**.
+
+## Prim vs. Kruskal (slide 23) ⭐
+| | Prim | Kruskal |
+|---|---|---|
+| Grows from | One vertex | The globally smallest edges |
+| Structure | Min-heap | Union–Find |
+| Best for | Dense graphs | Sparse graphs |
+| While running | One tree | Several trees merging |
+
+Both give the **same total**; the edges may differ when weights tie.
+
+## Exam tips
+- In a Dijkstra table write the chosen vertex and every distance, including unchanged ones.
+- For Kruskal, list the **rejected** edges and why.
+- Negative weights **do not break** Prim or Kruskal; they break Dijkstra only.
+@terms
+خوارزمية Dijkstra ¦ Dijkstra's algorithm ¦ ‏SSSP جشعة تثبت أقرب رأس كل خطوة، للأوزان غير السالبة ¦ A greedy SSSP algorithm that finalises the closest vertex each step, for non-negative weights ¦ 6
+طابور الأولوية الأصغر ¦ Min-priority queue ¦ بنية تعطي العنصر صاحب أصغر مفتاح ¦ A structure returning the item with the smallest key ¦ 6
+استخراج الأصغر ¦ EXTRACT-MIN ¦ إخراج الرأس صاحب أصغر مسافة مؤقتة ¦ Removing the vertex with the smallest tentative distance ¦ 6
+تقليل المفتاح ¦ DECREASE-KEY ¦ تحديث أولوية رأس بعد لقاء مسافة أقصر ¦ Updating a vertex's priority after finding a shorter distance ¦ 6
+الشجرة الممتدة ¦ Spanning tree ¦ رسم جزئي يربط كل الرؤوس بدون دورات بـ V−1 حافة ¦ A subgraph connecting all vertices without cycles, using V−1 edges ¦ 13
+أصغر شجرة ممتدة ¦ Minimum Spanning Tree (MST) ¦ الشجرة الممتدة بأقل مجموع أوزان ¦ The spanning tree of least total weight ¦ 14
+خوارزمية Prim ¦ Prim's algorithm ¦ تبني MST بتكبير شجرة وحدة بأرخص حافة لرأس جديد ¦ Builds an MST by growing one tree with the cheapest edge to a new vertex ¦ 15
+خوارزمية Kruskal ¦ Kruskal's algorithm ¦ تبني MST بأخذ أصغر الحواف اللي ما تسوي دورة ¦ Builds an MST from the smallest edges that form no cycle ¦ 19
+المكوّن ¦ Component ¦ مجموعة رؤوس متصلة ببعض حالياً ¦ A set of currently connected vertices ¦ 19
+الاتحاد والبحث ¦ Union–Find ¦ بنية تعرف هل رأسان في نفس المكوّن وتدمج المكونات ¦ A structure that tells whether two vertices share a component and merges components ¦ 20
+الجبهة ¦ Frontier ¦ رؤوس وصلنا لها لكن مسافتها مو نهائية ¦ Vertices reached but not yet finalised ¦ 6
+@cards
+ليه Dijkstra يقدر يثبت أقرب رأس مباشرة؟ ¦ Why can Dijkstra finalise the closest vertex? ¦ لأن الأوزان غير سالبة، فأي طريق أطول ما يمكن يقلل مسافته ¦ With non-negative weights, no longer route can reduce its distance ¦ 5,8
+أعط مثالاً يفشل فيه Dijkstra ¦ Give an example where Dijkstra fails ¦ ‏A→B 2، A→C 3، C→B −2: يثبت B عند 2 والصحيح 1 ¦ A→B 2, A→C 3, C→B −2: it fixes B at 2 though 1 is correct ¦ 10
+كم حافة في MST لرسم فيه V رأس؟ ¦ How many edges does an MST of V vertices have? ¦ ‏V − 1 بالضبط ¦ Exactly V − 1 ¦ 14
+متى يكون MST وحيداً؟ ¦ When is the MST unique? ¦ إذا كانت كل الأوزان مختلفة ¦ When all edge weights are distinct ¦ 14
+وش الفرق الأساسي بين Prim و Kruskal؟ ¦ What is the main difference between Prim and Kruskal? ¦ ‏Prim يكبر شجرة وحدة من رأس، و Kruskal يدمج أشجاراً بأصغر حواف الرسم كله ¦ Prim grows one tree from a vertex; Kruskal merges trees using the globally smallest edges ¦ 23
+كيف يعرف Kruskal أن الحافة تسوي دورة؟ ¦ How does Kruskal know an edge forms a cycle? ¦ إذا FIND للطرفين نفس المكوّن ¦ FIND returns the same component for both ends ¦ 20,21
+وش تعقيد Prim و Kruskal و Dijkstra؟ ¦ What are the complexities of Prim, Kruskal and Dijkstra? ¦ ‏Prim و Dijkstra بـ O(E log V) مع heap، و Kruskal بـ O(E log E) ¦ Prim and Dijkstra O(E log V) with a heap, Kruskal O(E log E) ¦ 8,17,20
+وش الفرق بين key في Prim و dist في Dijkstra؟ ¦ How does key in Prim differ from dist in Dijkstra? ¦ ‏key وزن حافة وحدة للشجرة، و dist مجموع المسار من المصدر ¦ key is one edge's weight to the tree; dist is the whole path cost from the source ¦ 6,16
+@questions
+mcq 1 [5,6]
+Q: وش شرط صحة Dijkstra؟ ¦ What does Dijkstra require to be correct?
+- الرسم Undirected ¦ An undirected graph ¦ يشتغل على النوعين. ¦ It works on both kinds.
++ كل الأوزان غير سالبة ¦ Non-negative edge weights
+- كل الأوزان مختلفة ¦ Distinct edge weights ¦ هذا شرط وحدانية MST. ¦ That concerns MST uniqueness.
+- الرسم بدون دورات ¦ An acyclic graph ¦ الدورات مقبولة. ¦ Cycles are fine.
+E: عشان ما يقدر طريق أطول يقلل مسافة رأس ثبتناه. ¦ So that a longer route can never improve a finalised vertex.
+scenario 3 [9]
+Q: ‏A–B 1، A–C 4، B–C 2، B–D 6، C–D 3. طبق Dijkstra من A. كم مسافة D؟ ¦ A–B 1, A–C 4, B–C 2, B–D 6, C–D 3. Run Dijkstra from A. What is D's distance?
+- 7 ¦ 7 ¦ هذا عبر A–B–D أو A–C–D. ¦ That is A–B–D or A–C–D.
++ 6
+- 3 ¦ 3 ¦ هذي مسافة C. ¦ That is C's distance.
+- 9 ¦ 9 ¦ فيه طريق أقصر. ¦ A shorter route exists.
+E: ‏A–B–C–D = 1 + 2 + 3. ¦ A–B–C–D = 1 + 2 + 3.
+mcq 2 [9]
+Q: في نفس الرسم (A–B 1، A–C 4، B–C 2، B–D 6، C–D 3)، وش ترتيب تثبيت الرؤوس؟ ¦ In the same graph (A–B 1, A–C 4, B–C 2, B–D 6, C–D 3), in what order are vertices finalised?
++ A, B, C, D
+- A, C, B, D ¦ A, C, B, D ¦ ‏B أقرب بمسافة 1. ¦ B is closer, at distance 1.
+- A, B, D, C ¦ A, B, D, C ¦ ‏C بمسافة 3 قبل D. ¦ C at 3 comes before D.
+- A, D, C, B ¦ A, D, C, B ¦ ‏D أبعد رأس. ¦ D is the farthest.
+E: المسافات 0 ثم 1 ثم 3 ثم 6. ¦ Distances are 0, 1, 3, 6.
+scenario 3 [10]
+Q: ‏A→B 2، A→C 3، C→B −2. وش يعطي Dijkstra لـ B ووش الصحيح؟ ¦ A→B 2, A→C 3, C→B −2. What does Dijkstra give for B, and what is correct?
+- 1 و 1 ¦ 1 and 1 ¦ يثبت B قبل ما يفحص C. ¦ B is finalised before C is processed.
+- 2 و 2 ¦ 2 and 2 ¦ الطريق عبر C تكلفته 1. ¦ The route through C costs 1.
++ 2 و 1 ¦ 2 and 1
+- 3 و 1 ¦ 3 and 1 ¦ ‏3 هي مسافة C. ¦ 3 is C's distance.
+E: ما يرجع يعدل رأساً مثبتاً. ¦ It never revises a finalised vertex.
+mcq 1 [14]
+Q: رسم Connected فيه 9 رؤوس و 20 حافة. كم حافة في الـ MST؟ ¦ A connected graph has 9 vertices and 20 edges. How many edges are in its MST?
++ 8
+- 9 ¦ 9 ¦ هذا يسوي دورة. ¦ That would create a cycle.
+- 19 ¦ 19 ¦ يعتمد على الرؤوس وليس الحواف. ¦ It depends on vertices, not edges.
+- 20 ¦ 20 ¦ هذا كل الرسم. ¦ That is the whole graph.
+E: ‏V − 1 = 8. ¦ V − 1 = 8.
+tf 2 [14] F
+Q: المسار بين أي رأسين داخل MST هو دائماً أقصر مسار بينهم. ¦ The path between two vertices inside an MST is always their shortest path.
+W: في مثال المحاضرة A–C مباشرة 3، وداخل MST عبر B هو 3، لكن في رسوم ثانية يكون أطول. ¦ The MST minimises total weight, so a pair may be joined by a longer route.
+E: ‏MST يقلل المجموع الكلي. مثلاً مثلث أوزانه 2 و 2 و 3: المسار داخل MST تكلفته 4 بدل 3. ¦ An MST minimises the total. In a triangle with weights 2, 2, 3 one pair costs 4 inside the MST instead of 3.
+scenario 3 [15]
+Q: ‏A–B 2، A–C 3، B–C 1، B–D 4، C–D 5، C–E 6، D–E 7. طبق Prim من A. وش الحافة الثالثة المضافة؟ ¦ A–B 2, A–C 3, B–C 1, B–D 4, C–D 5, C–E 6, D–E 7. Run Prim from A. Which edge is added third?
+- A–C ¦ A–C ¦ ‏C دخلت عبر B–C. ¦ C already joined through B–C.
+- B–C ¦ B–C ¦ هذي الثانية. ¦ That is the second.
++ B–D
+- C–D ¦ C–D ¦ ‏B–D أرخص. ¦ B–D is cheaper.
+E: الترتيب: A–B، B–C، B–D، C–E. ¦ The order is A–B, B–C, B–D, C–E.
+scenario 3 [22]
+Q: طبق Kruskal: ‏A–B 3، A–C 5، B–C 6، B–D 2، C–D 7، C–E 4، D–E 5، D–F 8، E–F 6. كم مجموع MST؟ ¦ Run Kruskal: A–B 3, A–C 5, B–C 6, B–D 2, C–D 7, C–E 4, D–E 5, D–F 8, E–F 6. What is the MST total?
+- 14 ¦ 14 ¦ ‏F لسا ما ارتبط. ¦ F is not connected yet.
++ 20
+- 22 ¦ 22 ¦ ‏E–F (6) أرخص من D–F (8). ¦ E–F (6) is cheaper than D–F (8).
+- 25 ¦ 25 ¦ حافة زيادة تسوي دورة. ¦ One extra edge would form a cycle.
+E: ‏2 + 3 + 4 + 5 + 6 = 20، بخمس حواف لستة رؤوس. ¦ 2 + 3 + 4 + 5 + 6 = 20, five edges for six vertices.
+mcq 2 [19]
+Q: في Kruskal، متى نترك الحافة؟ ¦ When does Kruskal skip an edge?
+- إذا كانت أثقل من السابقة ¦ When it is heavier than the last one ¦ الترتيب تصاعدي أصلاً. ¦ The order is ascending anyway.
+- إذا ما اتصلت بالشجرة الحالية ¦ When it does not touch the current tree ¦ هذا قيد Prim. ¦ That is Prim's restriction.
++ إذا طرفاها في نفس الـ Component ¦ When both ends are in the same component
+- إذا تساوى وزنها مع غيرها ¦ When its weight ties with another ¦ نختار أي وحدة أولاً. ¦ Ties can be broken either way.
+E: إضافتها تسوي دورة. ¦ Adding it would form a cycle.
+mcq 1 [23]
+Q: أي بنية يعتمد عليها Kruskal؟ ¦ Which structure does Kruskal rely on?
+- Queue ¦ Queue ¦ هذي لـ BFS. ¦ That is for BFS.
+- Stack ¦ Stack ¦ هذي لـ DFS. ¦ That is for DFS.
+- جدول DP ¦ DP table ¦ ‏Kruskal خوارزمية Greedy. ¦ Kruskal is greedy.
++ Union–Find
+E: تفحص المكونات وتدمجها بسرعة. ¦ It checks and merges components quickly.
+mcq 2 [6,16]
+Q: وش الفرق بين Prim و Dijkstra عند التحديث؟ ¦ How does Prim's update differ from Dijkstra's?
++ ‏Prim يقارن وزن الحافة فقط ¦ Prim compares the edge weight alone
+- ‏Prim يجمع المسافة من البداية ¦ Prim adds the distance from the start ¦ هذا Dijkstra. ¦ That is Dijkstra.
+- ‏Prim ما يستخدم أولوية ¦ Prim uses no priority ¦ يستخدم أصغر key. ¦ It picks the smallest key.
+- ما فيه فرق ¦ There is no difference ¦ لو تشابها لأعطيا نفس الشجرة دائماً. ¦ Then they would always build the same tree.
+E: ‏key[v] = w(u,v) مقابل dist[u] + w(u,v). ¦ key[v] = w(u,v) versus dist[u] + w(u,v).
+mcq 2 [20]
+Q: وش اللي يحدد تعقيد Kruskal؟ ¦ What dominates Kruskal's running time?
+- عمليات UNION ¦ The UNION operations ¦ أقل من تكلفة الترتيب. ¦ They cost less than sorting.
++ ترتيب الحواف ¦ Sorting the edges
+- تهيئة المكونات ¦ Initialising components ¦ ‏O(V) فقط. ¦ Only O(V).
+- EXTRACT-MIN ¦ EXTRACT-MIN ¦ هذي في Prim و Dijkstra. ¦ That belongs to Prim and Dijkstra.
+E: ‏O(E log E). ¦ O(E log E).
+mcq 2 [11]
+Q: شبكة فيها أوزان سالبة بدون دورات سالبة، ونبي أقصر مسار من مصدر واحد. أي خوارزمية؟ ¦ A network has negative weights but no negative cycle, and we need shortest paths from one source. Which algorithm?
+- Dijkstra ¦ Dijkstra ¦ ما يضمن الصحة مع السالب. ¦ It is not correct with negative weights.
+- Prim ¦ Prim ¦ يبني MST. ¦ It builds an MST.
++ Bellman–Ford
+- BFS ¦ BFS ¦ للأوزان المتساوية فقط. ¦ Only for equal weights.
+E: ‏SSSP ويدعم السالب بـ O(VE). ¦ It solves SSSP with negative weights in O(VE).
+tf 2 [23] T
+Q: ‏Prim و Kruskal يعطون نفس المجموع الكلي لأي رسم Connected. ¦ Prim and Kruskal give the same total weight for any connected graph.
+W: كلاهما يوصل لأقل مجموع ممكن. ¦ Both reach the minimum possible total.
+E: قد تختلف الحواف المختارة عند تساوي الأوزان. ¦ The chosen edges may differ when weights tie.
+mcq 2 [23]
+Q: رسم Sparse والحواف مرتبة أصلاً. أي خوارزمية MST أنسب؟ ¦ A sparse graph's edges are already sorted. Which MST algorithm fits best?
+- Prim بمصفوفة ¦ Prim with an array ¦ ‏O(V²) مناسب لـ Dense. ¦ O(V²) suits dense graphs.
++ Kruskal
+- Dijkstra ¦ Dijkstra ¦ لأقصر المسارات. ¦ It is for shortest paths.
+- Floyd–Warshall ¦ Floyd–Warshall ¦ لأقصر المسارات بين كل الأزواج. ¦ It is for all-pairs shortest paths.
+E: أغلى خطوة فيه، وهي الترتيب، خلصت. ¦ Its most expensive step, sorting, is already done.

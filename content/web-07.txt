@@ -1,0 +1,401 @@
+@chapter web:ch07 ¦ Lecture 5 - Javascript -part 1.pdf ¦ أساسيات JavaScript ¦ JavaScript Basics
+@ar
+# أساسيات JavaScript
+
+## وش هي؟ (شرائح 3 إلى 9) ⭐
+- لغة **Object-based** تتعامل مع كائنات المتصفح والصفحة.
+- **Client-side**: تتنفذ في المتصفح. و **Interpreted**: المتصفح يفسرها.
+- **ليست Java**.
+
+**استخدامات:** رسائل تنبيه، نوافذ منبثقة، قوائم تنقل، حسابات، التحقق من النماذج، وتبديل الصور (اليوم يكفي له CSS ‏`:hover`).
+
+## وين نكتبها؟ (شرائح 10 إلى 13) ⭐
+1. عنصر `<script>` في الـ head أو الـ body.
+2. خاصية حدث داخل وسم HTML، مثل `onclick`.
+```
+<script>
+  alert("Welcome to Our Site");
+</script>
+```
+- كل جملة تنتهي بـ `;`.
+- **Case-sensitive**: ‏`alert` غير `Alert`.
+
+## DOM والكائنات (شرائح 15 إلى 21) ⭐
+**DOM** ‏(Document Object Model): يمثل الصفحة كشجرة كائنات نقدر نوصل لها ونعدلها.
+
+| المفهوم | المعنى | مثال |
+|---|---|---|
+| **Object** | شيء | `document` |
+| **Property** | صفة للشيء | `document.lastModified` |
+| **Method** | فعل يسويه | `document.write("Hi")` |
+
+- الوصول بالنقطة: `object.property` و `object.method()`.
+- `window` ممكن نحذفه: ‏`window.alert()` هي نفسها `alert()`.
+- `lastModified` للقراءة فقط.
+
+## الأحداث (شرائح 22 إلى 26) ⭐
+| Event | متى | Handler |
+|---|---|---|
+| click | ضغط العنصر | `onclick` |
+| load | اكتمال تحميل الصفحة | `onload` |
+| mouseover | دخول الماوس على العنصر | `onmouseover` |
+| mouseout | خروج الماوس | `onmouseout` |
+| submit | إرسال النموذج | `onsubmit` |
+| unload | مغادرة الصفحة | `onunload` |
+
+الـ Handler = ‏`on` + اسم الحدث، ونكتبه **خاصية HTML** قيمتها كود JavaScript:
+```
+<a href="home.html" onmouseover="alert('Click to go home')">Home</a>
+```
+لاحظ: علامات مفردة داخل المزدوجة.
+
+## Debugging (شرائح 27 و 28)
+راجع الأحرف الكبيرة والصغيرة، وعلامات الاقتباس، والأقواس، و `;`. الخطأ ممكن يكون قبل السطر المذكور بسطر أو سطرين.
+
+## المتغيرات و prompt (شرائح 30 إلى 32) ⭐
+```
+var userName;
+userName = prompt("Please enter your name");
+document.write("Hello " + userName);
+```
+`=` للإسناد. النصوص بين علامات اقتباس. و `prompt()` ترجع اللي كتبه المستخدم.
+
+## العوامل والشروط (شرائح 33 إلى 36) ⭐
+| حسابية | مقارنة |
+|---|---|
+| `+` `-` `*` `/` | `==` تساوي، `!=` لا تساوي |
+| `%` الباقي | `>` و `<` و `>=` و `<=` |
+
+```
+if (quantity <= 0) {
+  document.write("Quantity must be greater than 0.");
+} else {
+  document.write("Thank you");
+}
+```
+**خطأ شائع:** ‏`=` إسناد و `==` مقارنة.
+
+## الدوال (شرائح 37 و 38) ⭐
+```
+function showAlerts() {
+  alert("Please click OK");
+  alert("Please click OK again");
+}
+<input type="button" value="Click" onclick="showAlerts();">
+```
+تعريف الدالة ما يشغلها، لازم **نستدعيها**.
+
+## التحقق من النموذج (شرائح 41 إلى 44) ⭐
+```
+function validateForm() {
+  if (document.forms[0].userName.value == "") {
+    alert("Name field cannot be empty.");
+    return false;
+  }
+  return true;
+}
+<form method="post" action="demo.php" onsubmit="return validateForm();">
+```
+- `return false` **يمنع** الإرسال، و `return true` يسمح به.
+- لازم كلمة `return` داخل `onsubmit`.
+
+## تغيير محتوى الصفحة (شريحة 46) ⭐
+```
+<h1 id="title">Hello</h1>
+<button onclick="changeTitle()">Change</button>
+function changeTitle() {
+  document.getElementById("title").textContent = "Hello, students!";
+}
+```
+
+## ملاحظات على السلايدات
+شريحة 19 تكتب `document.bgcolor` و `document.lastmodified`. اللغة حساسة لحالة الأحرف، والصحيح `bgColor` و `lastModified`.
+
+## أجوبة Checkpoints ⭐
+- **ثلاثة استخدامات؟** رسائل تنبيه، التحقق من النماذج، والحسابات.
+- **كم كتلة script ممكن نضيف؟** ما فيه حد، أي عدد.
+- **وين نكتب Event handlers؟** خاصية داخل وسم HTML.
+- **كيف نلقى الخطأ؟** نفتح Console المتصفح، أو نستخدم `alert()` لعرض القيم، ونراجع السطر واللي قبله.
+- **كيف نجمع عمر المستخدم؟** بـ `prompt()` أو حقل في نموذج.
+- **كود العمر:**
+```
+var age = prompt("Enter your age");
+if (age < 18) {
+  alert("You are under 18");
+} else {
+  alert("You are 18 or older");
+}
+```
+- **وش تعريف الدالة؟** كلمة `function` ثم الاسم والأقواس وجسم الدالة، وما تتنفذ إلا بالاستدعاء.
+- **فحص الكمية بدالة (Checkpoint 4):**
+```
+function checkQuantity(quantity) {
+  if (quantity <= 0) alert("Quantity must be greater than 0.");
+  else alert("Thank you");
+}
+```
+
+## نصائح للاختبار / Exam tips
+- سؤال متوقع: اكتب دالة تتحقق من حقل، أو زر يغير نص عنوان.
+- لا تخلط: **click** حدث، و **onclick** معالج الحدث.
+@en
+# JavaScript Basics
+
+## What is it? (slides 3 to 9) ⭐
+- An **object-based** language working with the objects of the browser and page.
+- **Client-side**: it runs in the browser. **Interpreted**: the browser interprets it.
+- It is **not Java**.
+
+**Uses:** alerts, pop-up windows, navigation menus, calculations, form validation, and image swaps (now done with CSS `:hover`).
+
+## Where is it written? (slides 10 to 13) ⭐
+1. A `<script>` element in the head or body.
+2. An event attribute in an HTML tag, such as `onclick`.
+```
+<script>
+  alert("Welcome to Our Site");
+</script>
+```
+- Statements end with `;`.
+- It is **case-sensitive**: `alert` is not `Alert`.
+
+## The DOM and objects (slides 15 to 21) ⭐
+The **DOM** (Document Object Model) represents the page as a tree of objects that can be accessed and changed.
+
+| Concept | Meaning | Example |
+|---|---|---|
+| **Object** | A thing | `document` |
+| **Property** | A characteristic of it | `document.lastModified` |
+| **Method** | An action it performs | `document.write("Hi")` |
+
+- Use dot notation: `object.property` and `object.method()`.
+- `window` may be omitted: `window.alert()` equals `alert()`.
+- `lastModified` is read-only.
+
+## Events (slides 22 to 26) ⭐
+| Event | When | Handler |
+|---|---|---|
+| click | An element is clicked | `onclick` |
+| load | The page finishes loading | `onload` |
+| mouseover | The mouse moves over an element | `onmouseover` |
+| mouseout | The mouse leaves it | `onmouseout` |
+| submit | A form is submitted | `onsubmit` |
+| unload | The page is left | `onunload` |
+
+A handler is `on` plus the event name, written as an **HTML attribute** whose value is JavaScript:
+```
+<a href="home.html" onmouseover="alert('Click to go home')">Home</a>
+```
+Note the single quotes inside the double quotes.
+
+## Debugging (slides 27 and 28)
+Check letter case, quotes, brackets and `;`. The error may be a line or two above the one reported.
+
+## Variables and prompt (slides 30 to 32) ⭐
+```
+var userName;
+userName = prompt("Please enter your name");
+document.write("Hello " + userName);
+```
+`=` assigns. Strings go in quotes. `prompt()` returns what the user typed.
+
+## Operators and conditions (slides 33 to 36) ⭐
+| Arithmetic | Comparison |
+|---|---|
+| `+` `-` `*` `/` | `==` equal, `!=` not equal |
+| `%` remainder | `>`, `<`, `>=`, `<=` |
+
+```
+if (quantity <= 0) {
+  document.write("Quantity must be greater than 0.");
+} else {
+  document.write("Thank you");
+}
+```
+**Common mistake:** `=` assigns; `==` compares.
+
+## Functions (slides 37 and 38) ⭐
+```
+function showAlerts() {
+  alert("Please click OK");
+  alert("Please click OK again");
+}
+<input type="button" value="Click" onclick="showAlerts();">
+```
+Defining a function does not run it; it must be **called**.
+
+## Form validation (slides 41 to 44) ⭐
+```
+function validateForm() {
+  if (document.forms[0].userName.value == "") {
+    alert("Name field cannot be empty.");
+    return false;
+  }
+  return true;
+}
+<form method="post" action="demo.php" onsubmit="return validateForm();">
+```
+- `return false` **stops** submission; `return true` allows it.
+- The word `return` is needed inside `onsubmit`.
+
+## Changing page content (slide 46) ⭐
+```
+<h1 id="title">Hello</h1>
+<button onclick="changeTitle()">Change</button>
+function changeTitle() {
+  document.getElementById("title").textContent = "Hello, students!";
+}
+```
+
+## Notes on the slides
+Slide 19 writes `document.bgcolor` and `document.lastmodified`. The language is case-sensitive, so these should be `bgColor` and `lastModified`.
+
+## Checkpoint answers ⭐
+- **Three uses?** Alerts, form validation, and calculations.
+- **How many script blocks may a page have?** Any number.
+- **Where are event handlers placed?** As attributes in HTML tags.
+- **How is an error found?** Open the browser console, or show values with `alert()`, and check the reported line and the one before.
+- **How is a user's age gathered?** With `prompt()` or a form field.
+- **Age code:**
+```
+var age = prompt("Enter your age");
+if (age < 18) {
+  alert("You are under 18");
+} else {
+  alert("You are 18 or older");
+}
+```
+- **What is a function definition?** The word `function`, a name, parentheses and a body; it runs only when called.
+- **The quantity check as a function (Checkpoint 4):**
+```
+function checkQuantity(quantity) {
+  if (quantity <= 0) alert("Quantity must be greater than 0.");
+  else alert("Thank you");
+}
+```
+
+## Exam tips
+- Likely: write a function that validates a field, or a button that changes a heading.
+- **click** is the event; **onclick** is the event handler.
+@terms
+جافاسكربت ¦ JavaScript ¦ لغة Object-based يفسرها المتصفح على جهاز العميل ¦ An object-based, client-side language interpreted by the browser ¦ 3
+نموذج كائنات المستند ¦ Document Object Model (DOM) ¦ تمثيل الصفحة كشجرة كائنات يمكن الوصول لها وتعديلها ¦ The page represented as a tree of objects that can be accessed and changed ¦ 15
+كائن ¦ Object ¦ شيء له خصائص وأفعال مثل document ¦ A thing with properties and methods, such as document ¦ 17
+خاصية الكائن ¦ Property ¦ صفة أو قيمة تابعة للكائن ¦ A characteristic or value of an object ¦ 17
+طريقة ¦ Method ¦ فعل ينفذه الكائن ¦ An action an object performs ¦ 17
+حدث ¦ Event ¦ فعل يحصل في الصفحة مثل الضغط أو التحميل ¦ An action on the page such as clicking or loading ¦ 22
+معالج الحدث ¦ Event handler ¦ خاصية تبدأ بـ on وتحدد الكود المنفذ عند الحدث ¦ An attribute starting with on that says what code runs for an event ¦ 24
+متغير ¦ Variable ¦ اسم يخزن قيمة قابلة للتغير ¦ A name storing a value that can change ¦ 30
+مربع إدخال ¦ prompt() ¦ يعرض رسالة ويرجع ما كتبه المستخدم ¦ Shows a message and returns what the user types ¦ 32
+دالة ¦ Function ¦ مجموعة جمل تتنفذ عند استدعائها ¦ A group of statements run when called ¦ 37
+التحقق من النموذج ¦ Form validation ¦ فحص المدخلات قبل إرسالها للخادم ¦ Checking input before it is sent to the server ¦ 41
+حساسية حالة الأحرف ¦ Case-sensitive ¦ الأحرف الكبيرة والصغيرة تعتبر مختلفة ¦ Upper and lower case letters are treated as different ¦ 13
+@cards
+وين تتنفذ JavaScript؟ ¦ Where does JavaScript run? ¦ في المتصفح على جهاز العميل ¦ In the browser, on the client ¦ 3
+وش الفرق بين Property و Method؟ ¦ Property versus method? ¦ ‏Property صفة، و Method فعل ويُكتب بأقواس ¦ A property is a characteristic; a method is an action written with parentheses ¦ 17
+وش الفرق بين click و onclick؟ ¦ click versus onclick? ¦ ‏click الحدث، و onclick المعالج اللي نكتبه في HTML ¦ click is the event; onclick is the handler attribute ¦ 24
+كيف نمنع إرسال النموذج؟ ¦ How is form submission stopped? ¦ الدالة ترجع false و onsubmit فيها return ¦ The function returns false and onsubmit uses return ¦ 42,43
+وش الفرق بين = و ==؟ ¦ = versus ==? ¦ الأول إسناد والثاني مقارنة ¦ The first assigns, the second compares ¦ 31,34
+كيف نغير نص عنصر له id؟ ¦ How is the text of an element with an id changed? ¦ ‏document.getElementById("id").textContent = "..." ¦ document.getElementById("id").textContent = "..." ¦ 46
+ليه `Alert("Hi")` ما تشتغل؟ ¦ Why does `Alert("Hi")` fail? ¦ اللغة حساسة لحالة الأحرف والصحيح alert ¦ The language is case-sensitive; it must be alert ¦ 13
+وش اللي ترجعه prompt؟ ¦ What does prompt return? ¦ النص اللي كتبه المستخدم ¦ The text the user typed ¦ 32
+@questions
+mcq 1 [3]
+Q: وين تتنفذ JavaScript في هذي المحاضرة؟ ¦ Where does JavaScript run in this lecture?
+- في قاعدة البيانات ¦ In the database ¦ ما لها علاقة. ¦ It is unrelated.
+- في خادم DNS ¦ On the DNS server ¦ يترجم الأسماء فقط. ¦ It only resolves names.
++ في المتصفح ¦ In the browser
+- في المترجم قبل الرفع ¦ In a compiler before upload ¦ هي لغة مفسرة. ¦ It is interpreted.
+E: ‏Client-side scripting. ¦ It is client-side scripting.
+mcq 1 [12,13]
+Q: أي سطر يعرض رسالة بشكل صحيح؟ ¦ Which line correctly shows a message?
+- `Alert("Hi");` ¦ `Alert("Hi");` ¦ ‏A كبيرة. ¦ It has a capital A.
++ `alert("Hi");`
+- `alert(Hi);` ¦ `alert(Hi);` ¦ بدون اقتباس تعتبر متغيراً. ¦ Without quotes it is a variable.
+- `<alert>Hi</alert>` ¦ `<alert>Hi</alert>` ¦ ما فيه وسم كذا. ¦ There is no such tag.
+E: الحالة وعلامات الاقتباس مهمة. ¦ Case and quotes matter.
+mcq 1 [17]
+Q: في `document.write("Hi")`، وش تعتبر `write`؟ ¦ In `document.write("Hi")`, what is `write`?
+- Object ¦ Object ¦ الكائن document. ¦ The object is document.
+- Property ¦ Property ¦ الخاصية بدون أقواس استدعاء. ¦ A property is not called with parentheses.
+- Event ¦ Event ¦ الحدث مثل click. ¦ An event is something like click.
++ Method
+E: فعل ينفذه الكائن. ¦ It is an action the object performs.
+mcq 1 [22,23]
+Q: أي حدث يصير لما يطلع الماوس عن العنصر؟ ¦ Which event occurs when the mouse leaves an element?
++ mouseout
+- mouseover ¦ mouseover ¦ عند الدخول. ¦ That is on entering.
+- unload ¦ unload ¦ مغادرة الصفحة. ¦ That is leaving the page.
+- click ¦ click ¦ عند الضغط. ¦ That is on clicking.
+E: ومعالجه onmouseout. ¦ Its handler is onmouseout.
+mcq 2 [35,36]
+Q: وش يعرض الكود إذا `quantity = 0`؟\n```\nif (quantity <= 0) document.write("Error");\nelse document.write("Thanks");\n``` ¦ What does the code show when `quantity = 0`?\n```\nif (quantity <= 0) document.write("Error");\nelse document.write("Thanks");\n```
+- Thanks ¦ Thanks ¦ ‏0 تحقق الشرط. ¦ 0 satisfies the condition.
+- الاثنين ¦ Both ¦ فرع واحد فقط يتنفذ. ¦ Only one branch runs.
++ Error
+- ولا شي ¦ Nothing ¦ فيه else، فلازم فرع يتنفذ. ¦ With else, one branch always runs.
+E: ‏<= تشمل المساواة. ¦ <= includes equality.
+mcq 2 [42,43]
+Q: النموذج ينرسل حتى لو الدالة رجعت false. وش الخطأ في `onsubmit="validateForm();"`؟ ¦ The form submits even though the function returns false. What is wrong with `onsubmit="validateForm();"`?
+- لازم onclick ¦ It should be onclick ¦ ‏onsubmit صحيحة. ¦ onsubmit is right.
+- لازم اسم الدالة بأحرف كبيرة ¦ The name should be uppercase ¦ لازم يطابق التعريف فقط. ¦ It only has to match the definition.
+- الأقواس زائدة ¦ The parentheses are extra ¦ مطلوبة للاستدعاء. ¦ They are needed for the call.
++ ناقصة كلمة return ¦ The word return is missing
+E: ‏return تمرر القيمة للمتصفح. ¦ return passes the value to the browser.
+mcq 2 [34]
+Q: أي شرط يفحص أن x **تساوي** 5؟ ¦ Which condition tests whether x **equals** 5?
+- `if (x = 5)` ¦ `if (x = 5)` ¦ هذا إسناد. ¦ That assigns.
++ `if (x == 5)`
+- `if (x != 5)` ¦ `if (x != 5)` ¦ لا تساوي. ¦ That is not equal.
+- `if x equals 5` ¦ `if x equals 5` ¦ صيغة غير صحيحة. ¦ That is not valid syntax.
+E: ‏== للمقارنة. ¦ == compares.
+mcq 2 [46]
+Q: أي سطر يغير نص `<h1 id="title">`؟ ¦ Which line changes the text of `<h1 id="title">`?
+- `document.title.h1 = "New";` ¦ `document.title.h1 = "New";` ¦ ‏document.title عنوان المتصفح. ¦ document.title is the browser title.
+- `getElementById("h1") = "New";` ¦ `getElementById("h1") = "New";` ¦ الـ id هو title، وناقصة textContent. ¦ The id is title, and textContent is missing.
++ `document.getElementById("title").textContent = "New";`
+- `document.write("title");` ¦ `document.write("title");` ¦ يكتب كلمة title. ¦ It writes the word title.
+E: نوصل للعنصر ثم نغير محتواه. ¦ Get the element, then change its content.
+tf 1 [37] F
+Q: تعريف الدالة يكفي عشان تتنفذ. ¦ Defining a function is enough to run it.
+W: لازم نستدعيها باسمها أو من حدث. ¦ It must be called by name or from an event.
+E: مثل onclick="showAlerts();". ¦ For example onclick="showAlerts();".
+mcq 1 [32]
+Q: أي دالة ترجع نصاً يكتبه المستخدم؟ ¦ Which function returns text typed by the user?
+- alert() ¦ alert() ¦ تعرض رسالة فقط. ¦ It only shows a message.
+- document.write() ¦ document.write() ¦ تكتب في الصفحة. ¦ It writes to the page.
+- onload ¦ onload ¦ معالج حدث. ¦ It is an event handler.
++ prompt()
+E: نخزن ناتجها في متغير. ¦ Its result is stored in a variable.
+scenario 2 [33]
+Q: وش ناتج `17 % 5` في JavaScript؟ ¦ What is `17 % 5` in JavaScript?
+- 3 ¦ 3 ¦ هذا ناتج القسمة الصحيح. ¦ That is the whole quotient.
++ 2
+- 3.4 ¦ 3.4 ¦ هذا ناتج /. ¦ That is the result of /.
+- 85 ¦ 85 ¦ هذا ناتج *. ¦ That is the result of *.
+E: ‏% باقي القسمة: ‏17 = 3×5 + 2. ¦ % is the remainder: 17 = 3×5 + 2.
+mcq 2 [26]
+Q: وش الخطأ في `onmouseover="alert("Hi")"`؟ ¦ What is wrong with `onmouseover="alert("Hi")"`?
++ علامات مزدوجة داخل مزدوجة ¦ Double quotes nested in double quotes
+- ‏alert ممنوعة هنا ¦ alert is not allowed here ¦ مسموحة. ¦ It is allowed.
+- الحدث غير موجود ¦ The event does not exist ¦ موجود. ¦ It exists.
+- ناقص وسم script ¦ A script tag is missing ¦ الخاصية ما تحتاجه. ¦ The attribute does not need one.
+E: الصحيح `alert('Hi')` داخل العلامات المزدوجة. ¦ Use `alert('Hi')` inside the double quotes.
+mcq 1 [15]
+Q: وش هو DOM؟ ¦ What is the DOM?
+- لغة تنسيق ¦ A style language ¦ هذا CSS. ¦ That is CSS.
+- بروتوكول نقل ¦ A transfer protocol ¦ هذا HTTP. ¦ That is HTTP.
++ تمثيل الصفحة كشجرة كائنات ¦ The page represented as a tree of objects
+- قاعدة بيانات ¦ A database ¦ ما يخزن جداول. ¦ It does not store tables.
+E: ‏JavaScript تستخدمه للوصول للعناصر. ¦ JavaScript uses it to reach elements.
+tf 2 [28] T
+Q: سبب الخطأ ممكن يكون قبل السطر اللي تذكره رسالة الخطأ. ¦ The cause of an error may be above the line the message reports.
+W: مثل قوس أو علامة ناقصة في السطر السابق. ¦ For example, a missing bracket or quote on the previous line.
+E: راجع السطر والسطرين اللي قبله. ¦ Check that line and the one or two above it.
+mcq 1 [10]
+Q: داخل أي عنصر HTML نكتب كود JavaScript؟ ¦ Which HTML element holds JavaScript code?
+- `<js>` ¦ `<js>` ¦ غير موجود. ¦ It does not exist.
+- `<style>` ¦ `<style>` ¦ لـ CSS. ¦ It is for CSS.
+- `<code>` ¦ `<code>` ¦ يعرض الكود كنص. ¦ It displays code as text.
++ `<script>`
+E: في الـ head أو الـ body. ¦ In the head or the body.

@@ -1,0 +1,250 @@
+@chapter pl:ch02 ¦ Lecture02-Data-Types-Part-1.pdf ¦ أنواع البيانات 1: الأولية والنصوص ¦ Data Types 1: Primitive and Strings
+@ar
+# أنواع البيانات 1: الأولية والنصوص
+
+## وش هو نوع البيانات؟ (شريحة 3)
+- **نوع البيانات (Data type)** يعرّف شيئين: **مجموعة من القيم**، و**عمليات معرّفة مسبقاً** عليها.
+- **الواصف (Descriptor)**: مجموعة خصائص (Attributes) المتغير.
+- **الكائن (Object)**: نسخة من نوع يعرّفه المستخدم (Abstract data type).
+- سؤال التصميم لكل الأنواع: **وش العمليات المعرّفة، وكيف تُكتب؟**
+
+## الأنواع الأولية (Primitive) (شرائح 4 إلى 10)
+هي الأنواع **غير المعرّفة من خلال أنواع أخرى**. بعضها انعكاس مباشر للعتاد، وبعضها يحتاج دعم بسيط من غير العتاد.
+
+| النوع | أهم المعلومات |
+|---|---|
+| Integer | انعكاس مباشر للعتاد غالباً. ممكن توصل إلى 8 أنواع في اللغة. Java: byte, short, int, long |
+| Floating point | **تقريب** للأعداد الحقيقية. غالباً float وdouble. المعيار: IEEE 754 |
+| Complex | قيمتين float: جزء حقيقي وجزء تخيلي. في Python: `(7 + 3j)`. تدعمه C99 وFortran وPython |
+| Decimal | للتطبيقات المالية، مخزن بترميز **BCD**. أساسي في COBOL وموجود في C# |
+| Boolean | أبسط الأنواع: قيمتين فقط. غالباً يُخزَّن في **byte** مو bit. ميزته **سهولة القراءة** |
+| Character | يُخزَّن كترميز رقمي: ASCII، أو UCS-2 (16-bit)، أو UCS-4 (32-bit) |
+
+### الفرق بين Decimal وFloating point
+- **Decimal**: الميزة هي **الدقة**، والعيوب **مدى محدود** و**هدر الذاكرة**.
+- **Floating point**: مدى أوسع، لكن القيم تقريبية.
+
+### ترميز الحروف
+- **ASCII**: الأكثر استخداماً.
+- **UCS-2**: ‏16-bit، يشمل حروف أغلب اللغات، واستُخدم أصلاً في Java.
+- **UCS-4**: ‏32-bit، تدعمه Fortran من 2003.
+
+## النصوص (Character strings) (شرائح 11 إلى 17)
+سؤالين للتصميم: هل النص **نوع أولي أو مصفوفة خاصة**؟ وهل طوله **ثابت أو ديناميكي**؟
+
+**العمليات المعتادة:** الإسناد والنسخ، المقارنة، الدمج (Catenation)، القص (Substring / Slicing)، ومطابقة الأنماط (Pattern matching).
+
+### النصوص في اللغات
+| اللغة | كيف تدعم النصوص |
+|---|---|
+| C و C++ | **مو أولية**: مصفوفات char مع مكتبة دوال |
+| SNOBOL4 | أولية، ومطابقة أنماط متقدمة |
+| Fortran و Python | أولية مع الإسناد وعدة عمليات |
+| Java و C# و Ruby و Swift | من خلال صنف String |
+| Perl و JavaScript و Ruby و PHP | مطابقة أنماط مدمجة بـ Regular expressions |
+
+### خيارات الطول وتنفيذها
+| الخيار | أمثلة | الواصف المطلوب |
+|---|---|---|
+| ثابت (Static) | COBOL، وString في Java | وقت الترجمة |
+| ديناميكي محدود (Limited dynamic) | C و C++ | قد يحتاج واصف وقت التشغيل، **إلا في C و C++** |
+| ديناميكي (Dynamic) | SNOBOL4, Perl, JavaScript | وقت التشغيل |
+
+- C و C++ ما تحتاج واصف للطول لأنها تستخدم **رمزاً خاصاً يحدد نهاية النص**.
+- أكبر مشكلة في الطول الديناميكي هي **حجز الذاكرة وتحريرها (Allocation / Deallocation)**.
+
+### التقييم
+النصوص تساعد على **سهولة الكتابة (Writability)**. الطول الثابت رخيص التنفيذ، أما الديناميكي فمرن، والسؤال هل يستحق تكلفته.
+
+## الأنواع الترتيبية (Ordinal) (شريحة 18)
+- نوع يمكن ربط قيمه بسهولة بـ**مجموعة الأعداد الصحيحة الموجبة**.
+- الأنواع الترتيبية الأولية في Java: ‏**integer, char, boolean**.
+
+## نصائح للاختبار / Exam tips
+- Float **مو** نوع ترتيبي، لأن قيمه ما ترتبط بالأعداد الصحيحة.
+- الفلوس = Decimal، والسبب الدقة.
+- Boolean يُخزَّن غالباً في byte، مو bit.
+- انتبه لاستثناء C و C++ في واصف الطول.
+@en
+# Data Types 1: Primitive and Strings
+
+## What is a data type? (slide 3)
+- A **data type** defines a **collection of data objects** and a set of **predefined operations** on them.
+- **Descriptor**: the collection of a variable's attributes.
+- **Object**: an instance of a user-defined (abstract data) type.
+- Design issue for all types: **which operations are defined and how are they specified?**
+
+## Primitive data types (slides 4 to 10)
+Types **not defined in terms of other types**. Some reflect the hardware directly; others need a little non-hardware support.
+
+| Type | Key facts |
+|---|---|
+| Integer | Usually an exact reflection of hardware; up to eight kinds. Java: byte, short, int, long |
+| Floating point | **Approximations** of real numbers; usually float and double; IEEE 754 |
+| Complex | Two floats: real and imaginary. Python: `(7 + 3j)`. Supported by C99, Fortran, Python |
+| Decimal | For money, stored as **BCD**. Essential to COBOL, offered by C# |
+| Boolean | Simplest: two values. Often stored as **bytes**, not bits. Advantage: **readability** |
+| Character | Numeric coding: ASCII, UCS-2 (16-bit), UCS-4 (32-bit) |
+
+### Decimal vs. floating point
+- **Decimal**: accurate, but limited range and wasted memory.
+- **Floating point**: wider range, but approximate.
+
+### Character codings
+- **ASCII** is the most common; **UCS-2** is 16-bit and was originally used in Java; **UCS-4** is 32-bit and supported by Fortran since 2003.
+
+## Character strings (slides 11 to 17)
+Two design issues: is it a **primitive type or a special array**, and is the length **static or dynamic**?
+
+**Typical operations:** assignment and copying, comparison, catenation, substring reference (slicing), pattern matching.
+
+### Strings in languages
+| Language | String support |
+|---|---|
+| C and C++ | **Not primitive**: char arrays with library functions |
+| SNOBOL4 | Primitive, elaborate pattern matching |
+| Fortran and Python | Primitive with assignment and several operations |
+| Java, C#, Ruby, Swift | Via a String class |
+| Perl, JavaScript, Ruby, PHP | Built-in pattern matching with regular expressions |
+
+### Length options and implementation
+| Option | Examples | Descriptor |
+|---|---|---|
+| Static | COBOL, Java's String | Compile-time |
+| Limited dynamic | C and C++ | May need run-time, **but not in C and C++** |
+| Dynamic | SNOBOL4, Perl, JavaScript | Run-time |
+
+- C and C++ need no length descriptor because a **special character marks the end** of the string.
+- The biggest problem with dynamic length is **allocation and deallocation**.
+
+### Evaluation
+Strings aid **writability**. Static length is inexpensive; dynamic length is flexible but costs more.
+
+## Ordinal types (slide 18)
+- The range of values can be easily associated with the **positive integers**.
+- Java's primitive ordinal types: **integer, char, boolean**.
+
+## Exam tips
+- Float is **not** ordinal.
+- Money means decimal, because of accuracy.
+- Booleans are often stored as bytes.
+- Remember the C and C++ exception for length descriptors.
+@terms
+نوع البيانات (Data type) ¦ Data type ¦ يعرّف مجموعة من القيم ومجموعة عمليات معرّفة مسبقاً عليها. ¦ Defines a collection of data objects and a set of predefined operations on them. ¦ 3
+الواصف (Descriptor) ¦ Descriptor ¦ مجموعة خصائص المتغير. ¦ The collection of the attributes of a variable. ¦ 3
+النوع الأولي (Primitive type) ¦ Primitive data type ¦ نوع غير معرّف من خلال أنواع أخرى. ¦ A type not defined in terms of other data types. ¦ 4
+الفاصلة العائمة (Floating point) ¦ Floating point ¦ تمثيل تقريبي للأعداد الحقيقية، وغالباً وفق معيار IEEE 754. ¦ Models real numbers as approximations, usually following IEEE 754. ¦ 6
+النوع المركب (Complex) ¦ Complex type ¦ قيمة من عددين float: جزء حقيقي وجزء تخيلي. ¦ A value made of two floats: the real part and the imaginary part. ¦ 7
+النوع العشري (Decimal) ¦ Decimal type ¦ يخزن عدداً ثابتاً من الأرقام العشرية بترميز BCD، ويستخدم للمال. ¦ Stores a fixed number of decimal digits in BCD; used for business applications. ¦ 8
+BCD ¦ Binary coded decimal (BCD) ¦ ترميز ثنائي لكل رقم عشري على حدة. ¦ A coded form that stores each decimal digit in binary. ¦ 8
+UCS-2 ¦ UCS-2 ¦ ترميز Unicode بحجم 16-bit يشمل حروف أغلب اللغات الطبيعية. ¦ A 16-bit Unicode coding that includes characters from most natural languages. ¦ 10
+الدمج (Catenation) ¦ Catenation ¦ وصل نصين ليصيرا نصاً واحداً. ¦ Joining strings into one string. ¦ 12
+الطول الديناميكي المحدود ¦ Limited dynamic length ¦ طول النص يتغير حتى حد أقصى محدد، كما في C و C++. ¦ String length varies up to a maximum, as in C and C++. ¦ 14
+الطول الديناميكي ¦ Dynamic length ¦ طول النص يتغير بدون حد أقصى، كما في Perl و JavaScript. ¦ String length varies with no maximum, as in Perl and JavaScript. ¦ 14
+النوع الترتيبي (Ordinal type) ¦ Ordinal type ¦ نوع يمكن ربط قيمه بسهولة بالأعداد الصحيحة الموجبة. ¦ A type whose possible values can be easily associated with the positive integers. ¦ 18
+@cards
+ما الشيئين اللي يعرّفهما نوع البيانات؟ ¦ What two things does a data type define? ¦ مجموعة قيم، ومجموعة عمليات معرّفة مسبقاً عليها. ¦ A collection of data objects and a set of predefined operations on them. ¦ 3
+ميزة وعيوب Decimal؟ ¦ Advantage and disadvantages of decimal? ¦ الميزة: الدقة. العيوب: مدى محدود وهدر للذاكرة. ¦ Advantage: accuracy. Disadvantages: limited range and wasted memory. ¦ 8
+ليش ما تحتاج C و C++ واصف لطول النص؟ ¦ Why do C and C++ need no string length descriptor? ¦ لأن رمزاً خاصاً يحدد نهاية النص. ¦ Because a special character marks the end of the string. ¦ 14,16
+ما أكبر مشكلة في تنفيذ النصوص ديناميكية الطول؟ ¦ What is the biggest implementation problem for dynamic-length strings? ¦ حجز الذاكرة وتحريرها. ¦ Allocation and deallocation. ¦ 16
+ما الأنواع الترتيبية الأولية في Java؟ ¦ What are Java's primitive ordinal types? ¦ integer و char و boolean. ¦ integer, char and boolean. ¦ 18
+ما خيارات طول النص الثلاثة؟ ¦ What are the three string length options? ¦ ثابت، وديناميكي محدود، وديناميكي. ¦ Static, limited dynamic and dynamic. ¦ 14
+ما سؤالي التصميم للنصوص؟ ¦ What are the two string design issues? ¦ هل هو أولي أو مصفوفة خاصة؟ وهل الطول ثابت أو ديناميكي؟ ¦ Primitive or a special kind of array? Static or dynamic length? ¦ 11
+كم حجم UCS-2 و UCS-4؟ ¦ What are the sizes of UCS-2 and UCS-4? ¦ 16-bit و 32-bit. ¦ 16 bits and 32 bits. ¦ 10
+@questions
+mcq 1 [8]
+Q: أي نوع هو الأنسب لتخزين المبالغ المالية بدقة؟ ¦ Which type is best for storing money accurately?
+- Float ¦ Float ¦ قيم float تقريبية. ¦ Float values are approximations.
++ Decimal
+- Boolean ¦ Boolean ¦ فيه قيمتان فقط. ¦ It has only two values.
+- Complex ¦ Complex ¦ للأعداد المركبة. ¦ It is for complex numbers.
+E: الدقة هي ميزة Decimal الأساسية. ¦ Accuracy is the main advantage of decimal.
+mcq 1 [4]
+Q: ما تعريف الأنواع الأولية؟ ¦ What are primitive data types?
+- أنواع يعرّفها المبرمج ¦ Types defined by the programmer ¦ هذي أنواع معرّفة من المستخدم. ¦ Those are user-defined types.
+- أنواع مبنية من مصفوفات ¦ Types built from arrays ¦ المبنية من أنواع أخرى ليست أولية. ¦ Types built from others are not primitive.
++ أنواع غير معرّفة من خلال أنواع أخرى ¦ Types not defined in terms of other types
+- أنواع موجودة في C فقط ¦ Types found only in C ¦ أغلب اللغات توفر أنواعاً أولية. ¦ Almost all languages provide them.
+E: بعضها انعكاس مباشر للعتاد مثل Integer. ¦ Some, such as integers, simply reflect the hardware.
+mcq 2 [9]
+Q: كيف تُخزَّن قيم Boolean غالباً؟ ¦ How are Boolean values often stored?
+- كـ 16-bit دائماً ¦ Always as 16 bits ¦ 16-bit هو حجم UCS-2 للحروف. ¦ 16 bits is the size of UCS-2 characters.
+- كنصوص ¦ As strings ¦ النص يهدر الذاكرة بلا داع. ¦ Strings would waste memory.
++ كـ bytes مع أن bit واحد يكفي ¦ As bytes, although a bit would be enough
+- كعدد عشري BCD ¦ As BCD decimals ¦ BCD خاص بالنوع Decimal. ¦ BCD is for the decimal type.
+E: يمكن تنفيذه كـ bit لكن غالباً يُستخدم byte. ¦ It could be implemented as bits, but often bytes are used.
+mcq 2 [13]
+Q: في أي لغة النصوص ليست نوعاً أولياً، بل مصفوفات char مع مكتبة دوال؟ ¦ In which language are strings not primitive but char arrays with a library of functions?
+- SNOBOL4 ¦ SNOBOL4 ¦ فيها النصوص أولية ومطابقة أنماط متقدمة. ¦ Strings are primitive there, with elaborate pattern matching.
++ C
+- Python ¦ Python ¦ النصوص نوع أولي في Python حسب المحاضرة. ¦ Strings are primitive in Python per the lecture.
+- Fortran ¦ Fortran ¦ النصوص أولية في Fortran. ¦ Strings are primitive in Fortran.
+E: C و C++ تستخدم مصفوفات char. ¦ C and C++ use char arrays.
+mcq 2 [14]
+Q: أي مجموعة لغات تستخدم نصوصاً ديناميكية بدون حد أقصى للطول؟ ¦ Which languages use dynamic-length strings with no maximum?
+- COBOL و Java ¦ COBOL and Java ¦ طول ثابت فيهما. ¦ They use static length.
+- C و C++ ¦ C and C++ ¦ طول ديناميكي محدود. ¦ They use limited dynamic length.
+- COBOL و C ¦ COBOL and C ¦ ثابت في الأولى ومحدود في الثانية. ¦ Static in one and limited dynamic in the other.
++ Perl و JavaScript ¦ Perl and JavaScript
+E: ومعهما SNOBOL4. ¦ SNOBOL4 is also in this group.
+mcq 2 [18]
+Q: أي نوع ليس نوعاً ترتيبياً (Ordinal)؟ ¦ Which type is NOT ordinal?
+- char ¦ char ¦ ترتبط قيمه بأعداد صحيحة. ¦ Its values map to integers.
+- boolean ¦ boolean ¦ نوع ترتيبي في Java. ¦ It is ordinal in Java.
++ float
+- integer ¦ integer ¦ أوضح مثال للأنواع الترتيبية. ¦ It is the clearest ordinal type.
+E: قيم float لا تُربط بسهولة بالأعداد الصحيحة الموجبة. ¦ Float values cannot be easily associated with the positive integers.
+mcq 1 [6]
+Q: ما المعيار الشائع لتمثيل Floating point؟ ¦ What is the common standard for floating-point representation?
++ IEEE 754
+- ASCII ¦ ASCII ¦ ترميز للحروف. ¦ It is a character coding.
+- UCS-4 ¦ UCS-4 ¦ ترميز Unicode للحروف. ¦ It is a Unicode character coding.
+- BCD ¦ BCD ¦ ترميز للنوع Decimal. ¦ It is the coding for decimals.
+E: يحدد صيغتي Single و Double precision. ¦ It defines single and double precision formats.
+mcq 3 [16]
+Q: أي عبارة صحيحة عن واصفات النصوص؟ ¦ Which statement about string descriptors is correct?
+- الطول الثابت يحتاج واصفاً وقت التشغيل ¦ Static length needs a run-time descriptor ¦ يكفيه واصف وقت الترجمة. ¦ A compile-time descriptor is enough.
+- الديناميكي لا يحتاج أي واصف ¦ Dynamic length needs no descriptor ¦ يحتاج واصفاً وقت التشغيل لأن الطول يتغير. ¦ It needs a run-time descriptor because length changes.
+- C تحتاج واصفاً وقت التشغيل للطول ¦ C needs a run-time length descriptor ¦ C تستخدم رمز نهاية بدل الواصف. ¦ C uses an end character instead.
++ الديناميكي يحتاج واصفاً وقت التشغيل ¦ Dynamic length needs a run-time descriptor
+E: ثابت = وقت الترجمة، ديناميكي = وقت التشغيل. ¦ Static means compile-time; dynamic means run-time.
+tf 1 [6] F
+Q: النوع Floating point يمثل كل الأعداد الحقيقية بدقة تامة. ¦ Floating-point types represent all real numbers exactly.
+W: عدد الـ bits محدود فلا تكفي لكل الأعداد الحقيقية. ¦ The number of bits is finite, so most reals are rounded.
+E: هو تقريب فقط. ¦ They are only approximations.
+tf 2 [15] T
+Q: النصوص ذات الطول الثابت رخيصة التنفيذ. ¦ Static-length strings are inexpensive to provide.
+W: الطول معروف مسبقاً، فلا حاجة لإدارة ذاكرة معقدة. ¦ The length is known in advance, so no complex storage management is needed.
+E: التكلفة الأعلى للطول الديناميكي. ¦ Dynamic length is the expensive option.
+tf 1 [10] F
+Q: ترميز UCS-2 يستخدم 8-bit للحرف. ¦ UCS-2 uses 8 bits per character.
+W: 8-bit لا تكفي لحروف أغلب اللغات. ¦ 8 bits cannot cover most natural languages.
+E: UCS-2 ترميز 16-bit. ¦ UCS-2 is a 16-bit coding.
+fill 1 [3]
+Q: مجموعة خصائص المتغير تسمى ____. ¦ The collection of the attributes of a variable is called a ____.
+- كائن ¦ object ¦ الكائن نسخة من نوع معرّف من المستخدم. ¦ An object is an instance of a user-defined type.
++ واصف ¦ descriptor
+- مؤشر ¦ pointer ¦ المؤشر يحمل عنوان ذاكرة. ¦ A pointer holds a memory address.
+- مصفوفة ¦ array ¦ المصفوفة مجموعة عناصر. ¦ An array is a collection of elements.
+E: الواصف قد يكون وقت الترجمة أو وقت التشغيل. ¦ Descriptors can be compile-time or run-time.
+code 1 [7]
+Q: في Python، وش يمثل الرقم 3 في القيمة (7 + 3j)؟ ¦ In Python, what does 3 represent in the value (7 + 3j)?
+- الجزء الحقيقي ¦ The real part ¦ الجزء الحقيقي هو 7. ¦ The real part is 7.
+- الأس ¦ The exponent ¦ لا يوجد أس في هذه الصيغة. ¦ There is no exponent in this form.
+- طول النص ¦ The string length ¦ هذا عدد وليس نصاً. ¦ This is a number, not a string.
++ الجزء التخيلي ¦ The imaginary part
+E: القيمة المكتوبة مع j هي الجزء التخيلي. ¦ The value written with j is the imaginary part.
+scenario 2 [8]
+Q: نظام بنكي يظهر فيه فرق هللات بعد آلاف العمليات بسبب float. وش الحل الأنسب؟ ¦ A banking system shows tiny errors after thousands of operations because it uses float. What is the best fix?
+- استخدام double ¦ Use double ¦ يقلل الخطأ لكنه يبقى تقريبياً. ¦ It reduces the error but is still approximate.
++ استخدام Decimal ¦ Use decimal
+- استخدام Complex ¦ Use complex ¦ مكون من عددين float، فالمشكلة باقية. ¦ It is made of two floats, so the problem remains.
+- استخدام char ¦ Use char ¦ مخصص للحروف. ¦ It is for characters.
+E: Decimal يخزن الأرقام العشرية نفسها بدقة. ¦ Decimal stores the decimal digits themselves accurately.
+scenario 3 [14,16]
+Q: لغة تسمح للنص أن يكبر بلا حدود أثناء التشغيل. وش التحدي الأكبر في تنفيذها؟ ¦ A language lets strings grow without limit at run time. What is its biggest implementation challenge?
+- ترميز الحروف ¦ Character coding ¦ الترميز مستقل عن الطول. ¦ Coding is independent of length.
+- الفحص وقت الترجمة ¦ Compile-time checking ¦ الطول غير معروف وقت الترجمة أصلاً. ¦ The length is not known at compile time.
++ حجز الذاكرة وتحريرها ¦ Storage allocation and deallocation
+- مقارنة النصوص ¦ Comparing strings ¦ المقارنة عملية معتادة في كل الخيارات. ¦ Comparison is typical for all options.
+E: كل تغيير في الطول قد يحتاج ذاكرة جديدة. ¦ Each change in length may require new storage.

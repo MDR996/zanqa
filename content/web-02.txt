@@ -1,0 +1,327 @@
+@chapter web:ch02 ¦ lecture 2- HTML Basics- part 1.pdf ¦ أساسيات HTML ¦ HTML Basics
+@ar
+# أساسيات HTML
+
+## وش هي HTML؟ (شرائح 2 إلى 4)
+رموز نحطها في ملف عشان المتصفح يعرض الصفحة. تحدد **البنية** (عناوين، فقرات، قوائم) وتضيف الوسائط والنماذج. وتشتغل على أي جهاز ونظام (**Platform-independent**).
+
+**HTML5**: أحدث نسخة، متوافقة مع القديم، وتضيف عناصر ووظائف مثل الصوت والفيديو بدون إضافات.
+
+## قالب الصفحة (شرائح 5 إلى 17) ⭐
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Page Title Goes Here</title>
+  <meta charset="utf-8">
+</head>
+<body>
+  ... body text and more HTML5 tags go here ...
+</body>
+</html>
+```
+| الجزء | الوظيفة |
+|---|---|
+| `<!DOCTYPE html>` | **DTD**: يحدد نسخة HTML، ويكون **أول سطر** |
+| `<html lang="en">` | بداية المستند، و `lang` لغة النص (تفيد محركات البحث وقارئات الشاشة) |
+| `<head>` | معلومات **تصف** الصفحة |
+| `<title>` | يظهر في شريط المتصفح، ويستخدم عند الحفظ والطباعة |
+| `<meta charset="utf-8">` | ترميز الأحرف |
+| `<body>` | المحتوى اللي **يظهر** للزائر |
+
+## Elements و Attributes (شرائح 8 و 9 و 16) ⭐
+- أغلب العناصر زوج: فتح وإغلاق، مثل `<p>...</p>`.
+- **Void (stand-alone)**: بدون إغلاق، مثل `<br>` و `<meta>` و `<img>` و `<hr>`.
+- **Attribute**: يعدل العنصر أو يوضح غرضه، مثل `lang` و `href`.
+- أسلوب المادة: أحرف صغيرة وعلامات اقتباس حول القيم.
+
+## النصوص (شرائح 19 إلى 33) ⭐
+| العنصر | الوظيفة | العرض |
+|---|---|---|
+| `<h1>` إلى `<h6>` | عناوين، `h1` الأكبر و `h6` الأصغر | Block |
+| `<p>` | فقرة | Block |
+| `<blockquote>` | اقتباس بمسافة بادئة | Block |
+| `<br>` | سطر جديد | Void |
+| `<strong>` | أهمية قوية، غالباً **Bold** | Inline |
+| `<em>` | تأكيد، غالباً بخط مائل | Inline |
+| `<b>` و `<i>` | شكل فقط بدون أهمية إضافية | Inline |
+| `<mark>` و `<small>` | تظليل، وخط صغير | Inline |
+| `<sub>` و `<sup>` | تحت السطر، وفوق السطر | Inline |
+
+- **Block**: ياخذ سطراً لحاله مع مسافة فوق وتحت. **Inline**: في نفس السطر.
+- رتب العناوين هرمياً (h1 ثم h2 ثم h3)، لأن قارئ الشاشة يقدر يسرد قائمة العناوين.
+- `align="center"` يحاذي النص (الأسلوب الحديث بالـ CSS).
+
+**Proper Nesting:** آخر وسم فتحته هو أول وسم تغلقه:
+```
+<p><i>Call now: <strong>888.555.5555</strong></i></p>
+```
+
+## القوائم (شرائح 35 إلى 45) ⭐
+| النوع | الوسوم |
+|---|---|
+| Ordered (مرقمة) | `<ol>` و `<li>` |
+| Unordered (نقاط) | `<ul>` و `<li>` |
+| Description | `<dl>` للقائمة، `<dt>` للمصطلح، `<dd>` للوصف |
+
+خصائص `<ol>`: ‏`type="A"` للترقيم بالأحرف، و `start="10"` للبداية من 10، و `reversed="reversed"` للترتيب التنازلي.
+
+## الرموز الخاصة (شريحة 47) ⭐
+| الرمز | الكود |
+|---|---|
+| علامة اقتباس | `&quot;` |
+| Apostrophe | `&#39;` |
+| حقوق النشر © | `&copy;` |
+| علامة & | `&amp;` |
+| مسافة غير قابلة للكسر | `&nbsp;` |
+| شرطة طويلة | `&mdash;` |
+| خط عمودي | `&#124;` |
+
+## العناصر البنيوية (شرائح 48 إلى 50) ⭐
+| العنصر | يحتوي على |
+|---|---|
+| `<header>` | عناوين الصفحة |
+| `<nav>` | روابط التنقل الرئيسية |
+| `<main>` | المحتوى الأساسي |
+| `<footer>` | تذييل الصفحة |
+| `<div>` | قسم عام بدون معنى خاص |
+
+## الروابط (شرائح 51 إلى 55) ⭐
+```
+<a href="http://yahoo.com">Yahoo</a>          absolute
+<a href="index.html">Home</a>                 relative
+<a href="mailto:me@example.com">Email me</a>  e-mail
+```
+- **Absolute**: لموقع **ثانٍ**، وفيه البروتوكول.
+- **Relative**: لصفحة داخل **نفس موقعك**، بدون بروتوكول.
+
+## Comments و Validation (شرائح 57 و 58)
+- التعليق: `<!-- comment -->` ما يعالجه المتصفح.
+- الكود الصحيح يعطي عرضاً متقارباً بين المتصفحات. أداة W3C: ‏validator.w3.org.
+
+## نصائح للاختبار / Exam tips
+- توقع **اكتب كود** لقائمة أو صفحة كاملة، و **وش ناتج** كود معين.
+- فرق مهم: `<title>` في الـ head ويظهر في شريط المتصفح، و `<h1>` في الـ body ويظهر في الصفحة.
+- فرق مهم: `<strong>` معنى، و `<b>` شكل.
+@en
+# HTML Basics
+
+## What is HTML? (slides 2 to 4)
+Symbols placed in a file so a browser can display a page. They define **structure** (headings, paragraphs, lists) and add media and forms. It is **platform-independent**.
+
+**HTML5** is the newest version, backwards compatible, and adds elements and features such as native audio and video.
+
+## Page template (slides 5 to 17) ⭐
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Page Title Goes Here</title>
+  <meta charset="utf-8">
+</head>
+<body>
+  ... body text and more HTML5 tags go here ...
+</body>
+</html>
+```
+| Part | Purpose |
+|---|---|
+| `<!DOCTYPE html>` | **DTD**: identifies the HTML version; the **first line** |
+| `<html lang="en">` | Starts the document; `lang` is the text's language (used by search engines and screen readers) |
+| `<head>` | Information **describing** the page |
+| `<title>` | Shown in the browser's title bar; used when bookmarking and printing |
+| `<meta charset="utf-8">` | Character encoding |
+| `<body>` | Content **displayed** to the visitor |
+
+## Elements and attributes (slides 8, 9 and 16) ⭐
+- Most elements are a pair: opening and closing, as in `<p>...</p>`.
+- **Void (stand-alone)** elements have no closing tag: `<br>`, `<meta>`, `<img>`, `<hr>`.
+- An **attribute** modifies an element or describes its purpose, such as `lang` or `href`.
+- Course style: lowercase letters and quotes around values.
+
+## Text (slides 19 to 33) ⭐
+| Element | Purpose | Display |
+|---|---|---|
+| `<h1>` to `<h6>` | Headings; `h1` largest, `h6` smallest | Block |
+| `<p>` | Paragraph | Block |
+| `<blockquote>` | Indented quotation | Block |
+| `<br>` | New line | Void |
+| `<strong>` | Strong importance, usually **bold** | Inline |
+| `<em>` | Emphasis, usually italic | Inline |
+| `<b>` and `<i>` | Style only, no extra importance | Inline |
+| `<mark>` and `<small>` | Highlight, and small print | Inline |
+| `<sub>` and `<sup>` | Subscript and superscript | Inline |
+
+- **Block** elements take their own line with space above and below. **Inline** elements stay in the line.
+- Nest headings in order (h1, h2, h3); screen readers can list them.
+- `align="center"` aligns text (modern style uses CSS).
+
+**Proper nesting:** the last tag opened is the first closed:
+```
+<p><i>Call now: <strong>888.555.5555</strong></i></p>
+```
+
+## Lists (slides 35 to 45) ⭐
+| Type | Tags |
+|---|---|
+| Ordered (numbered) | `<ol>` and `<li>` |
+| Unordered (bullets) | `<ul>` and `<li>` |
+| Description | `<dl>` the list, `<dt>` the term, `<dd>` the description |
+
+Attributes of `<ol>`: `type="A"` uses letters, `start="10"` begins at 10, `reversed="reversed"` counts down.
+
+## Special characters (slide 47) ⭐
+| Character | Code |
+|---|---|
+| Quotation mark | `&quot;` |
+| Apostrophe | `&#39;` |
+| Copyright © | `&copy;` |
+| Ampersand & | `&amp;` |
+| Nonbreaking space | `&nbsp;` |
+| Long dash | `&mdash;` |
+| Vertical bar | `&#124;` |
+
+## Structural elements (slides 48 to 50) ⭐
+| Element | Contains |
+|---|---|
+| `<header>` | The page's headings |
+| `<nav>` | Main navigation |
+| `<main>` | Main content |
+| `<footer>` | The page footer |
+| `<div>` | A generic division with no special meaning |
+
+## Links (slides 51 to 55) ⭐
+```
+<a href="http://yahoo.com">Yahoo</a>          absolute
+<a href="index.html">Home</a>                 relative
+<a href="mailto:me@example.com">Email me</a>  e-mail
+```
+- **Absolute**: to a **different** website, includes the protocol.
+- **Relative**: to a page on **your own** site, no protocol.
+
+## Comments and validation (slides 57 and 58)
+- A comment, `<!-- comment -->`, is not processed by the browser.
+- Valid code displays more consistently across browsers. W3C tool: validator.w3.org.
+
+## Exam tips
+- Expect to **write code** for a list or a full page, and to **predict output**.
+- `<title>` is in the head and appears in the title bar; `<h1>` is in the body and appears on the page.
+- `<strong>` carries meaning; `<b>` is only style.
+@terms
+لغة HTML ¦ HTML ¦ رموز توضع في ملف ليعرضه المتصفح كصفحة ويب ¦ Markup symbols placed in a file for display as a web page ¦ 2
+تعريف نوع المستند ¦ DTD / Doctype ¦ سطر أول يحدد نسخة HTML المستخدمة ¦ The first line, identifying the HTML version ¦ 5
+عنصر ¦ Element ¦ رمز له غرض، وغالباً زوج فتح وإغلاق ¦ A markup code with a purpose, usually an opening and closing pair ¦ 8
+عنصر فارغ ¦ Void element ¦ عنصر بدون وسم إغلاق مثل br و meta ¦ An element with no closing tag, such as br and meta ¦ 9,16
+خاصية ¦ Attribute ¦ تعدل العنصر أو توضح غرضه ¦ Modifies an element or further describes its purpose ¦ 9
+قسم الرأس ¦ Head section ¦ معلومات تصف الصفحة ولا تظهر كمحتوى ¦ Information describing the page, not shown as content ¦ 12
+قسم الجسم ¦ Body section ¦ المحتوى الذي يعرضه المتصفح ¦ The content the browser displays ¦ 12
+ترميز الأحرف ¦ Character encoding ¦ التمثيل الداخلي للأحرف والأرقام والرموز ¦ The internal representation of letters, numbers and symbols ¦ 15
+عرض كتلي ¦ Block display ¦ العنصر له مسافة فارغة فوقه وتحته ¦ The element has empty space above and below ¦ 19
+عرض سطري ¦ Inline display ¦ العنصر يظهر في نفس سطر النص ¦ The element displays in line with the text ¦ 31
+التداخل الصحيح ¦ Proper nesting ¦ إغلاق الوسوم بعكس ترتيب فتحها ¦ Closing tags in the reverse of the order opened ¦ 34
+قائمة وصفية ¦ Description list ¦ قائمة مصطلحات وأوصافها باستخدام dl و dt و dd ¦ A list of terms and descriptions using dl, dt and dd ¦ 44
+عنصر الرابط ¦ Anchor element ¦ يحدد رابطاً لملف أو URL عبر href ¦ Specifies a hyperlink to a file or URL through href ¦ 51
+رابط مطلق ¦ Absolute hyperlink ¦ رابط لموقع ثانٍ ويشمل البروتوكول ¦ A link to another site, including the protocol ¦ 53
+رابط نسبي ¦ Relative hyperlink ¦ رابط لصفحة داخل نفس الموقع ¦ A link to a page on your own site ¦ 54
+@cards
+وش الفرق بين head و body؟ ¦ Head versus body? ¦ ‏head معلومات تصف الصفحة، و body المحتوى اللي يظهر ¦ The head describes the page; the body holds what is displayed ¦ 12
+وش الفرق بين `<title>` و `<h1>`؟ ¦ `<title>` versus `<h1>`? ¦ الأول في شريط المتصفح، والثاني عنوان داخل الصفحة ¦ The first shows in the title bar; the second is a heading on the page ¦ 14,19
+وش الفرق بين `<strong>` و `<b>`؟ ¦ `<strong>` versus `<b>`? ¦ ‏strong تعطي أهمية للمعنى، و b شكل عريض فقط ¦ strong conveys importance; b is only bold styling ¦ 32
+متى نستخدم ol و ul و dl؟ ¦ When do we use ol, ul and dl? ¦ ترتيب مهم، نقاط بدون ترتيب، ومصطلحات مع أوصافها ¦ Ordered steps, unordered bullets, and terms with descriptions ¦ 35
+متى نستخدم رابطاً مطلقاً؟ ¦ When do we use an absolute link? ¦ للربط بموقع ثانٍ، ونكتب البروتوكول ¦ To link to another website; the protocol is included ¦ 53
+كيف نخلي القائمة تبدأ من 10؟ ¦ How do we start a list at 10? ¦ `<ol start="10">` ¦ `<ol start="10">` ¦ 40
+وش فائدة lang؟ ¦ What is lang for? ¦ يحدد لغة النص لمحركات البحث وقارئات الشاشة ¦ It states the text's language for search engines and screen readers ¦ 11
+ليه نرتب العناوين هرمياً؟ ¦ Why order headings hierarchically? ¦ توضح البنية، وقارئ الشاشة يعرض قائمة بها ¦ They outline the page, and screen readers can list them ¦ 21,22
+@questions
+mcq 1 [5,6]
+Q: وش الـ DTD الصحيح لصفحة HTML5؟ ¦ Which is the HTML5 DTD?
+- `<html5>` ¦ `<html5>` ¦ ما فيه وسم بهذا الاسم. ¦ No such tag exists.
++ `<!DOCTYPE html>`
+- `<meta charset="utf-8">` ¦ `<meta charset="utf-8">` ¦ هذا ترميز الأحرف. ¦ That is the character encoding.
+- `<!-- html -->` ¦ `<!-- html -->` ¦ هذا تعليق. ¦ That is a comment.
+E: يكون أول سطر في المستند. ¦ It is placed at the top of the document.
+mcq 1 [14]
+Q: وين يظهر النص داخل `<title>`؟ ¦ Where does the text in `<title>` appear?
+- أول سطر في الصفحة ¦ As the first line of the page ¦ هذا دور `<h1>`. ¦ That is the role of `<h1>`.
+- في التذييل ¦ In the footer ¦ هذا `<footer>`. ¦ That is `<footer>`.
++ في شريط عنوان المتصفح ¦ In the browser's title bar
+- ما يظهر أبداً ¦ Nowhere ¦ يظهر في الشريط وعند الحفظ. ¦ It shows in the title bar and bookmarks.
+E: ويستخدم عند حفظ الصفحة وطباعتها. ¦ It is also used when bookmarking and printing.
+mcq 1 [9,16]
+Q: أي عنصر Void (بدون إغلاق)؟ ¦ Which is a void element?
+- `<p>` ¦ `<p>` ¦ له إغلاق. ¦ It has a closing tag.
+- `<li>` ¦ `<li>` ¦ نكتبه كزوج. ¦ It is coded as a pair.
+- `<title>` ¦ `<title>` ¦ له إغلاق. ¦ It has a closing tag.
++ `<br>`
+E: ومثله `<meta>` و `<img>`. ¦ So are `<meta>` and `<img>`.
+mcq 2 [34]
+Q: أي كود متداخل بشكل صحيح؟ ¦ Which code is properly nested?
+- `<p><em>Hi</p></em>` ¦ `<p><em>Hi</p></em>` ¦ أغلق p قبل em. ¦ p is closed before em.
++ `<p><em>Hi</em></p>`
+- `<em><p>Hi</em></p>` ¦ `<em><p>Hi</em></p>` ¦ أغلق em قبل p. ¦ em is closed before p.
+- `<p><em>Hi</p>` ¦ `<p><em>Hi</p>` ¦ ‏em ما انغلق. ¦ em is never closed.
+E: آخر وسم فتحناه نغلقه أول. ¦ The last tag opened is closed first.
+mcq 2 [39,40]
+Q: أي كود يعطي قائمة مرقمة بأحرف كبيرة؟ ¦ Which code numbers a list with uppercase letters?
+- `<ul type="A">` ¦ `<ul type="A">` ¦ ‏ul للنقاط. ¦ ul is for bullets.
+- `<ol start="A">` ¦ `<ol start="A">` ¦ ‏start تاخذ رقماً صحيحاً. ¦ start takes an integer.
+- `<li type="ol">` ¦ `<li type="ol">` ¦ قيمة غير صحيحة. ¦ That is not a valid value.
++ `<ol type="A">`
+E: ‏type تحدد نظام الترقيم. ¦ type sets the numbering scheme.
+mcq 1 [44,45]
+Q: في Description list، أي وسم يحتوي الوصف؟ ¦ In a description list, which tag holds the description?
+- `<dl>` ¦ `<dl>` ¦ هذي القائمة كلها. ¦ That is the whole list.
+- `<dt>` ¦ `<dt>` ¦ هذا المصطلح. ¦ That is the term.
++ `<dd>`
+- `<li>` ¦ `<li>` ¦ لـ ol و ul. ¦ That is for ol and ul.
+E: ‏dt للمصطلح و dd لوصفه. ¦ dt is the term, dd its description.
+mcq 2 [53,54]
+Q: تبي تربط بصفحة `contact.html` داخل نفس موقعك. وش تكتب؟ ¦ How do you link to `contact.html` on your own site?
++ `<a href="contact.html">Contact</a>`
+- `<a src="contact.html">Contact</a>` ¦ `<a src="contact.html">Contact</a>` ¦ الخاصية href وليست src. ¦ The attribute is href, not src.
+- `<link>contact.html</link>` ¦ `<link>contact.html</link>` ¦ ‏link لربط ملفات مثل CSS. ¦ link attaches files such as CSS.
+- `<a href="http://contact.html">Contact</a>` ¦ `<a href="http://contact.html">Contact</a>` ¦ بيعامله كموقع ثانٍ. ¦ It would be treated as another site.
+E: رابط نسبي بدون بروتوكول. ¦ A relative link has no protocol.
+mcq 1 [47]
+Q: أي كود يعرض رمز حقوق النشر؟ ¦ Which code displays the copyright symbol?
+- `&amp;` ¦ `&amp;` ¦ يعرض &. ¦ It shows &.
+- `&nbsp;` ¦ `&nbsp;` ¦ مسافة. ¦ It is a space.
++ `&copy;`
+- `&quot;` ¦ `&quot;` ¦ علامة اقتباس. ¦ It is a quotation mark.
+E: ‏&copy; تعطي ©. ¦ It produces ©.
+tf 1 [19] F
+Q: ‏`<h6>` يعطي أكبر حجم عنوان. ¦ `<h6>` gives the largest heading.
+W: ‏h1 الأكبر و h6 الأصغر. ¦ h1 is the largest and h6 the smallest.
+E: فيه ستة مستويات من h1 إلى h6. ¦ There are six levels, h1 to h6.
+mcq 1 [49]
+Q: أي عنصر مخصص لروابط التنقل الرئيسية؟ ¦ Which element is for main navigation?
+- `<header>` ¦ `<header>` ¦ لعناوين الصفحة. ¦ It holds the headings.
+- `<main>` ¦ `<main>` ¦ للمحتوى الأساسي. ¦ It holds the main content.
+- `<div>` ¦ `<div>` ¦ قسم عام بدون معنى. ¦ It is a generic division.
++ `<nav>`
+E: من عناصر HTML5 البنيوية. ¦ It is an HTML5 structural element.
+mcq 2 [31,32]
+Q: تبي تبين أن كلمة **مهمة جداً** في المعنى، مو شكل فقط. وش تستخدم؟ ¦ You want a word to carry strong importance, not just style. What do you use?
+- `<b>` ¦ `<b>` ¦ شكل بدون أهمية إضافية. ¦ Style without extra importance.
++ `<strong>`
+- `<small>` ¦ `<small>` ¦ للنص القانوني الصغير. ¦ It is for fine print.
+- `<h1>` ¦ `<h1>` ¦ عنوان وليس جزءاً من السطر. ¦ It is a heading, not inline.
+E: غالباً يظهر بخط عريض. ¦ It usually displays in bold.
+mcq 1 [57]
+Q: كيف نكتب تعليقاً في HTML؟ ¦ How is an HTML comment written?
+- `// note` ¦ `// note` ¦ هذا JavaScript و PHP. ¦ That is JavaScript and PHP.
+- `/* note */` ¦ `/* note */` ¦ هذا CSS و JavaScript. ¦ That is CSS and JavaScript.
++ `<!-- note -->`
+- `# note` ¦ `# note` ¦ هذا في PHP. ¦ That is in PHP.
+E: المتصفح ما يعالجه. ¦ The browser does not process it.
+scenario 3 [37,40]
+Q: وش يعرض هذا الكود؟\n```\n<ol start="3">\n  <li>Blue</li>\n  <li>Red</li>\n</ol>\n``` ¦ What does this display?\n```\n<ol start="3">\n  <li>Blue</li>\n  <li>Red</li>\n</ol>\n```
+- ‏1 ثم 2 ¦ 1 then 2 ¦ ‏start تغير البداية. ¦ start changes the first number.
+- نقاط بدون أرقام ¦ Bullets with no numbers ¦ هذا ul. ¦ That is ul.
++ ‏3 ثم 4 ¦ 3 then 4
+- ‏3 ثم 3 ¦ 3 then 3 ¦ الترقيم يزيد تلقائياً. ¦ Numbering increments automatically.
+E: يبدأ من 3 ويزيد واحداً. ¦ It begins at 3 and increments.
+tf 2 [58] T
+Q: فحص صحة الكود (Validation) يساعد على عرض متقارب بين المتصفحات. ¦ Validating code helps browsers display it consistently.
+W: الكود الصحيح يقلل اختلاف تفسير المتصفحات. ¦ Valid code leaves less room for differing interpretations.
+E: أداة W3C: ‏validator.w3.org. ¦ The W3C tool is validator.w3.org.

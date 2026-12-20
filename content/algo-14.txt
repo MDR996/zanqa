@@ -1,0 +1,336 @@
+@chapter algo:ch14 ¦ Lecture14-Complexity-Classes.pdf ¦ أصناف التعقيد: P و NP ¦ Complexity Classes
+@ar
+# أصناف التعقيد (Complexity Classes)
+
+## السؤال الكبير (شرائح 4 و 11)
+- **تصميم الخوارزميات**: كيف نحل المسألة أسرع؟
+- **نظرية التعقيد**: هل **ممكن أصلاً** حلها بكفاءة؟
+
+| | سهلة (Tractable) | صعبة |
+|---|---|---|
+| الوقت | Polynomial مثل O(n) و O(n log n) و O(n²) | مثل O(2ⁿ) و O(n!) |
+| أمثلة | الترتيب، أقصر مسار، MST | TSP، Graph Coloring، Clique، SAT |
+
+عند n = 50: ‏n² = 2500 و 2ⁿ ≈ 1.13 × 10¹⁵.
+
+## ثلاث مسائل صعبة (شرائح 5 إلى 9) ⭐
+| المسألة | السؤال | عدد الاحتمالات | التحقق من حل |
+|---|---|---|---|
+| **Knapsack** | أفضل قيمة ضمن الوزن | 2ⁿ | O(n) |
+| **3-SAT** | هل فيه قيم تخلي المعادلة True؟ | 2ⁿ | خطي في طول المعادلة |
+| **Clique** | هل فيه k رؤوس كلها متصلة ببعض؟ | كل مجموعات k رؤوس | O(k²) |
+
+Clique بحجم k يحتاج **k(k−1)/2** حافة. مثلاً 4 رؤوس تحتاج 6.
+
+**مثال SAT:** ‏(A ∨ ¬B ∨ ¬C) ∧ (¬A ∨ B ∨ ¬C). القيم A=1, B=1 تحققها.
+
+**تنبيه على شريحة 7:** الرموز مقلوبة في النص. الصحيح: **Conjunction = ∧ (AND)** بين الـ Clauses، و **Disjunction = ∨ (OR)** داخل الـ Clause.
+
+## Deterministic مقابل Non-deterministic (شريحة 12) ⭐
+- **Deterministic**: مسار تنفيذ واحد متوقع. نفس المدخل يعطي نفس الخطوات (Merge Sort، BFS، Dijkstra).
+- **Non-deterministic**: نموذج **نظري** من مرحلتين: **Guess** ثم **Verify** في وقت Polynomial. يقبل إذا كان **مسار واحد على الأقل** يوصل لـ YES.
+
+## Decision مقابل Optimization (شرائح 13 و 14) ⭐
+| المسألة | Decision (نعم أو لا) | Optimization |
+|---|---|---|
+| TSP | هل فيه جولة تكلفتها ≤ K؟ | وش أقل تكلفة؟ |
+| Coloring | هل تكفي k ألوان؟ | وش أقل عدد ألوان؟ |
+| Clique | هل فيه Clique بحجم k؟ | وش أكبر Clique؟ |
+
+P و NP معرّفة على **Decision problems**، لأنها أسهل في التحليل.
+
+## P و NP (شرائح 15 إلى 20) ⭐
+| | المعنى |
+|---|---|
+| **P** | **نحلها** في وقت Polynomial |
+| **NP** | **نتحقق** من حلها في وقت Polynomial |
+
+**⚠️ NP ما تعني "Not Polynomial"**، تعني **Nondeterministic Polynomial**.
+
+- **Certificate**: حل مقترح يثبت أن الجواب YES (جولة، تلوين، مجموعة رؤوس).
+- **Verifier**: خوارزمية Polynomial تفحص الـ Certificate.
+
+**TSP ∈ NP:** نتأكد أن كل مدينة مرة واحدة، ونجمع التكلفة، ونقارن بـ K.
+**k-Coloring ∈ NP:** نفحص كل الحواف والرؤوس بـ O(V + E).
+
+### هل P = NP؟
+- أكيد: **P ⊆ NP** (إذا قدرنا نحل نقدر نتحقق).
+- **محد يعرف** إذا كانت P = NP. أغلب الباحثين يتوقعون P ≠ NP.
+- لو P = NP: كل مسألة سهلة التحقق تصير سهلة الحل (SAT و TSP decision و Clique).
+
+## Reduction (شرائح 24 و 25) ⭐
+**A ≤p B**: نحوّل مدخل A إلى مدخل B في وقت Polynomial، بحيث جواب A هو YES **إذا وفقط إذا** جواب B هو YES.
+
+- معناها: **B صعبة مثل A على الأقل**.
+- إذا حلينا B بسرعة حلينا A بسرعة.
+- لإثبات أن X صعبة: نحول **مسألة صعبة معروفة إلى X**، مو العكس.
+
+## NP-Hard و NP-Complete (شرائح 23 و 30) ⭐
+| | في NP؟ | صعبة مثل كل NP؟ | أمثلة |
+|---|---|---|---|
+| **P** | نعم | غير معروف أنها كذلك | Sorting، MST |
+| **NP-Complete** | **نعم** | **نعم** | SAT، 3-SAT، Clique |
+| **NP-Hard** | مو شرط | **نعم** | Halting Problem، TSP optimization |
+
+**NP-Complete = NP ∩ NP-Hard**.
+
+### خطوات إثبات أن X ‏NP-Complete ⭐
+1. أثبت أن **X ∈ NP**: ‏Guess ثم Verify في وقت Polynomial.
+2. حوّل مسألة **NP-Complete معروفة إلى X**.
+
+إذا انحلت مسألة NP-Complete **وحدة** بوقت Polynomial، فكل NP ينحل وتصير P = NP.
+
+## SAT ≤p Clique (شرائح 26 إلى 29) ⭐
+1. كل Literal في كل Clause يصير **رأساً**: (literal, رقم الـ clause).
+2. نربط رأسين إذا كانوا من **Clause مختلف** و **مو نقيض بعض** (مو x و ¬x).
+3. المعادلة Satisfiable إذا وفقط إذا فيه **Clique بحجم k = عدد الـ Clauses**.
+
+نختار Clique، ونحط كل Literal فيه True، فتتحقق كل Clause.
+
+## عملياً (شريحة 33) ⭐
+إذا كانت مسألتك NP-Complete **لا تضيع وقتك** على خوارزمية مثالية وسريعة. استخدم:
+- **Approximation**: قريب من المثالي بنسبة معينة.
+- **Heuristics**: ‏Nearest Neighbor، 2-opt، DSATUR.
+- **Backtracking with Pruning**: للأحجام الصغيرة (N < 20).
+
+## أجوبة أسئلة التمرين (شريحة 34)
+- فحص أن المصفوفة مرتبة: في P بـ O(n).
+- ضرب رقمين من n خانة: في P بـ O(n²).
+- هل الرسم Connected؟ في P بـ BFS أو DFS.
+- "خمّن حلاً ثم تحقق": هذي فكرة **NP** مو P.
+- Binary Search يعتبر Polynomial لأن log n ≤ n.
+
+## نصائح للاختبار / Exam tips
+- اتجاه الـ Reduction أشهر غلطة: **من المعروفة الصعوبة إلى الجديدة**.
+- كل مسألة في P هي في NP أيضاً.
+- NP-Hard مو شرط تكون في NP، وقد تكون غير قابلة للحل أصلاً مثل Halting Problem.
+@en
+# Complexity Classes
+
+## The big question (slides 4 and 11)
+- **Algorithm design**: how do we solve it faster?
+- **Complexity theory**: can it be solved efficiently **at all**?
+
+| | Easy (tractable) | Hard |
+|---|---|---|
+| Time | Polynomial, such as O(n), O(n log n), O(n²) | Such as O(2ⁿ), O(n!) |
+| Examples | Sorting, shortest path, MST | TSP, graph coloring, clique, SAT |
+
+At n = 50: n² = 2500 and 2ⁿ ≈ 1.13 × 10¹⁵.
+
+## Three hard problems (slides 5 to 9) ⭐
+| Problem | Question | Possibilities | Verifying a solution |
+|---|---|---|---|
+| **Knapsack** | Best value within the weight limit | 2ⁿ | O(n) |
+| **3-SAT** | Can some values make the formula true? | 2ⁿ | Linear in the formula's length |
+| **Clique** | Are there k mutually adjacent vertices? | All k-vertex subsets | O(k²) |
+
+A clique of size k needs **k(k−1)/2** edges; 4 vertices need 6.
+
+**SAT example:** (A ∨ ¬B ∨ ¬C) ∧ (¬A ∨ B ∨ ¬C). A=1, B=1 satisfies it.
+
+**Note on slide 7:** the symbols are swapped in the text. Correct: **conjunction = ∧ (AND)** between clauses, and **disjunction = ∨ (OR)** inside a clause.
+
+## Deterministic vs. non-deterministic (slide 12) ⭐
+- **Deterministic**: one predictable execution path; the same input gives the same steps (merge sort, BFS, Dijkstra).
+- **Non-deterministic**: a **theoretical** two-phase model: **guess**, then **verify** in polynomial time. It accepts if **at least one path** leads to YES.
+
+## Decision vs. optimization (slides 13 and 14) ⭐
+| Problem | Decision (yes or no) | Optimization |
+|---|---|---|
+| TSP | Is there a tour of cost ≤ K? | What is the minimum cost? |
+| Coloring | Do k colors suffice? | What is the fewest colors? |
+| Clique | Is there a clique of size k? | What is the largest clique? |
+
+P and NP are defined on **decision problems**, which are easier to analyse.
+
+## P and NP (slides 15 to 20) ⭐
+| | Meaning |
+|---|---|
+| **P** | **Solvable** in polynomial time |
+| **NP** | A solution is **verifiable** in polynomial time |
+
+**⚠️ NP does not mean "not polynomial"**; it means **nondeterministic polynomial**.
+
+- **Certificate**: a proposed solution showing the answer is YES (a tour, a coloring, a vertex set).
+- **Verifier**: a polynomial algorithm that checks the certificate.
+
+**TSP ∈ NP:** check each city appears once, sum the cost and compare with K.
+**k-Coloring ∈ NP:** check all edges and vertices in O(V + E).
+
+### Is P = NP?
+- Certain: **P ⊆ NP** (if we can solve it, we can verify it).
+- **Nobody knows** whether P = NP. Most researchers believe P ≠ NP.
+- If P = NP, everything easy to verify becomes easy to solve (SAT, TSP decision, clique).
+
+## Reductions (slides 24 and 25) ⭐
+**A ≤p B**: transform an input of A into an input of B in polynomial time so that A's answer is YES **if and only if** B's is YES.
+
+- It means **B is at least as hard as A**.
+- Solving B quickly solves A quickly.
+- To prove X hard, reduce a **known hard problem to X**, not the reverse.
+
+## NP-hard and NP-complete (slides 23 and 30) ⭐
+| | In NP? | As hard as all of NP? | Examples |
+|---|---|---|---|
+| **P** | Yes | Not known to be | Sorting, MST |
+| **NP-complete** | **Yes** | **Yes** | SAT, 3-SAT, clique |
+| **NP-hard** | Not necessarily | **Yes** | Halting problem, TSP optimization |
+
+**NP-complete = NP ∩ NP-hard**.
+
+### Proving X is NP-complete ⭐
+1. Show **X ∈ NP**: guess, then verify in polynomial time.
+2. Reduce a **known NP-complete problem to X**.
+
+If **one** NP-complete problem is solved in polynomial time, all of NP is, and P = NP.
+
+## SAT ≤p Clique (slides 26 to 29) ⭐
+1. Every literal in every clause becomes a **vertex**: (literal, clause number).
+2. Connect two vertices if they come from **different clauses** and are **not negations** of each other (not x and ¬x).
+3. The formula is satisfiable if and only if there is a **clique of size k = number of clauses**.
+
+Take a clique, set each of its literals true, and every clause is satisfied.
+
+## In practice (slide 33) ⭐
+If your problem is NP-complete, **do not chase** a fast perfect algorithm. Use:
+- **Approximation**: within a known factor of the optimum.
+- **Heuristics**: nearest neighbour, 2-opt, DSATUR.
+- **Backtracking with pruning**: for small inputs (N < 20).
+
+## Practice answers (slide 34)
+- Checking whether an array is sorted: in P, O(n).
+- Multiplying two n-digit integers: in P, O(n²).
+- Is a graph connected? In P, by BFS or DFS.
+- "Guess a solution and verify it": that describes **NP**, not P.
+- Binary search counts as polynomial because log n ≤ n.
+
+## Exam tips
+- The direction of a reduction is the classic mistake: **from the known hard problem to the new one**.
+- Every problem in P is also in NP.
+- An NP-hard problem need not be in NP, and may even be undecidable, like the halting problem.
+@terms
+نظرية التعقيد ¦ Complexity theory ¦ تصنيف المسائل حسب صعوبة حلها ¦ Classifying problems by how hard they are to solve ¦ 11
+قابلة للحل بكفاءة ¦ Tractable ¦ مسألة لها خوارزمية Polynomial ¦ A problem with a polynomial-time algorithm ¦ 11
+مسألة قرار ¦ Decision problem ¦ جوابها YES أو NO فقط ¦ A problem answered only by YES or NO ¦ 13
+مسألة أمثلة ¦ Optimization problem ¦ تطلب أفضل قيمة، أكبر أو أقل ¦ Asks for the best value, maximum or minimum ¦ 13
+الصنف P ¦ Class P ¦ مسائل تنحل بخوارزمية Deterministic في وقت Polynomial ¦ Problems solvable in polynomial time by a deterministic algorithm ¦ 16
+الصنف NP ¦ Class NP ¦ مسائل قرار يمكن التحقق من حلها في وقت Polynomial ¦ Decision problems whose solutions can be verified in polynomial time ¦ 16,17
+الشهادة ¦ Certificate ¦ حل مقترح يدل أن الجواب YES ¦ A proposed solution showing the answer is YES ¦ 17
+المدقق ¦ Verifier ¦ خوارزمية Polynomial تفحص صحة الشهادة ¦ A polynomial-time algorithm that checks a certificate ¦ 17
+التحويل متعدد الحدود ¦ Polynomial-time reduction ¦ تحويل مدخلات A إلى B مع الحفاظ على الجواب ¦ Transforming inputs of A into inputs of B while preserving the answer ¦ 24
+صعبة NP ¦ NP-hard ¦ كل مسائل NP تتحول لها، ومو شرط تكون في NP ¦ Every NP problem reduces to it; it need not be in NP ¦ 23
+كاملة NP ¦ NP-complete ¦ في NP وفي نفس الوقت NP-hard ¦ Both in NP and NP-hard ¦ 30
+مسألة SAT ¦ Satisfiability (SAT) ¦ هل توجد قيم تجعل المعادلة المنطقية True ¦ Whether some assignment makes a Boolean formula true ¦ 7
+الزمرة ¦ Clique ¦ مجموعة رؤوس كل اثنين منها متصلان ¦ A set of vertices in which every pair is adjacent ¦ 8
+خوارزمية غير حتمية ¦ Non-deterministic algorithm ¦ نموذج نظري يخمن حلاً ثم يتحقق منه ¦ A theoretical model that guesses a solution and then verifies it ¦ 12
+@cards
+وش الفرق بين P و NP؟ ¦ What is the difference between P and NP? ¦ ‏P نحلها بسرعة، و NP نتحقق من حلها بسرعة ¦ P problems are solved quickly; NP solutions are verified quickly ¦ 15
+وش اختصار NP؟ ¦ What does NP stand for? ¦ ‏Nondeterministic Polynomial، وليس Not Polynomial ¦ Nondeterministic polynomial, not "not polynomial" ¦ 16
+ليه P ⊆ NP؟ ¦ Why is P ⊆ NP? ¦ لأن اللي نقدر نحله بسرعة نقدر نتحقق منه بسرعة ¦ Anything solved quickly can be verified quickly ¦ 20
+وش خطوتا إثبات NP-Complete؟ ¦ What are the two steps to prove NP-completeness? ¦ نثبت أنها في NP، ثم نحول مسألة NP-Complete معروفة إليها ¦ Show it is in NP, then reduce a known NP-complete problem to it ¦ 30
+وش معنى A ≤p B؟ ¦ What does A ≤p B mean? ¦ ‏A تتحول إلى B في وقت Polynomial، فـ B صعبة مثل A على الأقل ¦ A reduces to B in polynomial time, so B is at least as hard as A ¦ 24
+في SAT إلى Clique، متى نربط رأسين؟ ¦ In SAT to clique, when are two vertices connected? ¦ إذا كانا من Clauses مختلفة وليسا نقيضين ¦ When they come from different clauses and are not negations ¦ 28
+وش الفرق بين NP-Hard و NP-Complete؟ ¦ NP-hard versus NP-complete? ¦ ‏NP-Complete لازم تكون في NP، و NP-Hard مو شرط ¦ NP-complete problems must be in NP; NP-hard ones need not be ¦ 23,30
+وش تسوي إذا كانت مسألتك NP-Complete؟ ¦ What do you do if your problem is NP-complete? ¦ ‏Approximation أو Heuristic، أو Backtracking للأحجام الصغيرة ¦ Use approximation or a heuristic, or backtracking for small inputs ¦ 33
+كيف نتحقق من TSP decision؟ ¦ How is TSP decision verified? ¦ نفحص أن كل مدينة مرة واحدة ونجمع التكلفة ونقارنها بـ K ¦ Check each city appears once, sum the cost and compare with K ¦ 18
+@questions
+mcq 1 [15,17]
+Q: وش معنى أن المسألة في NP؟ ¦ What does it mean for a problem to be in NP?
+- ما تنحل أبداً ¦ It can never be solved ¦ تنحل، لكن قد تاخذ وقتاً طويلاً. ¦ It can, though perhaps slowly.
+- ما تنحل في وقت Polynomial ¦ It cannot be solved in polynomial time ¦ هذا غير مثبت، وكل P داخل NP. ¦ That is unproven, and all of P is in NP.
++ حلها يمكن التحقق منه في وقت Polynomial ¦ Its solutions can be verified in polynomial time
+- تحتاج حاسوباً كمياً ¦ It needs a quantum computer ¦ ما له علاقة بالتعريف. ¦ That is not part of the definition.
+E: ‏NP عن التحقق وليس عن الحل. ¦ NP is about verifying, not solving.
+tf 1 [20] T
+Q: كل مسألة في P هي أيضاً في NP. ¦ Every problem in P is also in NP.
+W: لو قدرنا نحلها نقدر نتحقق منها. ¦ If we can solve it, we can verify it.
+E: ‏P ⊆ NP. ¦ P ⊆ NP.
+mcq 1 [13,14]
+Q: أي واحدة Decision problem؟ ¦ Which is a decision problem?
+- وش أقصر جولة؟ ¦ What is the shortest tour? ¦ تطلب أفضل قيمة. ¦ It asks for a best value.
+- وش أكبر Clique؟ ¦ What is the largest clique? ¦ ‏Optimization. ¦ That is optimization.
++ هل فيه جولة تكلفتها ≤ 100؟ ¦ Is there a tour of cost ≤ 100?
+- كم أقل عدد ألوان؟ ¦ What is the fewest colors? ¦ ‏Optimization. ¦ That is optimization.
+E: جوابها YES أو NO. ¦ The answer is YES or NO.
+mcq 2 [24,25]
+Q: نبي نثبت أن مسألة X ‏NP-hard. وش نسوي؟ ¦ How do we prove that problem X is NP-hard?
+- نحول X إلى SAT ¦ Reduce X to SAT ¦ هذا يثبت أن SAT صعبة مثل X. ¦ That shows SAT is at least as hard as X.
++ نحول SAT إلى X ¦ Reduce SAT to X
+- نلقى خوارزمية أسية لـ X ¦ Find an exponential algorithm for X ¦ ما يثبت عدم وجود أسرع. ¦ It does not rule out a faster one.
+- نتحقق من حل X بسرعة ¦ Verify X's solutions quickly ¦ هذا يثبت أنها في NP فقط. ¦ That only shows X is in NP.
+E: من المسألة المعروفة الصعوبة إلى الجديدة. ¦ From the known hard problem to the new one.
+mcq 2 [30]
+Q: وش يحتاج إثبات NP-Completeness؟ ¦ What does proving NP-completeness require?
+- ‏X في P فقط ¦ Only that X is in P ¦ هذا يثبت أنها سهلة. ¦ That would show it is easy.
+- ‏X ‏NP-hard فقط ¦ Only that X is NP-hard ¦ لازم تكون في NP أيضاً. ¦ It must also be in NP.
+- ‏X في NP فقط ¦ Only that X is in NP ¦ مسائل P في NP أيضاً. ¦ Easy problems are in NP too.
++ ‏X في NP و NP-hard ¦ X is in NP and NP-hard
+E: التقاطع بين الصنفين. ¦ It is the intersection of the two classes.
+mcq 2 [23]
+Q: أي مسألة NP-hard لكنها مو في NP؟ ¦ Which problem is NP-hard but not in NP?
+- SAT ¦ SAT ¦ ‏NP-Complete. ¦ It is NP-complete.
+- Clique decision ¦ Clique decision ¦ ‏NP-Complete. ¦ It is NP-complete.
++ Halting Problem ¦ The halting problem
+- MST ¦ MST ¦ في P. ¦ It is in P.
+E: غير قابلة للحل أصلاً، فما يمكن تكون في NP. ¦ It is undecidable, so it cannot be in NP.
+mcq 2 [8]
+Q: كم حافة لازم تكون موجودة عشان 5 رؤوس تشكل Clique؟ ¦ How many edges must exist for 5 vertices to form a clique?
+- 5 ¦ 5 ¦ هذي دورة فقط. ¦ That is only a cycle.
++ 10
+- 20 ¦ 20 ¦ كل حافة تنحسب مرة. ¦ Each edge counts once.
+- 25 ¦ 25 ¦ هذا k². ¦ That is k².
+E: ‏5 × 4 / 2 = 10. ¦ 5 × 4 / 2 = 10.
+scenario 2 [7]
+Q: هل (A ∨ B) ∧ (¬A ∨ B) ∧ (¬B) ‏Satisfiable؟ ¦ Is (A ∨ B) ∧ (¬A ∨ B) ∧ (¬B) satisfiable?
+- نعم مع A=1, B=0 ¦ Yes, with A=1, B=0 ¦ الـ Clause الثانية تصير 0. ¦ The second clause becomes 0.
+- نعم مع A=0, B=0 ¦ Yes, with A=0, B=0 ¦ الـ Clause الأولى تصير 0. ¦ The first clause becomes 0.
+- نعم مع B=1 ¦ Yes, with B=1 ¦ الـ Clause الثالثة تصير 0. ¦ The third clause becomes 0.
++ لا ¦ No
+E: الثالثة تجبر B=0، وبعدها الأولى تحتاج A=1 والثانية A=0. ¦ The third forces B=0; then the first needs A=1 and the second A=0.
+mcq 3 [26,28]
+Q: في تحويل SAT إلى Clique، أي رأسين نربطهم؟ ¦ In the SAT to clique reduction, which two vertices are connected?
+- (x, 1) و (y, 1) ¦ (x, 1) and (y, 1) ¦ من نفس الـ Clause. ¦ They are in the same clause.
+- (x, 1) و (¬x, 2) ¦ (x, 1) and (¬x, 2) ¦ نقيضان، فما يكونون True مع بعض. ¦ They are negations, never both true.
++ (x, 1) و (y, 2) ¦ (x, 1) and (y, 2)
+- كل الرؤوس ¦ All vertices ¦ وقتها كل معادلة تصير Satisfiable. ¦ Then every formula would look satisfiable.
+E: من Clauses مختلفة وبدون تناقض. ¦ Different clauses with no contradiction.
+mcq 2 [26]
+Q: معادلة SAT فيها 4 Clauses حولناها إلى Clique. وش حجم الـ Clique المطلوب؟ ¦ A SAT formula with 4 clauses is reduced to clique. What clique size do we look for?
+- 2 ¦ 2 ¦ لازم Literal من كل Clause. ¦ We need one literal per clause.
+- عدد المتغيرات ¦ The number of variables ¦ يعتمد على الـ Clauses. ¦ It depends on the clauses.
++ 4
+- 12 ¦ 12 ¦ هذا قد يكون عدد الرؤوس في 3-SAT. ¦ That would be the vertex count for 3-SAT.
+E: ‏k = عدد الـ Clauses. ¦ k = the number of clauses.
+mcq 2 [30]
+Q: وش يصير إذا لقينا خوارزمية Polynomial لمسألة NP-Complete وحدة؟ ¦ What follows if one NP-complete problem gets a polynomial algorithm?
+- هذي المسألة فقط تصير سهلة ¦ Only that problem becomes easy ¦ كل NP تتحول لها. ¦ Every NP problem reduces to it.
++ كل مسائل NP تنحل في وقت Polynomial ¦ Every NP problem is solvable in polynomial time
+- كل مسائل NP-hard تنحل ¦ Every NP-hard problem is solved ¦ بعضها غير قابل للحل أصلاً. ¦ Some are undecidable.
+- نثبت P ≠ NP ¦ We prove P ≠ NP ¦ العكس. ¦ The opposite.
+E: يعني P = NP. ¦ It would mean P = NP.
+mcq 1 [17,18]
+Q: وش الـ Certificate المناسب لمسألة k-Coloring؟ ¦ What is a suitable certificate for k-coloring?
+- عدد الرؤوس ¦ The number of vertices ¦ ما يثبت وجود تلوين. ¦ It does not show that a coloring exists.
++ لون لكل رأس ¦ A color for every vertex
+- أعلى درجة ¦ The largest degree ¦ ما تثبت الحل. ¦ It does not prove a solution.
+- قائمة الحواف ¦ The edge list ¦ هذي من المدخلات. ¦ That is part of the input.
+E: المدقق يفحص أن طرفي كل حافة مختلفان بـ O(V + E). ¦ The verifier checks every edge's ends differ in O(V + E).
+tf 2 [20] F
+Q: ثبت رياضياً أن P ≠ NP. ¦ It has been proven that P ≠ NP.
+W: السؤال لا يزال مفتوحاً. ¦ The question is still open.
+E: أغلب الباحثين يعتقدون هذا، لكن بدون إثبات. ¦ Most researchers believe it, but there is no proof.
+mcq 2 [12]
+Q: متى تقبل الخوارزمية Non-deterministic؟ ¦ When does a non-deterministic algorithm accept?
+- إذا كل المسارات أعطت YES ¦ When all paths give YES ¦ يكفي مسار واحد. ¦ One path is enough.
++ إذا مسار واحد على الأقل أعطى YES ¦ When at least one path gives YES
+- إذا أغلب المسارات أعطت YES ¦ When most paths give YES ¦ العدد ما يهم. ¦ The number does not matter.
+- إذا أول مسار أعطى YES ¦ When the first path gives YES ¦ ما فيه ترتيب للمسارات. ¦ Paths have no order.
+E: ‏Guess ثم Verify، ووجود تخمين صحيح يكفي. ¦ Guess then verify; one correct guess is enough.
+scenario 2 [33,34]
+Q: مديرك يبي جدولاً مثالياً لـ 500 موظف، وأثبتّ أن المسألة NP-Complete. وش تقترح؟ ¦ Your boss wants a perfect schedule for 500 employees, and you proved the problem NP-complete. What do you propose?
+- نجرب كل الجداول ¦ Try every schedule ¦ عدد الاحتمالات هائل. ¦ The number of possibilities is enormous.
+- المسألة مستحيلة ونوقف ¦ Declare it impossible ¦ نقدر نعطي حلاً جيداً. ¦ A good solution is still achievable.
++ خوارزمية Heuristic أو Approximation ¦ A heuristic or approximation algorithm
+- ‏Backtracking كامل ¦ Full backtracking ¦ مناسب للأحجام الصغيرة فقط. ¦ It suits small inputs only.
+E: حل جيد بسرعة أفضل من حل مثالي ما يخلص. ¦ A good solution soon beats a perfect one that never finishes.
