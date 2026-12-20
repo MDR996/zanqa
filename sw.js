@@ -1,5 +1,5 @@
 // Zanqa service worker: works offline, refreshes its copy in the background.
-const CACHE = 'batchhub-v1';
+const CACHE = 'batchhub-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
