@@ -58,6 +58,8 @@ public class Build {
     for (String l : Files.readAllLines(Path.of("content/subjects.txt"))){ if (l.isBlank() || l.startsWith("#")) continue; String[] c = cut(l, 9, "subjects.txt");
       mine.put(c[0], map("id", c[0], "name", bi(c[1], c[2]), "code", c[3], "icon", c[4], "examDate", c[5], "period", Integer.parseInt(c[6]), "theme", c[7], "credit", c[8])); }
     subs.removeIf(x -> { var id = (String) ((Map<?,?>) x).get("id"); return REMOVED.contains(id) || mine.containsKey(id); }); REMOVED.forEach(content::remove);
+    // only the first exam (net) shows its time; the rest show the date
+    for (Object x : subs) if (!"net".equals(((Map<?,?>) x).get("id"))) ((Map<String,Object>) x).put("period", 0);
     for (var e : mine.entrySet()){ System.out.println(e.getKey()); var chs = new ArrayList<Object>(); List<Path> fs; try (var st = Files.list(Path.of("content"))){ fs = st.filter(x -> x.getFileName().toString().matches(e.getKey() + "-\\d+\\.txt")).sorted().toList(); }
       for (Path f : fs) chs.add(chapter(f)); subs.add(e.getValue()); content.put(e.getKey(), map("chapters", chs, "slides", new ArrayList<Object>())); }
     var o = new StringBuilder(); out(d, o); var bo = new ByteArrayOutputStream(); try (var gz = new GZIPOutputStream(bo){{ def.setLevel(9); }}){ gz.write(o.toString().getBytes("UTF-8")); }
