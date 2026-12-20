@@ -26,7 +26,7 @@ Clique بحجم k يحتاج **k(k−1)/2** حافة. مثلاً 4 رؤوس تح
 
 **تنبيه على شريحة 7:** الرموز مقلوبة في النص. الصحيح: **Conjunction = ∧ (AND)** بين الـ Clauses، و **Disjunction = ∨ (OR)** داخل الـ Clause.
 
-## Deterministic مقابل Non-deterministic (شريحة 12) ⭐
+## Deterministic مقابل Non-deterministic (شرائح 12 و 19) ⭐
 - **Deterministic**: مسار تنفيذ واحد متوقع. نفس المدخل يعطي نفس الخطوات (Merge Sort، BFS، Dijkstra).
 - **Non-deterministic**: نموذج **نظري** من مرحلتين: **Guess** ثم **Verify** في وقت Polynomial. يقبل إذا كان **مسار واحد على الأقل** يوصل لـ YES.
 
@@ -39,7 +39,7 @@ Clique بحجم k يحتاج **k(k−1)/2** حافة. مثلاً 4 رؤوس تح
 
 P و NP معرّفة على **Decision problems**، لأنها أسهل في التحليل.
 
-## P و NP (شرائح 15 إلى 20) ⭐
+## P و NP (شرائح 15 إلى 21) ⭐
 | | المعنى |
 |---|---|
 | **P** | **نحلها** في وقت Polynomial |
@@ -65,14 +65,16 @@ P و NP معرّفة على **Decision problems**، لأنها أسهل في ا�
 - إذا حلينا B بسرعة حلينا A بسرعة.
 - لإثبات أن X صعبة: نحول **مسألة صعبة معروفة إلى X**، مو العكس.
 
-## NP-Hard و NP-Complete (شرائح 23 و 30) ⭐
+## NP-Hard و NP-Complete (شرائح 23 و 30 و 32) ⭐
 | | في NP؟ | صعبة مثل كل NP؟ | أمثلة |
 |---|---|---|---|
 | **P** | نعم | غير معروف أنها كذلك | Sorting، MST |
-| **NP-Complete** | **نعم** | **نعم** | SAT، 3-SAT، Clique |
+| **NP-Complete** | **نعم** | **نعم** | SAT، 3-SAT، Clique، Vertex Cover، Graph Coloring |
 | **NP-Hard** | مو شرط | **نعم** | Halting Problem، TSP optimization |
 
 **NP-Complete = NP ∩ NP-Hard**.
+
+**تنبيه على شريحة 32:** الرسمة حاطة NP **داخل** NP-Complete، وهذا مقلوب. الصحيح المكتوب على جنبها: **NP-Complete ⊆ NP** و **NP-Complete ⊆ NP-Hard**.
 
 ### خطوات إثبات أن X ‏NP-Complete ⭐
 1. أثبت أن **X ∈ NP**: ‏Guess ثم Verify في وقت Polynomial.
@@ -131,7 +133,7 @@ A clique of size k needs **k(k−1)/2** edges; 4 vertices need 6.
 
 **Note on slide 7:** the symbols are swapped in the text. Correct: **conjunction = ∧ (AND)** between clauses, and **disjunction = ∨ (OR)** inside a clause.
 
-## Deterministic vs. non-deterministic (slide 12) ⭐
+## Deterministic vs. non-deterministic (slides 12 and 19) ⭐
 - **Deterministic**: one predictable execution path; the same input gives the same steps (merge sort, BFS, Dijkstra).
 - **Non-deterministic**: a **theoretical** two-phase model: **guess**, then **verify** in polynomial time. It accepts if **at least one path** leads to YES.
 
@@ -144,7 +146,7 @@ A clique of size k needs **k(k−1)/2** edges; 4 vertices need 6.
 
 P and NP are defined on **decision problems**, which are easier to analyse.
 
-## P and NP (slides 15 to 20) ⭐
+## P and NP (slides 15 to 21) ⭐
 | | Meaning |
 |---|---|
 | **P** | **Solvable** in polynomial time |
@@ -170,14 +172,16 @@ P and NP are defined on **decision problems**, which are easier to analyse.
 - Solving B quickly solves A quickly.
 - To prove X hard, reduce a **known hard problem to X**, not the reverse.
 
-## NP-hard and NP-complete (slides 23 and 30) ⭐
+## NP-hard and NP-complete (slides 23, 30 and 32) ⭐
 | | In NP? | As hard as all of NP? | Examples |
 |---|---|---|---|
 | **P** | Yes | Not known to be | Sorting, MST |
-| **NP-complete** | **Yes** | **Yes** | SAT, 3-SAT, clique |
+| **NP-complete** | **Yes** | **Yes** | SAT, 3-SAT, clique, vertex cover, graph coloring |
 | **NP-hard** | Not necessarily | **Yes** | Halting problem, TSP optimization |
 
 **NP-complete = NP ∩ NP-hard**.
+
+**Note on slide 32:** the drawing puts NP **inside** NP-complete, which is backwards. The relations listed beside it are right: **NP-complete ⊆ NP** and **NP-complete ⊆ NP-hard**.
 
 ### Proving X is NP-complete ⭐
 1. Show **X ∈ NP**: guess, then verify in polynomial time.
