@@ -266,6 +266,8 @@ main{padding:20px 0 40px}
 .modal{position:fixed;inset:0;z-index:100;background:rgba(5,10,25,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
 .mbox{background:var(--surface);border:1px solid var(--border);border-radius:22px;width:100%;max-width:680px;max-height:92vh;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .mbox>.mact{position:sticky;bottom:-22px;z-index:2;background:var(--surface);margin:18px -22px -22px;padding:12px 22px;border-top:1px solid var(--border)}
+.mbox .f,.mbox .frow>*,.mbox .row>*{min-width:0}.mbox input,.mbox select,.mbox textarea{max-width:100%;min-width:0}.mbox .fh2,.mbox .muted,.mbox p{overflow-wrap:anywhere}
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:start}
 html.mopen,html.mopen body{overflow:hidden;overscroll-behavior:none}
 .modal{overscroll-behavior:contain;touch-action:pan-y}
 .f input[type=range]{height:auto;padding:0;border:0;background:none;accent-color:var(--a);margin:10px 0}
@@ -2360,7 +2362,7 @@ function syncSettingsHTML(){
   const fsOk = 'showSaveFilePicker' in window;
   return `<div class="ssec">${t('syncT')}</div>
    <div class="f"><label class="fl">${t('gistT')}</label>${gistOn() ? `<div class="fh2">${esc(fill(t('gistOk'), {t:last ? new Date(last).toLocaleString(locale()) : t('gistNever')}))}${GIST.err ? ' · ⚠️ ' + esc(GIST.err) : ''}</div><div class="row" style="margin-top:6px"><button type="button" class="btn pri" data-a="gistNow">🔄 ${t('gistSyncNow')}</button><button type="button" class="btn danger" data-a="gistOff">${t('gistOff')}</button></div>`
-     : `<div class="fh2" style="margin-bottom:6px">${t('gistHow')}</div><div class="row"><input id="ghTok" dir="ltr" placeholder="ghp_… / github_pat_…" style="flex:1;min-width:200px"><button type="button" class="btn pri" data-a="gistConnect">${t('gistConnect')}</button></div>`}</div>
+     : `<div class="fh2" style="margin-bottom:6px">${t('gistHow')}</div><div class="row"><input id="ghTok" dir="ltr" placeholder="ghp_… / github_pat_…" style="flex:1 1 170px;min-width:0"><button type="button" class="btn pri" data-a="gistConnect">${t('gistConnect')}</button></div>`}</div>
    <div class="f"><label class="fl">${t('fileT')}</label>${!fsOk ? `<div class="fh2">${t('fileNo')}</div>` : FS.handle ? (FS.perm === 'granted' ? `<div class="fh2">✅ ${esc(fill(t('fileOn'), {f:FS.name}))}</div>` : `<button type="button" class="btn" data-a="fsResume">${t('fileResume')} (${esc(FS.name)})</button>`) : `<button type="button" class="btn" data-a="fsPick">📁 ${t('filePick')}</button>`}</div>
    <div class="f"><label class="fl">${t('snapT')}</label>${snaps.length ? `<div class="row">${snaps.map(k => `<button type="button" class="btn" data-a="snapRestore" data-k="${k}">↩ ${k}</button>`).join('')}</div>` : `<div class="fh2">${t('snapNone')}</div>`}</div>`;
 }
