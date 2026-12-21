@@ -264,7 +264,11 @@ main{padding:20px 0 40px}
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:100;background:rgba(5,10,25,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
-.mbox{background:var(--surface);border:1px solid var(--border);border-radius:22px;width:100%;max-width:680px;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.mbox{background:var(--surface);border:1px solid var(--border);border-radius:22px;width:100%;max-width:680px;max-height:92vh;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.mbox>.mact{position:sticky;bottom:-22px;z-index:2;background:var(--surface);margin:18px -22px -22px;padding:12px 22px;border-top:1px solid var(--border)}
+html.mopen,html.mopen body{overflow:hidden;overscroll-behavior:none}
+.modal{overscroll-behavior:contain;touch-action:pan-y}
+.f input[type=range]{height:auto;padding:0;border:0;background:none;accent-color:var(--a);margin:10px 0}
 .mbox h2{margin:0 0 16px;font-size:20px}.f{margin-bottom:14px}.fl{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--muted)}
 .f input,.f select,.f textarea{width:100%;border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:15px;outline:none}
 .f input,.f select{height:44px;padding:0 12px}.f textarea{resize:vertical;line-height:1.55}
@@ -2515,8 +2519,8 @@ function pomoDone(){
 function chime(){ try{ const ctx = actx(); [0, .25, .5].forEach((d, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = [660, 880, 990][i]; o.connect(g).connect(ctx.destination); g.gain.setValueAtTime(.0001, ctx.currentTime + d); g.gain.exponentialRampToValueAtTime(.25, ctx.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + d + .25); o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + .3); }); }catch(e){} }
 
 /* ================= MODAL / FORMS ================= */
-function openModal(html, h){ MODAL = h || {}; $('#mbox').innerHTML = html; $('#modal').classList.remove('hidden'); const f = $('#mbox').querySelector('input,textarea,select'); if (f && innerWidth > 700) f.focus(); }
-function closeModal(){ $('#modal').classList.add('hidden'); MODAL = null; }
+function openModal(html, h){ MODAL = h || {}; $('#mbox').innerHTML = html; $('#modal').classList.remove('hidden'); document.documentElement.classList.add('mopen'); const f = $('#mbox').querySelector('input,textarea,select'); if (f && innerWidth > 700) f.focus(); }
+function closeModal(){ $('#modal').classList.add('hidden'); document.documentElement.classList.remove('mopen'); MODAL = null; }
 function fieldHTML(f){
   const lab = f.label ? `<label class="fl">${esc(f.label)}</label>` : '', hint = f.hint ? `<div class="fh2">${esc(f.hint)}</div>` : '';
   if (f.type === 'row') return `<div class="frow">${f.fields.map(fieldHTML).join('')}</div>`;
